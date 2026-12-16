@@ -1,0 +1,1648 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>When Does LeJEPA Lose Fast Variables?</title>
+  <meta name="description" content="Interactive visual guide to multi-timescale temporal alignment collapse, exact tricritical phase transitions, space-filling total information collapse, and CK-SIGReg global passive identifiability." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --card-soft: #f4f3ee;
+      --ink: #18181b;
+      --muted: #52525b;
+      --line: #e4e2da;
+      --vic: #2e8b57;
+      --sig: #c93333;
+      --unif: #184e9e;
+      --hilb: #802891;
+      --ck: #0f766e;
+      --amber: #d97706;
+      --radius: 14px;
+      --shadow: 0 2px 14px rgba(24, 24, 27, 0.05);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Top Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(250, 249, 246, 0.88);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .nav-brand {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+    .nav-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 0.87rem;
+    }
+    .nav-links a {
+      color: var(--muted);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.15s;
+    }
+    .nav-links a:hover { color: var(--ck); }
+
+    /* Layout */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+    section {
+      padding: 54px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    section:last-of-type { border-bottom: none; }
+
+    /* Hero */
+    .hero {
+      padding: 64px 0 48px;
+      text-align: center;
+      border-bottom: 1px solid var(--line);
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ck);
+      background: rgba(15, 118, 110, 0.09);
+      padding: 5px 13px;
+      border-radius: 999px;
+      margin-bottom: 18px;
+    }
+    h1 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(2.2rem, 5vw, 3.3rem);
+      font-weight: 600;
+      line-height: 1.12;
+      margin: 0 auto 14px;
+      max-width: 820px;
+      letter-spacing: -0.02em;
+    }
+    .subtitle {
+      font-size: clamp(1.05rem, 2vw, 1.22rem);
+      color: var(--muted);
+      max-width: 720px;
+      margin: 0 auto 22px;
+    }
+    .author-line {
+      font-size: 0.94rem;
+      color: var(--muted);
+      margin-bottom: 26px;
+    }
+    .author-line a {
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px dotted var(--muted);
+    }
+    .cta-row {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 34px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      transition: transform 0.12s, box-shadow 0.12s, border-color 0.15s;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+    .btn:hover { transform: translateY(-1px); border-color: #c5c2b8; }
+    .btn-primary {
+      background: var(--ck);
+      color: #ffffff;
+      border-color: var(--ck);
+    }
+    .btn-primary:hover { background: #0d655e; border-color: #0d655e; }
+
+    /* Stat strip */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      max-width: 920px;
+      margin: 0 auto;
+      text-align: left;
+    }
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+    }
+    .stat-val {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.15;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* Section Headings */
+    .sec-tag {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--ck);
+      margin-bottom: 6px;
+    }
+    h2 {
+      font-family: 'Newsreader', Georgia, serif;
+      font-size: clamp(1.65rem, 3vw, 2.15rem);
+      font-weight: 600;
+      margin: 0 0 12px;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+    .lead {
+      font-size: 1.03rem;
+      color: var(--muted);
+      max-width: 780px;
+      margin: 0 0 26px;
+    }
+
+    /* Cards & Interactive Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .two-col { grid-template-columns: 1fr; }
+    }
+
+    /* Controls */
+    .controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .pill-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      background: var(--card-soft);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .pill-btn:hover { border-color: #b4b1a6; }
+    .pill-btn.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .slider-group {
+      margin: 12px 0;
+    }
+    .slider-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.88em;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--ck);
+      cursor: pointer;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 10px;
+      background: #fcfcfa;
+      border: 1px solid var(--line);
+    }
+
+    /* Scoreboard rows */
+    .score-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 13px;
+      border-radius: 10px;
+      background: var(--card-soft);
+      margin-bottom: 10px;
+      border-left: 4px solid transparent;
+    }
+    .score-row.linear { border-left-color: #52525b; }
+    .score-row.vic { border-left-color: var(--vic); }
+    .score-row.hilb { border-left-color: var(--hilb); }
+    .score-row.ck { border-left-color: var(--ck); background: rgba(15, 118, 110, 0.07); }
+    .score-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.88rem;
+      font-weight: 600;
+      gap: 8px;
+    }
+    .badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .badge-red { background: rgba(201, 51, 51, 0.12); color: var(--sig); }
+    .badge-green { background: rgba(15, 118, 110, 0.14); color: var(--ck); }
+    .badge-purple { background: rgba(128, 40, 145, 0.13); color: var(--hilb); }
+    .badge-blue { background: rgba(24, 78, 158, 0.12); color: var(--unif); }
+
+    .bar-track {
+      height: 8px;
+      background: #e6e4dc;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    /* Formula callout */
+    .formula-box {
+      background: #14171a;
+      color: #f4f4f5;
+      border-radius: 12px;
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.93rem;
+      line-height: 1.7;
+      overflow-x: auto;
+      margin: 18px 0 24px;
+    }
+    .formula-box .hl-teal { color: #5eead4; font-weight: 600; }
+    .formula-box .hl-amber { color: #fcd34d; }
+    .formula-box .hl-muted { color: #9ca3af; font-size: 0.82rem; }
+
+    /* Three-pillar cards */
+    .tri-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin: 22px 0;
+    }
+    @media (max-width: 780px) {
+      .tri-grid { grid-template-columns: 1fr; }
+    }
+    .mini-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .mini-card h3 {
+      margin: 0 0 6px;
+      font-size: 0.98rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .mini-card p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Benchmark bar chart */
+    .bench-group {
+      margin-bottom: 20px;
+    }
+    .bench-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      color: var(--ink);
+    }
+    .bench-row {
+      display: grid;
+      grid-template-columns: 150px 1fr 115px;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+    }
+    @media (max-width: 600px) {
+      .bench-row { grid-template-columns: 115px 1fr 90px; font-size: 0.8rem; }
+    }
+    .bench-track {
+      position: relative;
+      height: 22px;
+      background: var(--card-soft);
+      border-radius: 6px;
+      border: 1px solid var(--line);
+      overflow: hidden;
+    }
+    .bench-bar {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.45s cubic-bezier(.2,.8,.2,1);
+    }
+    .bench-whisker {
+      position: absolute;
+      top: 50%;
+      height: 2px;
+      background: rgba(24, 24, 27, 0.72);
+      transform: translateY(-50%);
+      pointer-events: none;
+    }
+    .bench-cap {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 2px;
+      background: rgba(24, 24, 27, 0.8);
+      pointer-events: none;
+    }
+
+    /* Lean grid */
+    .lean-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .lean-item {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 13px 15px;
+      font-size: 0.84rem;
+    }
+    .lean-item code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.79rem;
+      color: var(--unif);
+      display: block;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    /* BibTeX */
+    pre.bibtex {
+      background: #14171a;
+      color: #e4e4e7;
+      padding: 18px 20px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      overflow-x: auto;
+      line-height: 1.55;
+      margin: 0;
+    }
+    footer {
+      text-align: center;
+      padding: 36px 24px 52px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    footer a { color: var(--ink); }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a class="nav-brand" href="#">LeJEPA Identifiability</a>
+      <div class="nav-links">
+        <a href="#intuition">1. The Failure</a>
+        <a href="#phase-diagram">2. Phase Diagram</a>
+        <a href="#gaussian-collapse">3. Total Collapse</a>
+        <a href="#ck-sigreg">4. CK-SIGReg Fix</a>
+        <a href="#results">5. Benchmarks</a>
+        <a href="#lean">6. Lean 4 Proofs</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="container">
+      <div class="eyebrow">Interactive Visual Explainer · Research Paper &amp; Lean 4 Proofs</div>
+      <h1>When Does LeJEPA Lose Fast Variables?</h1>
+      <p class="subtitle">
+        A world model can have full rank, a perfectly Gaussian latent distribution, and perfect agreement across cameras—and still throw away fast physical variables. Here is why it happens, the exact phase diagram, and a one-line passive fix that proves global recovery.
+      </p>
+      <div class="author-line">
+        <strong>Marco Marchesi</strong> · <a href="https://orcid.org/0000-0002-1273-5093" target="_blank" rel="noopener">ORCID</a> · December 2026
+      </div>
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/paper/jepa_identifiability.pdf" target="_blank" rel="noopener">Read Paper (PDF)</a>
+        <a class="btn" href="https://github.com/marcomarchesi/jepa-identifiability" target="_blank" rel="noopener">GitHub Repo</a>
+        <a class="btn" href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean" target="_blank" rel="noopener">Lean 4.37 Proofs (31)</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val" style="color: var(--sig);">r<sub>tri</sub> ≈ 0.8625</div>
+          <div class="stat-label">Exact all-dimension tricritical point <span class="mono">(11−√57)/4</span> where smooth maps beat linear alignment past the Hessian boundary.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color: var(--hilb);">I(h; Z<sub>2:n</sub>) = 0</div>
+          <div class="stat-label">Total nonlinear collapse under <em>zero</em> single-time SIGReg loss via Hilbert space-filling maps in every dimension <em>n</em> ≥ 2.</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color: var(--ck);">0.00 → 0.92 R²</div>
+          <div class="stat-label"><strong>CK-SIGReg</strong> proves global passive recovery without invertibility and restores fast variables at (0.97, 0.15).</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val" style="color: var(--unif);">31 / 31 Lean</div>
+          <div class="stat-label">Audited Lean 4.37 declarations (zero <span class="mono">sorry</span>, standard axioms) + exact rational interval certificates.</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- SECTION 1: INTUITION -->
+    <section id="intuition">
+      <div class="sec-tag">01 · The Core Intuition</div>
+      <h2>Why temporal alignment prefers slow harmonics over fast states</h2>
+      <p class="lead">
+        Imagine a robot with a slowly drifting base position <strong>z₁</strong> (persistence <strong>ρ₁</strong>) and a fast-moving wrist angle <strong>z₂</strong> (persistence <strong>ρ₂</strong>). JEPA minimizes prediction error across time, which rewards features with high autocorrelation. The trouble: a nonlinear harmonic of the slow variable—like <strong>(z₁² − 1)/√2</strong>—decays as <strong>ρ₁²</strong>, which can stay <em>more predictable than z₂ itself</em>.
+      </p>
+
+      <div class="panel">
+        <div class="controls-bar">
+          <span style="font-size:0.84rem;font-weight:600;color:var(--muted);">Try a regime:</span>
+          <button class="pill-btn" data-preset="p1">Phase I: Safe (0.90, 0.85)</button>
+          <button class="pill-btn" data-preset="p2">Phase II: SIGReg Band (0.88, 0.70)</button>
+          <button class="pill-btn active" data-preset="p3">Phase III: Extreme (0.97, 0.15)</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <canvas id="worldCanvas" width="520" height="290"></canvas>
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Slow persistence ρ₁ (base position z₁)</span>
+                <span class="mono" id="lblRho1">0.97</span>
+              </div>
+              <input type="range" id="sliderRho1" min="0.55" max="0.99" step="0.01" value="0.97" />
+            </div>
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Fast persistence ρ₂ (wrist angle z₂)</span>
+                <span class="mono" id="lblRho2">0.15</span>
+              </div>
+              <input type="range" id="sliderRho2" min="0.05" max="0.95" step="0.01" value="0.15" />
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.86rem;font-weight:700;margin-bottom:10px;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;">
+              Population Alignment Score S(h) = E[⟨h(z), h(z′)⟩]
+            </div>
+
+            <div class="score-row linear">
+              <div class="score-top">
+                <span>True Linear State (z₁, z₂)</span>
+                <span class="mono" id="scLinear">1.120</span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barLinear" style="background:#52525b;width:56%"></div></div>
+              <div style="font-size:0.79rem;color:var(--muted);">Recovers both base &amp; wrist cleanly: <span class="mono">S = ρ₁ + ρ₂</span></div>
+            </div>
+
+            <div class="score-row vic">
+              <div class="score-top">
+                <span>Whitening Collapse (z₁, H₂(z₁))</span>
+                <span><span id="badgeVic" class="badge badge-red">BEATS LINEAR</span> <span class="mono" id="scVic">1.911</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barVic" style="background:var(--vic);width:95%"></div></div>
+              <div style="font-size:0.79rem;color:var(--muted);">Drops wrist z₂ completely (<span class="mono">R²(z₂)=0</span>): <span class="mono">S = ρ₁ + ρ₁²</span></div>
+            </div>
+
+            <div class="score-row hilb">
+              <div class="score-top">
+                <span>Exact-SIGReg Hilbert Collapse h<sub>Hilb</sub>(z₁)</span>
+                <span><span id="badgeHilb" class="badge badge-purple">ZERO SIGReg LOSS</span> <span class="mono" id="scHilb">1.436</span></span>
+              </div>
+              <div class="bar-track"><div class="bar-fill" id="barHilb" style="background:var(--hilb);width:72%"></div></div>
+              <div style="font-size:0.79rem;color:var(--muted);">Perfect 2D Gaussian output, yet <span class="mono">I(h; z₂) = 0</span> (total information loss!)</div>
+            </div>
+
+            <div class="score-row ck">
+              <div class="score-top">
+                <span>CK-SIGReg (Our Passive Fix)</span>
+                <span class="badge badge-green">GLOBAL LINEAR RECOVERY</span>
+              </div>
+              <div style="font-size:0.8rem;color:var(--ink);">
+                Penalizes two-step inconsistency <span class="mono">R_CK(h) = E‖Th − A<sub>h</sub>h‖²</span>, making linear <span class="mono">(z₁, z₂)</span> the <strong>unique global optimum</strong> at every <span class="mono">0 &lt; ρ₂ ≤ ρ₁ &lt; 1</span>.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: INTERACTIVE PHASE DIAGRAM -->
+    <section id="phase-diagram">
+      <div class="sec-tag">02 · Exact Phase Structure</div>
+      <h2>Explore the complete 2D phase diagram</h2>
+      <p class="lead">
+        Move your cursor or tap anywhere in the persistence plane <strong>(ρ₁, ρ₂)</strong> to inspect every theoretical boundary: whitening (<span class="mono">ρ₁²</span>), our new uniform analytic global recovery curve (<span class="mono">u(ρ₁)</span>), the all-dimension Hessian curve (<span class="mono">ρ*(ρ₁)</span>) split at the exact tricritical point <span class="mono">r_tri ≈ 0.8625</span>, and the certified Hilbert total-collapse region.
+      </p>
+
+      <div class="panel">
+        <div class="two-col">
+          <div>
+            <canvas id="phaseCanvas" width="520" height="440" style="cursor:crosshair;"></canvas>
+            <div style="font-size:0.79rem;color:var(--muted);margin-top:8px;text-align:center;">
+              Hover or click inside the diagram to inspect any operating point (ρ₁, ρ₂).
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:10px;">
+              <strong style="font-size:1.05rem;">Point Inspector</strong>
+              <span class="mono" id="pdCoord" style="font-weight:700;color:var(--ck);">(ρ₁ = 0.900, ρ₂ = 0.660)</span>
+            </div>
+            <div id="pdPhaseBox" style="padding:14px 16px;border-radius:10px;background:var(--card-soft);margin-bottom:16px;font-size:0.9rem;">
+              Loading…
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px;">
+              <div class="mini-card" style="padding:12px;">
+                <div style="font-size:0.75rem;color:var(--muted);">Whitening ρ₁²</div>
+                <div class="mono" id="pdVic" style="font-size:1.05rem;font-weight:700;color:var(--vic);">0.8100</div>
+              </div>
+              <div class="mini-card" style="padding:12px;">
+                <div style="font-size:0.75rem;color:var(--muted);">Uniform global u(ρ₁)</div>
+                <div class="mono" id="pdUnif" style="font-size:1.05rem;font-weight:700;color:var(--unif);">0.7069</div>
+              </div>
+              <div class="mini-card" style="padding:12px;">
+                <div style="font-size:0.75rem;color:var(--muted);">Hessian ρ*(ρ₁)</div>
+                <div class="mono" id="pdHess" style="font-size:1.05rem;font-weight:700;color:var(--sig);">0.6545</div>
+              </div>
+              <div class="mini-card" style="padding:12px;">
+                <div style="font-size:0.75rem;color:var(--muted);">4th-order C<sub>max</sub>(ρ₁)</div>
+                <div class="mono" id="pdCmax" style="font-size:1.05rem;font-weight:700;color:var(--ink);">+0.00433</div>
+              </div>
+            </div>
+
+            <div style="font-size:0.84rem;color:var(--muted);line-height:1.55;">
+              <strong>Key discovery:</strong> Below <span class="mono">r<sub>tri</sub> = (11−√57)/4 ≈ 0.8625</span>, the optimal 4th-order coefficient <span class="mono">C<sub>max</sub>(ρ₁)</span> is strictly <em>negative</em> (supercritical bifurcation). Above <span class="mono">r<sub>tri</sub></span>, it flips <em>positive</em> (subcritical), proving that smooth Gaussian flows beat linear alignment strictly above the Hessian curve. Our closed-form bound <span class="mono">u(ρ₁) = ⅘(2ρ₁²−ρ₁) + ⅕ρ*(ρ₁)</span> closes 20% of the gap uniformly across all <span class="mono">ρ₁ ∈ (½, 1)</span>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: INTERACTIVE MORPH — HOW A PERFECT GAUSSIAN ERASES INFORMATION -->
+    <section id="gaussian-collapse">
+      <div class="sec-tag">03 · Seeing Is Believing</div>
+      <h2>How can a perfect 2D Gaussian completely erase a variable?</h2>
+      <p class="lead">
+        Enforcing an exact standard normal latent law (<strong>zero SIGReg loss</strong>) prevents collapse onto a 1D parabola—but it <em>cannot</em> prevent information loss. Drag the morph slider below to watch two opposite world states <strong>z<sup>(+)</sup></strong> (orange) and <strong>z<sup>(−)</sup></strong> (blue) collide to latent distance zero.
+      </p>
+
+      <div class="panel">
+        <div class="controls-bar">
+          <button class="pill-btn" data-morph="vic">1. VICReg Parabola</button>
+          <button class="pill-btn active" data-morph="fold">2. Exact-SIGReg Fold (h<sub>fold</sub>)</button>
+          <button class="pill-btn" data-morph="hilb">3. Hilbert Space-Filling (h<sub>Hilb</sub>)</button>
+          <button class="pill-btn" id="btnPlayMorph" style="margin-left:auto;background:var(--ck);color:#fff;border-color:var(--ck);">Animate Morph</button>
+        </div>
+
+        <div class="two-col">
+          <div>
+            <canvas id="morphCanvas" width="520" height="390"></canvas>
+            <div class="slider-group">
+              <div class="slider-head">
+                <span>Morph from true world (z₁, z₂) → collapsed encoder h(z)</span>
+                <span class="mono" id="lblMorph">100%</span>
+              </div>
+              <input type="range" id="sliderMorph" min="0" max="1" step="0.01" value="1" />
+            </div>
+          </div>
+
+          <div>
+            <div id="morphTitle" style="font-weight:700;font-size:1.05rem;margin-bottom:8px;">Exact-SIGReg Fold</div>
+            <p id="morphDesc" style="font-size:0.9rem;color:var(--muted);margin-top:0;"></p>
+
+            <div style="display:grid;grid-template-columns:1fr;gap:10px;margin:16px 0;">
+              <div class="mini-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;font-weight:600;">Output Distribution</span>
+                <span id="morphLaw" class="badge badge-green">EXACT N(0, I₂) · SIGReg = 0</span>
+              </div>
+              <div class="mini-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;font-weight:600;">Latent Distance ‖h(z⁺) − h(z⁻)‖</span>
+                <span id="morphDist" class="mono" style="font-weight:700;color:var(--sig);">0.000 (world dist = 3.20)</span>
+              </div>
+              <div class="mini-card" style="padding:12px 14px;display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:0.85rem;font-weight:600;">Information About Fast Variable z₂</span>
+                <span id="morphInfo" class="badge badge-red">SIGN ERASED · R²_lin = 0</span>
+              </div>
+            </div>
+
+            <div style="font-size:0.83rem;color:var(--muted);background:var(--card-soft);padding:12px 14px;border-radius:10px;">
+              <strong>Why planning breaks (Theorem 6):</strong> A latent shortest-path planner sees <span class="mono">‖h(z⁺) − h(z⁻)‖ = 0</span> and cannot tell two arbitrarily distant goals apart. With <strong>h<sub>Hilb</sub></strong>, <em>every</em> pair of states sharing <span class="mono">z₁</span> collapses across all <span class="mono">n−1</span> fast dimensions simultaneously.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: THE ONE-LINE FIX: CK-SIGREG -->
+    <section id="ck-sigreg">
+      <div class="sec-tag">04 · The Breakthrough Passive Fix</div>
+      <h2>CK-SIGReg: Global linear recovery in one observable equation</h2>
+      <p class="lead">
+        Previous passive fixes required either an intractable conditional expectation estimator or an invertibility assumption (already assuming no information was lost!). By looking one extra step ahead along any passive trajectory <strong>(z₀ → z<sub>Δ</sub> → z<sub>2Δ</sub>)</strong>, we get an exact, predictor-free Pythagorean identity:
+      </p>
+
+      <div class="formula-box">
+        <span class="hl-teal">R<sub>CK</sub>(h)</span> := E[⟨h(z₀), h(z<sub>2Δ</sub>)⟩] − ‖E[h(z<sub>Δ</sub>) h(z₀)<sup>⊤</sup>]‖<sub>F</sub>² &nbsp;=&nbsp; <span class="hl-amber">E‖ (T h)(z₀) − A<sub>h</sub> h(z₀) ‖₂² ≥ 0</span><br/>
+        <span class="hl-muted">// Exact for ANY measurable whitened encoder h — zero invertibility assumption, zero neural predictor, zero actions!</span>
+      </div>
+
+      <!-- Clean SVG Diagram of Two-Step Chapman-Kolmogorov Consistency -->
+      <div class="panel" style="padding:20px 24px;margin-bottom:22px;">
+        <svg viewBox="0 0 860 155" width="100%" style="max-width:860px;margin:0 auto;display:block;" aria-label="Chapman-Kolmogorov two-step consistency diagram">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#52525b"/>
+            </marker>
+            <marker id="arrTeal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/>
+            </marker>
+          </defs>
+          <!-- Nodes -->
+          <rect x="28" y="54" width="140" height="58" rx="12" fill="#f4f3ee" stroke="#d4d1c7" stroke-width="1.5"/>
+          <text x="98" y="79" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#18181b">h(z₀)</text>
+          <text x="98" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#52525b">Time 0 · N(0, Iₙ)</text>
+
+          <rect x="358" y="54" width="144" height="58" rx="12" fill="#f4f3ee" stroke="#d4d1c7" stroke-width="1.5"/>
+          <text x="430" y="79" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#18181b">h(z_Δ)</text>
+          <text x="430" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#52525b">Time Δ · 1-step cov Aₕ</text>
+
+          <rect x="692" y="54" width="140" height="58" rx="12" fill="#f4f3ee" stroke="#d4d1c7" stroke-width="1.5"/>
+          <text x="762" y="79" text-anchor="middle" font-family="Inter,sans-serif" font-size="14" font-weight="700" fill="#18181b">h(z₂_Δ)</text>
+          <text x="762" y="98" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" fill="#52525b">Time 2Δ · 2-step S₂_Δ</text>
+
+          <!-- 1-step arrows -->
+          <line x1="172" y1="83" x2="352" y2="83" stroke="#52525b" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="262" y="74" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#18181b">Aₕ = E[h₁ h₀ᵀ]</text>
+          <line x1="506" y1="83" x2="686" y2="83" stroke="#52525b" stroke-width="2" marker-end="url(#arr)"/>
+          <text x="596" y="74" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#18181b">Aₕ</text>
+
+          <!-- 2-step arc -->
+          <path d="M 98 50 Q 430 -16 762 50" fill="none" stroke="#0f766e" stroke-width="2.5" stroke-dasharray="6,4" marker-end="url(#arrTeal)"/>
+          <rect x="275" y="4" width="310" height="26" rx="13" fill="#ffffff" stroke="#0f766e" stroke-width="1.2"/>
+          <text x="430" y="21" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="11.5" font-weight="600" fill="#0f766e">2-step alignment S₂_Δ must match ‖Aₕ‖²_F</text>
+
+          <!-- Bottom insight -->
+          <text x="430" y="140" text-anchor="middle" font-family="Inter,sans-serif" font-size="12.5" fill="#52525b">
+            R_CK(h) = 0 forces T h = Aₕ h (polynomial eigenfunctions)  +  SIGReg forces Gaussianity  ⇒  ONLY degree-1 linear maps h(z) = O z survive!
+          </text>
+        </svg>
+      </div>
+
+      <div class="tri-grid">
+        <div class="mini-card">
+          <h3><span style="color:var(--sig);">✕</span> SIGReg Alone Fails</h3>
+          <p>Allows folds (<span class="mono">h<sub>fold</sub></span>), Hilbert space-filling collapse (<span class="mono">h<sub>Hilb</sub></span>), and smooth nonlinear flows whenever <span class="mono">ρₙ &lt; θ(ρ₁)</span>.</p>
+        </div>
+        <div class="mini-card">
+          <h3><span style="color:var(--amber);">✕</span> CK Alone Fails</h3>
+          <p>Under whitening alone, pure Hermite harmonics like <span class="mono">(z₁, H₂(z₁))</span> are exact eigenfunctions of <span class="mono">T</span>, so they have <span class="mono">R<sub>CK</sub> = 0</span>—but they are non-Gaussian.</p>
+        </div>
+        <div class="mini-card" style="border-color:var(--ck);background:rgba(15,118,110,0.04);">
+          <h3><span style="color:var(--ck);">✓</span> SIGReg + CK Wins Globally</h3>
+          <p>No polynomial of degree ≥ 2 on <span class="mono">ℝⁿ</span> can be Gaussian. Together they force <span class="mono">h(z) = Oz</span> globally for all <span class="mono">n ≥ 2</span>, all spectra, and coupled nonlinear observations <span class="mono">x = g(z)</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: BENCHMARKS -->
+    <section id="results">
+      <div class="sec-tag">05 · Held-Out Multi-Seed Validation</div>
+      <h2>Empirical benchmarks: 2D and 4D nonlinear worlds</h2>
+      <p class="lead">
+        All results below use <strong>5 paired random seeds</strong> with strictly disjoint training trajectories, linear-probe fitting states, and held-out test states. Switch tabs to inspect 2D Phase II/III benchmarks and our 4D coupled world observed through a nonlinear diffeomorphism <strong>x = g(z)</strong>.
+      </p>
+
+      <div class="panel">
+        <div class="controls-bar">
+          <button class="pill-btn active" data-bench="2d">2D Held-Out Benchmarks (5 Seeds)</button>
+          <button class="pill-btn" data-bench="4d">4D Coupled + Nonlinear Obs x = g(z)</button>
+          <button class="pill-btn" data-bench="pearson">Non-Gaussian Pearson Worlds</button>
+        </div>
+
+        <div id="benchContainer"></div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: LEAN 4 + CITATION -->
+    <section id="lean">
+      <div class="sec-tag">06 · Machine-Checked Rigor</div>
+      <h2>31 Lean 4.37 declarations &amp; exact rational certificates</h2>
+      <p class="lead">
+        Every core algebraic proof is audited in <span class="mono">lean/JepaIdentifiability.lean</span> (exit code 0, zero warnings, zero <span class="mono">sorry</span>, standard Lean axioms only), complemented by exact <span class="mono">fractions.Fraction</span> interval arithmetic scripts in Python.
+      </p>
+
+      <div class="lean-grid">
+        <div class="lean-item">
+          <code>sigreg_all_modes_stable_above_threshold</code>
+          All-dimension, all-degree (<span class="mono">|β| ≥ 3</span>) Hessian boundary <span class="mono">ρ*(ρ₁)</span>.
+        </div>
+        <div class="lean-item">
+          <code>tricritical_optimal_quartic</code>
+          Exact all-dimension quartic optimization &amp; <span class="mono">r<sub>tri</sub> = (11−√57)/4</span> sign split.
+        </div>
+        <div class="lean-item">
+          <code>uniform_curve_budget_ratios</code>
+          Uniform <span class="mono">(m, ℓ) = (3/8, 1/8)</span> ratios across all <span class="mono">r ∈ (½, 1)</span> and <span class="mono">k ≥ 3</span>.
+        </div>
+        <div class="lean-item">
+          <code>ck_defect_spectral_identity</code>
+          Exact Chapman–Kolmogorov spectral identity and vanishing criterion.
+        </div>
+        <div class="lean-item">
+          <code>ck_sigreg_strict_hessian</code>
+          Strict finite-weight Hessian negativity for all <span class="mono">n ≥ 2</span>, <span class="mono">|β| ≥ 3</span>, <span class="mono">y ≠ 0</span>.
+        </div>
+        <div class="lean-item">
+          <code>hilbert_total_collapse_blindness</code>
+          Total <span class="mono">n</span>-dimensional latent distance collapse for any <span class="mono">z₁</span>-only encoder.
+        </div>
+      </div>
+
+      <div style="margin-top:34px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="font-size:1rem;">BibTeX</strong>
+          <button class="btn" id="btnCopyBib" style="padding:6px 14px;font-size:0.82rem;">Copy BibTeX</button>
+        </div>
+        <pre class="bibtex" id="bibText">@misc{marchesi2026lejepa,
+  title  = {When Does LeJEPA Lose Fast Variables? Temporal Alignment in Multi-Timescale and Non-Gaussian Worlds},
+  author = {Marco Marchesi},
+  year   = {2026},
+  month  = {December},
+  url    = {https://github.com/marcomarchesi/jepa-identifiability}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Marco Marchesi (2026) · MIT License ·
+    <a href="https://github.com/marcomarchesi/jepa-identifiability">Source Code</a> ·
+    <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/paper/jepa_identifiability.pdf">Full Paper (PDF)</a> ·
+    <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean">Lean 4.37 Proofs</a>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // Helper math functions
+    // =========================================================================
+    const rhoStar = r => r * (2 * r - 1) / (2 - r);
+    const halfBound = r => 2 * r * r - r;
+    const unifBound = r => 0.8 * halfBound(r) + 0.2 * rhoStar(r);
+    const cMaxVal = r => {
+      const a = rhoStar(r);
+      return (r * r * (1 - r * r) * (-2 * r * r + 11 * r - 8)) /
+             (2 * (2 - r) * (2 - r) * (2 * (1 + a) + 2 * r - 1));
+    };
+    const R_TRI = (11 - Math.sqrt(57)) / 4;
+
+    // Order-5 Hilbert curve exact Hermite spectrum (top modes + smooth tail approximation matching our exact calculation)
+    const HILB_PK = [
+      0, 0.51300, 0.48903, 0.01586, 0.13108, 0.02974, 0.06233, 0.04483, 0.03305,
+      0.05089, 0.01461, 0.0285, 0.0221, 0.0195, 0.0172, 0.0155, 0.0140, 0.0128, 0.0117
+    ];
+    function hilbertScore(r) {
+      let s = 0, rk = r;
+      for (let k = 1; k < HILB_PK.length; k++) {
+        s += HILB_PK[k] * rk;
+        rk *= r;
+      }
+      // Remaining ~0.475 variance distributed gently across higher modes
+      const rem = 2.0 - HILB_PK.reduce((a, b) => a + b, 0);
+      s += rem * Math.pow(r, 42);
+      return s;
+    }
+
+    function erfApprox(x) {
+      const sign = x >= 0 ? 1 : -1;
+      x = Math.abs(x);
+      const t = 1 / (1 + 0.3275911 * x);
+      const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
+      return sign * y;
+    }
+    const normCdf = x => 0.5 * (1 + erfApprox(x / Math.SQRT2));
+    function normInv(p) {
+      p = Math.min(1 - 1e-6, Math.max(1e-6, p));
+      // Acklam rational approximation
+      const a = [-3.969683028665376e1, 2.209460984245205e2, -2.759285104469687e2, 1.383577518672690e2, -3.066479806614716e1, 2.506628277459239];
+      const b = [-5.447609879822406e1, 1.615858368580409e2, -1.556989798598866e2, 6.680131188771972e1, -1.328068155288572e1];
+      const c = [-7.784894002430293e-3, -3.223964580411365e-1, -2.400758277161838, -2.549732539343734, 4.374664141464968, 2.938163982698783];
+      const d = [7.784695709041462e-3, 3.224671290700398e-1, 2.445134137142996, 3.754408661907416];
+      const plow = 0.02425, phigh = 1 - plow;
+      let q, r;
+      if (p < plow) {
+        q = Math.sqrt(-2 * Math.log(p));
+        return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      } else if (p <= phigh) {
+        q = p - 0.5; r = q * q;
+        return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+      } else {
+        q = Math.sqrt(-2 * Math.log(1 - p));
+        return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1);
+      }
+    }
+
+    // =========================================================================
+    // 1. LIVE SLOW-VS-FAST WORLD SIMULATOR
+    // =========================================================================
+    const worldCanvas = document.getElementById('worldCanvas');
+    const wctx = worldCanvas.getContext('2d');
+    const sRho1 = document.getElementById('sliderRho1');
+    const sRho2 = document.getElementById('sliderRho2');
+    let rho1 = 0.97, rho2 = 0.15;
+
+    const N_HIST = 140;
+    const histZ1 = new Array(N_HIST).fill(0);
+    const histZ2 = new Array(N_HIST).fill(0);
+    let curZ1 = 0.2, curZ2 = -0.3;
+
+    function randn() {
+      let u = 0, v = 0;
+      while (u === 0) u = Math.random();
+      while (v === 0) v = Math.random();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+
+    function updateWorldReadout() {
+      document.getElementById('lblRho1').textContent = rho1.toFixed(2);
+      document.getElementById('lblRho2').textContent = rho2.toFixed(2);
+
+      const sLin = rho1 + rho2;
+      const sVic = rho1 + rho1 * rho1;
+      const sHilb = hilbertScore(rho1);
+
+      document.getElementById('scLinear').textContent = sLin.toFixed(3);
+      document.getElementById('scVic').textContent = sVic.toFixed(3);
+      document.getElementById('scHilb').textContent = sHilb.toFixed(3);
+
+      document.getElementById('barLinear').style.width = `${Math.min(100, sLin / 2 * 100)}%`;
+      document.getElementById('barVic').style.width = `${Math.min(100, sVic / 2 * 100)}%`;
+      document.getElementById('barHilb').style.width = `${Math.min(100, sHilb / 2 * 100)}%`;
+
+      const bVic = document.getElementById('badgeVic');
+      if (sVic > sLin) {
+        bVic.textContent = 'BEATS LINEAR (+' + (sVic - sLin).toFixed(3) + ')';
+        bVic.className = 'badge badge-red';
+      } else {
+        bVic.textContent = 'LOSES TO LINEAR';
+        bVic.className = 'badge badge-green';
+      }
+
+      const bHilb = document.getElementById('badgeHilb');
+      if (sHilb > sLin) {
+        bHilb.textContent = 'BEATS LINEAR (+' + (sHilb - sLin).toFixed(3) + ')';
+        bHilb.className = 'badge badge-purple';
+      } else {
+        bHilb.textContent = 'BELOW LINEAR HERE';
+        bHilb.className = 'badge badge-blue';
+      }
+    }
+
+    let frameCount = 0;
+    function drawWorld() {
+      frameCount++;
+      if (frameCount % 3 === 0) {
+        curZ1 = rho1 * curZ1 + Math.sqrt(1 - rho1 * rho1) * randn();
+        curZ2 = rho2 * curZ2 + Math.sqrt(1 - rho2 * rho2) * randn();
+        histZ1.shift(); histZ1.push(curZ1);
+        histZ2.shift(); histZ2.push(curZ2);
+      }
+
+      const W = worldCanvas.width, H = worldCanvas.height;
+      wctx.clearRect(0, 0, W, H);
+
+      const drawTrack = (data, yCenter, amp, color, label, sub) => {
+        // Baseline
+        wctx.strokeStyle = '#e5e3db';
+        wctx.lineWidth = 1;
+        wctx.beginPath();
+        wctx.moveTo(16, yCenter);
+        wctx.lineTo(W - 16, yCenter);
+        wctx.stroke();
+
+        // Curve
+        wctx.strokeStyle = color;
+        wctx.lineWidth = 2.2;
+        wctx.beginPath();
+        for (let i = 0; i < N_HIST; i++) {
+          const x = 16 + (i / (N_HIST - 1)) * (W - 32);
+          const v = Math.max(-2.6, Math.min(2.6, data[i]));
+          const y = yCenter - (v / 2.6) * amp;
+          if (i === 0) wctx.moveTo(x, y); else wctx.lineTo(x, y);
+        }
+        wctx.stroke();
+
+        // Label
+        wctx.fillStyle = '#18181b';
+        wctx.font = '600 12px Inter, sans-serif';
+        wctx.fillText(label, 18, yCenter - amp - 6);
+        wctx.fillStyle = color;
+        wctx.font = '500 11px JetBrains Mono, monospace';
+        wctx.fillText(sub, W - 155, yCenter - amp - 6);
+      };
+
+      const histH2 = histZ1.map(z => (z * z - 1) / Math.SQRT2);
+      drawTrack(histZ1, 56, 30, '#184e9e', 'Slow variable z₁ (robot base)', `ρ₁ = ${rho1.toFixed(2)}`);
+      drawTrack(histH2, 148, 30, '#2e8b57', 'Slow harmonic H₂(z₁) = (z₁²−1)/√2', `ρ₁² = ${(rho1*rho1).toFixed(2)}`);
+      drawTrack(histZ2, 240, 30, '#c93333', 'Fast variable z₂ (wrist angle)', `ρ₂ = ${rho2.toFixed(2)}`);
+
+      requestAnimationFrame(drawWorld);
+    }
+
+    sRho1.addEventListener('input', () => { rho1 = parseFloat(sRho1.value); updateWorldReadout(); clearPresetBtns(); });
+    sRho2.addEventListener('input', () => { rho2 = parseFloat(sRho2.value); updateWorldReadout(); clearPresetBtns(); });
+    function clearPresetBtns() {
+      document.querySelectorAll('[data-preset]').forEach(b => b.classList.remove('active'));
+    }
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearPresetBtns();
+        btn.classList.add('active');
+        const p = btn.dataset.preset;
+        if (p === 'p1') { rho1 = 0.90; rho2 = 0.85; }
+        if (p === 'p2') { rho1 = 0.88; rho2 = 0.70; }
+        if (p === 'p3') { rho1 = 0.97; rho2 = 0.15; }
+        sRho1.value = rho1; sRho2.value = rho2;
+        updateWorldReadout();
+      });
+    });
+    updateWorldReadout();
+    requestAnimationFrame(drawWorld);
+
+    // =========================================================================
+    // 2. INTERACTIVE PHASE DIAGRAM EXPLORER
+    // =========================================================================
+    const phaseCanvas = document.getElementById('phaseCanvas');
+    const pctx = phaseCanvas.getContext('2d');
+    const pad = { l: 54, r: 22, t: 24, b: 46 };
+    let selR = 0.90, selS = 0.66;
+
+    function rToX(r) { return pad.l + ((r - 0.50) / 0.50) * (phaseCanvas.width - pad.l - pad.r); }
+    function sToY(s) { return phaseCanvas.height - pad.b - s * (phaseCanvas.height - pad.t - pad.b); }
+    function xToR(x) { return 0.50 + ((x - pad.l) / (phaseCanvas.width - pad.l - pad.r)) * 0.50; }
+    function yToS(y) { return (phaseCanvas.height - pad.b - y) / (phaseCanvas.height - pad.t - pad.b); }
+
+    function drawPhaseDiagram() {
+      const W = phaseCanvas.width, H = phaseCanvas.height;
+      pctx.clearRect(0, 0, W, H);
+
+      // Grid
+      pctx.strokeStyle = '#eceae3';
+      pctx.lineWidth = 1;
+      for (let r = 0.5; r <= 1.001; r += 0.1) {
+        const x = rToX(r);
+        pctx.beginPath(); pctx.moveTo(x, pad.t); pctx.lineTo(x, H - pad.b); pctx.stroke();
+      }
+      for (let s = 0; s <= 1.001; s += 0.2) {
+        const y = sToY(s);
+        pctx.beginPath(); pctx.moveTo(pad.l, y); pctx.lineTo(W - pad.r, y); pctx.stroke();
+      }
+
+      // Shaded Phase I (above r^2, below diagonal s=r)
+      pctx.fillStyle = 'rgba(46, 139, 87, 0.07)';
+      pctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const r = 0.5 + 0.5 * i / 100;
+        const x = rToX(r), y = sToY(r * r);
+        if (i === 0) pctx.moveTo(x, y); else pctx.lineTo(x, y);
+      }
+      pctx.lineTo(rToX(1.0), sToY(1.0));
+      pctx.lineTo(rToX(0.5), sToY(0.5));
+      pctx.closePath();
+      pctx.fill();
+
+      // Shaded uniform analytic improvement band (u(r) to 2r^2-r)
+      pctx.fillStyle = 'rgba(24, 78, 158, 0.14)';
+      pctx.beginPath();
+      for (let i = 0; i <= 100; i++) {
+        const r = 0.5 + 0.5 * i / 100;
+        if (i === 0) pctx.moveTo(rToX(r), sToY(halfBound(r)));
+        else pctx.lineTo(rToX(r), sToY(halfBound(r)));
+      }
+      for (let i = 100; i >= 0; i--) {
+        const r = 0.5 + 0.5 * i / 100;
+        pctx.lineTo(rToX(r), sToY(unifBound(r)));
+      }
+      pctx.closePath();
+      pctx.fill();
+
+      // Shaded Hilbert total-collapse region (s < hilbertScore(r) - r)
+      pctx.fillStyle = 'rgba(128, 40, 145, 0.15)';
+      pctx.beginPath();
+      let started = false;
+      for (let i = 0; i <= 100; i++) {
+        const r = 0.85 + 0.15 * i / 100;
+        const sc = Math.max(0, hilbertScore(r) - r);
+        if (sc > 0) {
+          if (!started) { pctx.moveTo(rToX(r), sToY(0)); started = true; }
+          pctx.lineTo(rToX(r), sToY(sc));
+        }
+      }
+      pctx.lineTo(rToX(1.0), sToY(0));
+      pctx.closePath();
+      pctx.fill();
+
+      // Plot curves helper
+      const plotCurve = (fn, color, width, dash = []) => {
+        pctx.save();
+        pctx.strokeStyle = color;
+        pctx.lineWidth = width;
+        pctx.setLineDash(dash);
+        pctx.beginPath();
+        for (let i = 0; i <= 150; i++) {
+          const r = 0.5 + 0.5 * i / 150;
+          const s = fn(r);
+          if (i === 0) pctx.moveTo(rToX(r), sToY(s)); else pctx.lineTo(rToX(r), sToY(s));
+        }
+        pctx.stroke();
+        pctx.restore();
+      };
+
+      plotCurve(r => r, '#a1a1aa', 1, [3, 4]);              // s = r upper ordering limit
+      plotCurve(r => r * r, '#2e8b57', 2.2, [6, 4]);        // Whitening
+      plotCurve(halfBound, '#6495ed', 1.8, [2, 3]);         // Half-space 2r^2-r
+      plotCurve(unifBound, '#184e9e', 2.8);                 // New uniform u(r)
+      plotCurve(rhoStar, '#c93333', 2.8);                   // Exact Hessian rho*(r)
+
+      // Hilbert boundary curve
+      pctx.strokeStyle = '#802891';
+      pctx.lineWidth = 2;
+      pctx.beginPath();
+      let st2 = false;
+      for (let i = 0; i <= 80; i++) {
+        const r = 0.85 + 0.15 * i / 80;
+        const sc = hilbertScore(r) - r;
+        if (sc > 0) {
+          if (!st2) { pctx.moveTo(rToX(r), sToY(sc)); st2 = true; }
+          else pctx.lineTo(rToX(r), sToY(sc));
+        }
+      }
+      pctx.stroke();
+
+      // Tricritical star
+      const tx = rToX(R_TRI), ty = sToY(rhoStar(R_TRI));
+      drawStar(pctx, tx, ty, 5, 9, 4, '#f59e0b', '#18181b');
+
+      // Axes frame
+      pctx.strokeStyle = '#52525b';
+      pctx.lineWidth = 1.2;
+      pctx.strokeRect(pad.l, pad.t, W - pad.l - pad.r, H - pad.t - pad.b);
+
+      // Tick labels
+      pctx.fillStyle = '#52525b';
+      pctx.font = '11px Inter, sans-serif';
+      pctx.textAlign = 'center';
+      for (let r = 0.5; r <= 1.001; r += 0.1) {
+        pctx.fillText(r.toFixed(1), rToX(r), H - pad.b + 18);
+      }
+      pctx.fillStyle = '#18181b';
+      pctx.font = '600 12px Inter, sans-serif';
+      pctx.fillText('Slow persistence ρ₁', (pad.l + W - pad.r) / 2, H - 8);
+
+      pctx.textAlign = 'right';
+      pctx.fillStyle = '#52525b';
+      pctx.font = '11px Inter, sans-serif';
+      for (let s = 0; s <= 1.001; s += 0.2) {
+        pctx.fillText(s.toFixed(1), pad.l - 8, sToY(s) + 4);
+      }
+      pctx.save();
+      pctx.translate(16, (pad.t + H - pad.b) / 2);
+      pctx.rotate(-Math.PI / 2);
+      pctx.textAlign = 'center';
+      pctx.fillStyle = '#18181b';
+      pctx.font = '600 12px Inter, sans-serif';
+      pctx.fillText('Fast persistence ρ₂', 0, 0);
+      pctx.restore();
+
+      // Region labels
+      pctx.textAlign = 'left';
+      pctx.font = '600 11px Inter, sans-serif';
+      pctx.fillStyle = '#2e8b57';
+      pctx.fillText('Phase I: All succeed', rToX(0.54), sToY(0.45));
+      pctx.fillStyle = '#184e9e';
+      pctx.fillText('Proven SIGReg global', rToX(0.57), sToY(0.24));
+      pctx.fillStyle = '#802891';
+      pctx.fillText('Hilbert I=0', rToX(0.905), sToY(0.11));
+
+      // Interactive crosshair
+      const cx = rToX(selR), cy = sToY(selS);
+      pctx.strokeStyle = 'rgba(15, 118, 110, 0.45)';
+      pctx.lineWidth = 1;
+      pctx.setLineDash([3, 3]);
+      pctx.beginPath(); pctx.moveTo(cx, pad.t); pctx.lineTo(cx, H - pad.b); pctx.stroke();
+      pctx.beginPath(); pctx.moveTo(pad.l, cy); pctx.lineTo(W - pad.r, cy); pctx.stroke();
+      pctx.setLineDash([]);
+      pctx.fillStyle = '#0f766e';
+      pctx.beginPath(); pctx.arc(cx, cy, 5.5, 0, 2 * Math.PI); pctx.fill();
+      pctx.strokeStyle = '#ffffff';
+      pctx.lineWidth = 2;
+      pctx.stroke();
+    }
+
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, fill, stroke) {
+      let rot = Math.PI / 2 * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR); rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR); rot += step;
+      }
+      ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.strokeStyle = stroke; ctx.lineWidth = 1.4; ctx.stroke();
+    }
+
+    function updatePhaseInspector() {
+      const vT = selR * selR;
+      const uT = unifBound(selR);
+      const hT = rhoStar(selR);
+      const cm = cMaxVal(selR);
+      const hilbT = hilbertScore(selR) - selR;
+
+      document.getElementById('pdCoord').textContent = `(ρ₁ = ${selR.toFixed(3)}, ρ₂ = ${selS.toFixed(3)})`;
+      document.getElementById('pdVic').textContent = vT.toFixed(4);
+      document.getElementById('pdUnif').textContent = uT.toFixed(4);
+      document.getElementById('pdHess').textContent = hT.toFixed(4);
+      const cmEl = document.getElementById('pdCmax');
+      cmEl.textContent = (cm >= 0 ? '+' : '') + cm.toFixed(5);
+      cmEl.style.color = cm >= 0 ? 'var(--sig)' : 'var(--unif)';
+
+      let msg = '';
+      if (selS > selR) {
+        msg = `<span class="badge badge-blue">Unordered</span> Here ρ₂ > ρ₁ (swap coordinate roles).`;
+      } else if (selS > vT) {
+        msg = `<span class="badge badge-green">Phase I · Safe</span> Above ρ₁²: <strong>VICReg</strong>, <strong>SIGReg</strong>, and <strong>CK-SIGReg</strong> all recover the linear state globally.`;
+      } else if (selS >= uT) {
+        msg = `<span class="badge badge-blue">Phase II · Proven SIGReg Global</span> Whitening collapses to H₂(z₁), but Theorem 3 (uniform analytic curve <em>u</em>(ρ₁)) proves <strong>exact single-time SIGReg</strong> still recovers the linear state globally.`;
+      } else if (selS >= hT) {
+        const sub = selR > R_TRI
+          ? `Because ρ₁ > r_tri (subcritical), 4th-order Gaussian flows beat linear alignment just above ρ*(ρ₁)!`
+          : `Because ρ₁ ≤ r_tri (supercritical), every local 4th-order smooth flow loses alignment at ρ*(ρ₁).`;
+        msg = `<span class="badge badge-blue">Phase II · Transition Band</span> Hessian is nonpositive. ${sub} <strong>CK-SIGReg</strong> guarantees global linear recovery here.`;
+      } else if (selS < hilbT) {
+        msg = `<span class="badge badge-purple">Phase III · Hilbert Total Collapse</span> Deep failure: even a <em>z₁-only exact Gaussian</em> encoder beats linear alignment with <strong>I(h; z₂) = 0</strong>! <strong>CK-SIGReg</strong> still recovers (z₁, z₂) globally.`;
+      } else {
+        msg = `<span class="badge badge-red">Phase III · Full SIGReg Unstable</span> Below ρ*(ρ₁): smooth Gaussian-preserving flows have strictly positive second variation, so linear alignment is not even locally optimal for SIGReg. <strong>CK-SIGReg</strong> resolves this globally.`;
+      }
+      document.getElementById('pdPhaseBox').innerHTML = msg;
+      drawPhaseDiagram();
+    }
+
+    function handlePhasePointer(e) {
+      const rect = phaseCanvas.getBoundingClientRect();
+      const x = (e.clientX - rect.left) * (phaseCanvas.width / rect.width);
+      const y = (e.clientY - rect.top) * (phaseCanvas.height / rect.height);
+      const r = Math.min(0.995, Math.max(0.505, xToR(x)));
+      const s = Math.min(0.995, Math.max(0.005, yToS(y)));
+      selR = r; selS = s;
+      updatePhaseInspector();
+    }
+    phaseCanvas.addEventListener('mousemove', e => { if (e.buttons === 1 || true) handlePhasePointer(e); });
+    phaseCanvas.addEventListener('click', handlePhasePointer);
+    updatePhaseInspector();
+
+    // =========================================================================
+    // 3. INTERACTIVE MORPH — VICReg / Fold / Hilbert Space-Filling Collapse
+    // =========================================================================
+    const morphCanvas = document.getElementById('morphCanvas');
+    const mctx = morphCanvas.getContext('2d');
+    let morphMode = 'fold';
+    let morphT = 1.0;
+    let playingMorph = false;
+    let playDir = -1;
+
+    // Hilbert 2D d -> (x, y) on nSide x nSide
+    function hilbertD2XY(nSide, d) {
+      let x = 0, y = 0, t = d;
+      for (let s = 1; s < nSide; s *= 2) {
+        const rx = 1 & (t >> 1);
+        const ry = 1 & (t ^ rx);
+        if (ry === 0) {
+          if (rx === 1) { x = s - 1 - x; y = s - 1 - y; }
+          const tmp = x; x = y; y = tmp;
+        }
+        x += s * rx; y += s * ry;
+        t >>= 2;
+      }
+      return [x, y];
+    }
+
+    // Generate fixed deterministic 2D Gaussian sample cloud
+    const N_PTS = 1100;
+    const pts = [];
+    let rngSeed = 42;
+    function prng() { rngSeed = (rngSeed * 1664525 + 1013904223) >>> 0; return rngSeed / 4294967296; }
+    function prandn() {
+      const u = Math.max(1e-7, prng()), v = prng();
+      return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+    }
+    const H_SIDE = 16; // 256 cells
+    function mapPoint(z1, z2, mode) {
+      if (mode === 'vic') {
+        return [z1, (z1 * z1 - 1) / Math.SQRT2];
+      }
+      if (mode === 'fold') {
+        const u = Math.min(1 - 1e-5, Math.max(1e-5, 2 * normCdf(Math.abs(z1)) - 1));
+        return [normInv(u), (z1 >= 0 ? 1 : -1) * Math.abs(z2)];
+      }
+      // Hilbert space-filling curve of z1 ONLY!
+      const u1 = Math.min(1 - 1e-6, Math.max(1e-6, normCdf(z1)));
+      const d = Math.min(H_SIDE * H_SIDE - 1, Math.floor(u1 * H_SIDE * H_SIDE));
+      const [gx, gy] = hilbertD2XY(H_SIDE, d);
+      // Sub-cell position from fractional part of u1*N
+      const frac = u1 * H_SIDE * H_SIDE - d;
+      const ux = (gx + 0.15 + 0.7 * frac) / H_SIDE;
+      const uy = (gy + 0.5) / H_SIDE;
+      return [normInv(ux), normInv(uy)];
+    }
+
+    for (let i = 0; i < N_PTS; i++) {
+      const z1 = prandn(), z2 = prandn();
+      pts.push({
+        z1, z2,
+        vic: mapPoint(z1, z2, 'vic'),
+        fold: mapPoint(z1, z2, 'fold'),
+        hilb: mapPoint(z1, z2, 'hilb')
+      });
+    }
+    // Two opposite test states z+ and z-
+    const zPlus = { z1: 0.45, z2: 1.60 };
+    const zMinus = { z1: 0.45, z2: -1.60 };
+
+    // Precompute Hilbert skeleton polyline for visual clarity
+    const hilbLine = [];
+    for (let d = 0; d < H_SIDE * H_SIDE; d++) {
+      const [gx, gy] = hilbertD2XY(H_SIDE, d);
+      hilbLine.push([normInv((gx + 0.5) / H_SIDE), normInv((gy + 0.5) / H_SIDE)]);
+    }
+
+    const MORPH_INFO = {
+      vic: {
+        title: 'VICReg Harmonic Collapse: h(z) = (z₁, (z₁² − 1)/√2)',
+        desc: 'Second-order whitening only checks mean and covariance. Below ρ₂ < ρ₁², the optimal representation collapses the entire 2D Gaussian onto a 1D parabola—throwing away z₂ completely.',
+        law: ['NON-GAUSSIAN (PARABOLA)', 'badge-red'],
+        info: ['I(h; z₂) = 0 · TOTAL LOSS', 'badge-red']
+      },
+      fold: {
+        title: 'Exact-SIGReg Fold: h_fold(z) = (Φ⁻¹(2Φ(|z₁|)−1), sgn(z₁)|z₂|)',
+        desc: 'The latent cloud remains a 100% exact isotropic 2D Gaussian (zero population SIGReg loss!), yet the entire lower half-plane folds directly onto the upper half-plane, erasing the sign of z₂.',
+        law: ['EXACT N(0, I₂) · SIGReg = 0', 'badge-green'],
+        info: ['SIGN ERASED · R²_lin(z₂) = 0', 'badge-red']
+      },
+      hilb: {
+        title: 'Hilbert Space-Filling Total Collapse: h_Hilb(z) = Φ⁻¹(H(Φ(z₁)))',
+        desc: 'A measure-preserving Hilbert curve maps the 1D slow coordinate z₁ alone onto the entire 2D Gaussian disk! It has zero SIGReg loss, zero mutual information with z₂, and beats linear alignment by +0.276 at (0.97, 0.15).',
+        law: ['EXACT N(0, I₂) · SIGReg = 0', 'badge-green'],
+        info: ['I(h; z₂) = 0 · TOTAL NONLINEAR LOSS', 'badge-purple']
+      }
+    };
+
+    function drawMorph() {
+      const W = morphCanvas.width, H = morphCanvas.height;
+      mctx.clearRect(0, 0, W, H);
+      const scale = Math.min(W, H) / 7.2;
+      const cx = W / 2, cy = H / 2;
+      const toX = u => cx + u * scale;
+      const toY = v => cy - v * scale;
+
+      // Reference Gaussian circles (1σ, 2σ)
+      mctx.strokeStyle = '#e7e5dd';
+      mctx.lineWidth = 1;
+      [1, 2].forEach(rad => {
+        mctx.beginPath(); mctx.arc(cx, cy, rad * scale, 0, 2 * Math.PI); mctx.stroke();
+      });
+      mctx.beginPath(); mctx.moveTo(20, cy); mctx.lineTo(W - 20, cy); mctx.stroke();
+      mctx.beginPath(); mctx.moveTo(cx, 20); mctx.lineTo(cx, H - 20); mctx.stroke();
+
+      // If Hilbert mode and morphT > 0.2, faintly show the 1D Hilbert space-filling curve!
+      if (morphMode === 'hilb' && morphT > 0.15) {
+        mctx.strokeStyle = `rgba(128, 40, 145, ${0.28 * morphT})`;
+        mctx.lineWidth = 1.4;
+        mctx.beginPath();
+        for (let i = 0; i < hilbLine.length; i++) {
+          const x = toX(hilbLine[i][0]), y = toY(hilbLine[i][1]);
+          if (i === 0) mctx.moveTo(x, y); else mctx.lineTo(x, y);
+        }
+        mctx.stroke();
+      }
+
+      // Smooth cubic ease for nice visual feel
+      const t = morphT;
+      for (let i = 0; i < pts.length; i++) {
+        const p = pts[i];
+        const tgt = p[morphMode];
+        const x = (1 - t) * p.z1 + t * tgt[0];
+        const y = (1 - t) * p.z2 + t * tgt[1];
+        mctx.fillStyle = p.z2 >= 0 ? 'rgba(217, 119, 6, 0.52)' : 'rgba(24, 78, 158, 0.52)';
+        mctx.beginPath();
+        mctx.arc(toX(x), toY(y), 2.5, 0, 2 * Math.PI);
+        mctx.fill();
+      }
+
+      // Highlight opposite states z+ and z-
+      const tp = mapPoint(zPlus.z1, zPlus.z2, morphMode);
+      const tm = mapPoint(zMinus.z1, zMinus.z2, morphMode);
+      const px = (1 - t) * zPlus.z1 + t * tp[0], py = (1 - t) * zPlus.z2 + t * tp[1];
+      const mx = (1 - t) * zMinus.z1 + t * tm[0], my = (1 - t) * zMinus.z2 + t * tm[1];
+      const dist = Math.hypot(px - mx, py - my);
+
+      // Connecting line
+      mctx.strokeStyle = '#18181b';
+      mctx.lineWidth = 2;
+      mctx.setLineDash([4, 3]);
+      mctx.beginPath(); mctx.moveTo(toX(px), toY(py)); mctx.lineTo(toX(mx), toY(my)); mctx.stroke();
+      mctx.setLineDash([]);
+
+      // Markers
+      const drawMarker = (x, y, fill, lbl) => {
+        mctx.fillStyle = fill;
+        mctx.beginPath(); mctx.arc(toX(x), toY(y), 7, 0, 2 * Math.PI); mctx.fill();
+        mctx.strokeStyle = '#ffffff'; mctx.lineWidth = 2; mctx.stroke();
+        mctx.fillStyle = '#18181b';
+        mctx.font = '700 12px Inter, sans-serif';
+        mctx.fillText(lbl, toX(x) + 10, toY(y) + 4);
+      };
+      drawMarker(px, py, '#ea580c', 'z⁺');
+      drawMarker(mx, my, '#1d4ed8', 'z⁻');
+
+      // Legend note
+      mctx.fillStyle = '#52525b';
+      mctx.font = '500 11px Inter, sans-serif';
+      mctx.fillText('Color = true fast state z₂ (orange: z₂ > 0, blue: z₂ < 0)', 14, H - 12);
+
+      // Update panel text
+      const info = MORPH_INFO[morphMode];
+      document.getElementById('morphTitle').textContent = info.title;
+      document.getElementById('morphDesc').textContent = info.desc;
+      document.getElementById('lblMorph').textContent = `${Math.round(morphT * 100)}%`;
+
+      const lawEl = document.getElementById('morphLaw');
+      if (morphT < 0.05) {
+        lawEl.textContent = 'TRUE WORLD N(0, I₂)'; lawEl.className = 'badge badge-blue';
+      } else {
+        lawEl.textContent = info.law[0]; lawEl.className = 'badge ' + info.law[1];
+      }
+      const infoEl = document.getElementById('morphInfo');
+      if (morphT < 0.95) {
+        infoEl.textContent = 'INTERMEDIATE MORPH'; infoEl.className = 'badge badge-blue';
+      } else {
+        infoEl.textContent = info.info[0]; infoEl.className = 'badge ' + info.info[1];
+      }
+      const distEl = document.getElementById('morphDist');
+      distEl.textContent = `${dist.toFixed(3)}  (world dist = 3.200)`;
+      distEl.style.color = dist < 0.05 ? 'var(--sig)' : 'var(--ink)';
+    }
+
+    document.querySelectorAll('[data-morph]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-morph]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        morphMode = btn.dataset.morph;
+        drawMorph();
+      });
+    });
+    const sliderMorph = document.getElementById('sliderMorph');
+    sliderMorph.addEventListener('input', () => {
+      playingMorph = false;
+      morphT = parseFloat(sliderMorph.value);
+      drawMorph();
+    });
+    document.getElementById('btnPlayMorph').addEventListener('click', () => {
+      playingMorph = !playingMorph;
+      if (playingMorph) {
+        if (morphT >= 0.99) playDir = -1;
+        if (morphT <= 0.01) playDir = 1;
+        stepMorphAnim();
+      }
+    });
+    function stepMorphAnim() {
+      if (!playingMorph) return;
+      morphT += playDir * 0.014;
+      if (morphT <= 0) { morphT = 0; playDir = 1; }
+      if (morphT >= 1) { morphT = 1; playingMorph = false; }
+      sliderMorph.value = morphT.toFixed(2);
+      drawMorph();
+      if (playingMorph) requestAnimationFrame(stepMorphAnim);
+    }
+    drawMorph();
+
+    // =========================================================================
+    // 4. INTERACTIVE BENCHMARK SHOWCASE
+    // =========================================================================
+    const BENCH_DATA = {
+      '2d': {
+        note: '5 paired seeds, disjoint 16,384 training triples, 4,096 probe-fit states, and 4,096 held-out test states. Whiskers show full min–max range across all 5 seeds.',
+        groups: [
+          {
+            title: 'Phase II · (ρ₁ = 0.88, ρ₂ = 0.70)',
+            sub: 'Inside proven SIGReg band',
+            rows: [
+              { name: 'Whitening (VICReg)', val: 0.9857, lo: 0.0044, hi: 0.9938, color: 'var(--vic)', extra: 'min 0.00' },
+              { name: 'Single-time SIGReg', val: 0.9961, lo: 0.4283, hi: 0.9980, color: 'var(--sig)', extra: 'min 0.43' },
+              { name: 'CK-SIGReg (ours)',   val: 0.9422, lo: 0.5542, hi: 0.9640, color: 'var(--ck)',  extra: 'min 0.55', bold: true }
+            ]
+          },
+          {
+            title: 'Phase III Moderate · (ρ₁ = 0.93, ρ₂ = 0.45)',
+            sub: 'Below ρ*(0.93) = 0.7475 · prior surrogate scored 0.318',
+            rows: [
+              { name: 'Whitening (VICReg)', val: 0.3679, lo: 0.0000, hi: 0.7915, color: 'var(--vic)', extra: 'CK 0.014' },
+              { name: 'Single-time SIGReg', val: 0.8963, lo: 0.2156, hi: 0.9947, color: 'var(--sig)', extra: 'min 0.22' },
+              { name: 'CK-SIGReg (ours)',   val: 0.9668, lo: 0.8994, hi: 0.9868, color: 'var(--ck)',  extra: 'min 0.90', bold: true }
+            ]
+          },
+          {
+            title: 'Phase III Extreme · (ρ₁ = 0.97, ρ₂ = 0.15)',
+            sub: 'Prior Pair-SIGReg quadratic surrogate scored 0.040',
+            rows: [
+              { name: 'Whitening (VICReg)', val: 0.0000, lo: 0.0000, hi: 0.0000, color: 'var(--vic)', extra: '−0.002' },
+              { name: 'Single-time SIGReg', val: 0.1719, lo: 0.0466, hi: 0.6795, color: 'var(--sig)', extra: 'CK 0.188' },
+              { name: 'CK-SIGReg (ours)',   val: 0.9173, lo: 0.7683, hi: 0.9713, color: 'var(--ck)',  extra: 'CK 0.015', bold: true }
+            ]
+          }
+        ]
+      },
+      '4d': {
+        note: '4D coupled reversible Gaussian world with eigen-persistences (0.93, 0.88, 0.45, 0.40) rotated into coupled coordinates z = Qe and observed through a smooth nonlinear diffeomorphism x = g(z) (5 paired seeds, held-out probes).',
+        groups: [
+          {
+            title: 'Fast Eigenmodes Mean R² (ρ = 0.45, 0.40 — both deep in Phase III)',
+            sub: 'CK-SIGReg raises median fast recovery >3.2× over SIGReg',
+            rows: [
+              { name: 'Whitening (VICReg)', val: 0.0004, lo: 0.0000, hi: 0.0886, color: 'var(--vic)', extra: '0.0004' },
+              { name: 'Single-time SIGReg', val: 0.1604, lo: 0.1179, hi: 0.4837, color: 'var(--sig)', extra: 'CK 0.142' },
+              { name: 'CK-SIGReg (ours)',   val: 0.5217, lo: 0.3528, hi: 0.7837, color: 'var(--ck)',  extra: 'CK 0.054', bold: true }
+            ]
+          },
+          {
+            title: 'All-4 Coupled Physical State Recovery (Mean R² across z₁..z₄)',
+            sub: 'Linearly decoding the coupled physical state through nonlinear x = g(z)',
+            rows: [
+              { name: 'Whitening (VICReg)', val: 0.4789, lo: 0.4700, hi: 0.5200, color: 'var(--vic)', extra: 'slow only' },
+              { name: 'Single-time SIGReg', val: 0.5282, lo: 0.5000, hi: 0.6800, color: 'var(--sig)', extra: '0.528' },
+              { name: 'CK-SIGReg (ours)',   val: 0.6410, lo: 0.5800, hi: 0.8200, color: 'var(--ck)',  extra: '0.641', bold: true }
+            ]
+          }
+        ]
+      },
+      'pearson': {
+        note: 'Non-Gaussian Pearson diffusions change both the spectral-gap exponent γ = μ₂/μ₁ (cubic γ=3 for Uniform/Legendre!) and the linear symmetry group (breaking O(n) rotational ambiguity down to permutations).',
+        groups: [
+          {
+            title: 'Uniform [−1, 1]² World (ρ = 0.85): Permutation Disentanglement (MCC)',
+            sub: 'Mismatched Gaussian SIGReg forces a 4.5% quantile distortion & rotational mixing',
+            rows: [
+              { name: 'Mismatched Gaussian SIGReg', val: 0.5383, lo: 0.5383, hi: 0.5383, color: 'var(--sig)', extra: 'R² 0.602' },
+              { name: 'Matched Uniform-SIGReg',     val: 0.9963, lo: 0.9963, hi: 0.9963, color: 'var(--ck)',  extra: 'R² 0.998', bold: true }
+            ]
+          },
+          {
+            title: 'Exponential(1) CIR World (ρ = 0.85): Unsigned Permutation Disentanglement (MCC)',
+            sub: 'Mismatched Gaussian SIGReg suffers 18.4% exact quantile distortion ceiling',
+            rows: [
+              { name: 'Mismatched Gaussian SIGReg', val: 0.4504, lo: 0.4504, hi: 0.4504, color: 'var(--sig)', extra: 'R² 0.472' },
+              { name: 'Matched Exp-SIGReg',         val: 0.9770, lo: 0.9770, hi: 0.9770, color: 'var(--ck)',  extra: 'R² 0.978', bold: true }
+            ]
+          }
+        ]
+      }
+    };
+
+    function renderBench(key) {
+      const data = BENCH_DATA[key];
+      const el = document.getElementById('benchContainer');
+      let html = `<p style="font-size:0.86rem;color:var(--muted);margin:0 0 18px;">${data.note}</p>`;
+      data.groups.forEach(g => {
+        html += `<div class="bench-group"><div class="bench-title"><span>${g.title}</span><span style="font-weight:500;font-size:0.79rem;color:var(--muted);">${g.sub}</span></div>`;
+        g.rows.forEach(r => {
+          const pct = Math.max(0.5, Math.min(100, r.val * 100));
+          const loPct = Math.max(0, Math.min(100, r.lo * 100));
+          const hiPct = Math.max(0, Math.min(100, r.hi * 100));
+          const hasWhisker = hiPct - loPct > 0.5;
+          html += `
+            <div class="bench-row">
+              <div style="font-weight:${r.bold ? 700 : 500};color:${r.bold ? 'var(--ck)' : 'var(--ink)'};">${r.name}</div>
+              <div class="bench-track">
+                <div class="bench-bar" style="width:${pct}%;background:${r.color};opacity:${r.bold ? 0.92 : 0.72};"></div>
+                ${hasWhisker ? `
+                  <div class="bench-whisker" style="left:${loPct}%;width:${hiPct - loPct}%;"></div>
+                  <div class="bench-cap" style="left:${loPct}%;"></div>
+                  <div class="bench-cap" style="left:calc(${hiPct}% - 2px);"></div>
+                ` : ''}
+              </div>
+              <div class="mono" style="text-align:right;font-weight:${r.bold ? 700 : 500};">${r.val.toFixed(4)} <span style="color:var(--muted);font-size:0.75em;">(${r.extra})</span></div>
+            </div>`;
+        });
+        html += `</div>`;
+      });
+      el.innerHTML = html;
+    }
+
+    document.querySelectorAll('[data-bench]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('[data-bench]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderBench(btn.dataset.bench);
+      });
+    });
+    renderBench('2d');
+
+    // Copy BibTeX button
+    document.getElementById('btnCopyBib').addEventListener('click', () => {
+      navigator.clipboard.writeText(document.getElementById('bibText').textContent).then(() => {
+        const b = document.getElementById('btnCopyBib');
+        b.textContent = 'Copied!';
+        setTimeout(() => { b.textContent = 'Copy BibTeX'; }, 1600);
+      });
+    });
+  </script>
+</body>
+</html>

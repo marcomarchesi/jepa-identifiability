@@ -2,55 +2,70 @@
 
 **Marco Marchesi** · [ORCID](https://orcid.org/0000-0002-1273-5093) · December 2026
 
-[Paper (PDF)](paper/jepa_identifiability.pdf) · [LaTeX](paper/jepa_identifiability.tex) · [Lean 4.37 Proofs](lean/JepaIdentifiability.lean) · [Related Work](RELATED_WORK.md)
-
-## What this project does — and why it matters
-
-Modern self-supervised world models such as **JEPA** and **LeJEPA** learn representations by encouraging nearby moments in time to map to nearby vectors, while preventing trivial collapse (for example, by whitening the representation or forcing it to look Gaussian via **SIGReg**). A key hope is that these representations recover the true underlying physical state of the world.
-
-**The problem:** Real physical worlds evolve on **multiple timescales**. A robot's torso position moves slowly, while a wrist angle, ball bounce, or wheel slip changes quickly. Because temporal alignment rewards predictability, an encoder can score *better* by throwing away a fast physical variable and replacing it with a nonlinear function of a slow variable (such as `position² - 1`) — even while maintaining full rank, exact Gaussian output statistics, and perfect agreement across different camera modalities. When that happens, distinct physical states collapse to the exact same latent point, making downstream planning blind to the lost variable.
-
-**What we prove and build here:**
-1. **Exact failure boundaries:** We prove exactly when standard whitening (**VICReg**) and exact single-time Gaussian matching (**LeJEPA / SIGReg**) lose fast variables across all dimensions, and show that even zero-loss single-time SIGReg can suffer **total information collapse** — completely erasing all fast variables ($I(h; Z_{2:n}) = 0$) via space-filling Gaussian maps.
-2. **A sharp phase diagram:** We prove the exact fourth-order **tricritical point** ($r_{\mathrm{tri}} = (11-\sqrt{57})/4 \approx 0.8625$) where smooth nonlinear maps first beat linear alignment strictly past the local Hessian boundary, and prove a closed-form analytic global recovery curve improving $2\rho_1^2 - \rho_1$ across the entire range $\rho_1 \in (\frac{1}{2}, 1)$.
-3. **A simple, provably global passive fix (`CK-SIGReg`):** By adding a single observable two-step **Chapman–Kolmogorov consistency penalty** $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta) h(z_0)^\top]\|_F^2$ to single-time SIGReg — requiring **no actions, no neural predictor, no joint two-time density matching, and no invertibility assumption** — we prove **global recovery of the full linear state** in every dimension $n \ge 2$ and for every anisotropic spectrum, including coupled reversible worlds observed through invertible nonlinear maps. On held-out multi-seed MLP benchmarks where whitening, single-time SIGReg, and prior surrogates completely lose the fast variable, `CK-SIGReg` consistently recovers it.
-4. **Machine-checked verification:** Every core algebraic theorem is formally audited in **31 Lean 4.37 declarations** (zero `sorry`, zero warnings, standard axioms only), alongside exact rational interval certificates in Python.
+[**Interactive Visual Guide (GitHub Pages)**](https://marcomarchesi.github.io/jepa-identifiability/) · [**Paper (PDF)**](paper/jepa_identifiability.pdf) · [**Lean 4.37 Proofs (31)**](lean/JepaIdentifiability.lean) · [**Related Work**](RELATED_WORK.md)
 
 ---
 
-## Core theoretical breakthroughs
+## The Problem in 30 Seconds
 
-1. **Exact all-dimension tricritical point ([proof](paper/tricritical.tex) · [rational check](scripts/check_tricritical.py)):** Over the entire infinite-dimensional group of smooth time-dependent $\gamma_n$-preserving flows in every dimension $n \ge 2$, $\beta = 2e_1 + 2e_n$ is the *unique* divergence-free mode coupling to the Hessian kernel at fourth order. Thus $r_{\mathrm{tri}} = (11-\sqrt{57})/4 \in (0.862541, 0.862542)$ is the exact fourth-order tricritical point separating supercritical ($\rho_1 < r_{\mathrm{tri}}$) from subcritical ($\rho_1 > r_{\mathrm{tri}}$) bifurcation. Above $r_{\mathrm{tri}}$, fourth-order flows beat linear alignment strictly above the Hessian boundary ([fourth-order proof](paper/quartic.tex) · [exact rational check](scripts/check_quartic.py)).
-2. **Uniform analytic global recovery curve ([proof](paper/uniform_curve.tex) · [rational check](scripts/check_uniform_curve.py)):** In two dimensions, every measurable Gaussian-preserving maximizer is orthogonal linear almost surely whenever
-   $$\rho_2 \ge u(\rho_1) := \frac{4}{5}(2\rho_1^2 - \rho_1) + \frac{1}{5}\rho_*(\rho_1) = \frac{\rho_1(2\rho_1 - 1)(9 - 4\rho_1)}{5(2 - \rho_1)},$$
-   closing a uniform $20\%$ of the gap between $\rho_*(\rho_1)$ and $2\rho_1^2 - \rho_1$ for every $\rho_1 \in (\frac{1}{2}, 1)$ simultaneously (Lean: `uniform_curve_budget_ratios`).
-3. **Brenier optimal-transport duality & total information collapse in $\mathbb{R}^n$ ([proof](paper/hilbert.tex) · [rational check](scripts/check_hilbert.py)):** Global maximizers satisfy the Strassen convex-order identity $\sup_{h_\#\gamma_n=\gamma_n} S(h) = \sup_{\mathrm{Law}(m(Z))\preceq_{\mathrm{cx}}\gamma_n} \langle m, T m\rangle$ and the Brenier Euler–Lagrange inclusion $T h^* \in \partial\psi(h^*)$. Using the $n$-dimensional Hilbert space-filling curve, $h_{\mathrm{Hilb}}(z) = \Phi^{-1}(H^{(n)}(\Phi(z_1)))$ has **exact zero SIGReg loss**, **zero mutual information** with all $n-1$ fast variables ($I(h_{\mathrm{Hilb}}(Z); Z_{2:n}) = 0$), and approaches the maximal alignment $n$ as $\rho_1 \to 1$. Exact rational interval checks certify $S > 1.3963 > 1.1200$ at $(0.97, 0.15)$ in 2D and $S > 1.4169 > 1.3800$ at $(0.98, 0.20, 0.20)$ in 3D.
-4. **Global passive identifiability without invertibility — CK-SIGReg ([proof](paper/ck_global.tex) · [2D benchmark](scripts/check_ck_sigreg.py) · [4D nonlinear benchmark](scripts/check_nonlinear_4d.py)):** For any reversible Markov process and any measurable whitened encoder $h$,
-   $$\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta) h(z_0)^\top]\|_F^2 = \mathbb{E}\|T h - A_h h\|_2^2 \ge 0.$$
-   Combining single-time Gaussian matching (`SIGReg`) with $\mathcal{R}_{\mathrm{CK}}(h)$ yields **global linear identifiability** ($h(z) = O z$ a.s.) in **every dimension $n \ge 2$** and for **every anisotropic spectrum $1 > \rho_1 \ge \cdots \ge \rho_n > 0$**, extending verbatim to coupled reversible Gaussian worlds under arbitrary invertible nonlinear observations $x = g(z)$. On 5-seed held-out MLP tests ([ck_heldout.json](results/ck_heldout.json)), CK-SIGReg achieves median held-out $R^2(z_2) = 0.9668$ at $(0.93, 0.45)$ and $0.9173$ at $(0.97, 0.15)$ where whitening ($-0.0016$), single-time SIGReg ($0.1719$), and prior surrogates ($0.0400$) collapse.
+Self-supervised world models like **JEPA** and **LeJEPA** learn representations by pulling nearby moments in time together while preventing trivial collapse (via whitening / **VICReg**, or by matching a Gaussian latent distribution / **SIGReg**).
 
-## Population & quantitative summary
+**Why this fails on real physical worlds:** Real systems move on **multiple timescales** — a robot's base drifts slowly ($\rho_1$), while a wrist angle or ball bounce changes quickly ($\rho_2$). Because temporal alignment rewards predictability, an encoder can score *higher* by **throwing away the fast variable** and replacing it with a nonlinear harmonic of the slow variable (like $z_1^2 - 1$). Even worse, **exact zero-loss single-time SIGReg** can keep a perfectly isotropic Gaussian latent space while folding or space-filling away all information about the fast variables ($I(h; Z_{2:n}) = 0$) — causing distinct physical goals to collapse to distance zero.
 
-- **Whitening (Pearson diffusions):** For matched dimension in Gaussian, Gamma/CIR, and Jacobi/Uniform/Arcsine product families, every optimum is linear exactly when $\rho_n > \max(\rho_1^\gamma, \rho_1\rho_2)$ for $n \ge 2$.
-- **Gaussian constraint & 2D bracket at $\rho_1 = 0.90$:** Positive second variation exists iff $\rho_n < \rho_*(\rho_1) = \rho_1(2\rho_1-1)/(2-\rho_1)$. At $\rho_1 = 0.90$, Appendix A sharpens the global transition to **$0.654566 < \theta(0.90) \le 0.667$** via [four-flow/adjoint witnesses](scripts/check_adjoint.py), an [eight-mode rational matrix certificate](results/matrix8.json) (`python3 scripts/check_matrix.py results/matrix8.json`), a [relaxation barrier at 0.6653](paper/relaxation.tex), and a [finite approximation theorem](paper/threshold.tex).
-- **Actions:** With independent Gaussian controls and diagonal action covariance, $\min_i(\rho_i^2 + (1+\eta)\sigma_{a,i}^2) > \rho_1^4$ is necessary and sufficient for global linear recovery under whitening.
-- **Lean 4.37 audit:** [JepaIdentifiability.lean](lean/JepaIdentifiability.lean) audits **31 declarations** with exit code 0, zero warnings, zero `sorry`, and standard axioms only (checked by `python3 scripts/check_lean.py`).
+![Phase diagram, exact tricritical point, Hilbert total collapse, and CK-SIGReg recovery](paper/figures/fig5_breakthroughs.png)
 
-## Reproduce from the repository root
+> **Explore this interactively:** Open the [**live visual guide**](https://marcomarchesi.github.io/jepa-identifiability/) to play with the slow-vs-fast world simulator, hover over every boundary of the phase diagram, and animate how a perfect 2D Gaussian can erase a physical variable.
 
-The tested environment uses Python 3.12, Lean 4.37.0 via Elan, and TeX Live with `latexmk` and `pgfplots`.
+---
+
+## Key Results at a Glance
+
+| Result | Plain-English Takeaway | Proof & Verification |
+|---|---|---|
+| **Exact Failure Boundaries** | Whitening fails below $\rho_n < \rho_1^2$; exact single-time SIGReg becomes locally unstable in every dimension below $\rho_*(\rho_1) = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$. | [Paper §3–4](paper/jepa_identifiability.tex) · [Lean](lean/JepaIdentifiability.lean) |
+| **Exact Tricritical Point** | $r_{\mathrm{tri}} = (11-\sqrt{57})/4 \approx 0.8625$ is the exact 4th-order threshold across *all* smooth Gaussian flows in $\mathbb{R}^n$: supercritical below, subcritical above (beating linear alignment past $\rho_*$). | [tricritical.tex](paper/tricritical.tex) · [check_tricritical.py](scripts/check_tricritical.py) |
+| **Uniform Global Curve** | In 2D, exact single-time SIGReg globally recovers the linear state above $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1)+\frac{1}{5}\rho_*(\rho_1)$ (20% uniform gain across all $\rho_1 \in (\frac{1}{2}, 1)$). At $\rho_1=0.90$, $0.654566 < \theta(0.90) \le 0.667$. | [uniform_curve.tex](paper/uniform_curve.tex) · [check_uniform_curve.py](scripts/check_uniform_curve.py) |
+| **Total Collapse Under Zero SIGReg** | Using the $n$D Hilbert space-filling curve, $h_{\mathrm{Hilb}}(z) = \Phi^{-1}(H^{(n)}(\Phi(z_1)))$ has **zero SIGReg loss** and **zero mutual information** $I(h; Z_{2:n})=0$, yet beats linear alignment in 2D & 3D (and approaches the ceiling $n$ as $\rho_1 \to 1$). | [hilbert.tex](paper/hilbert.tex) · [check_hilbert.py](scripts/check_hilbert.py) |
+| **Global Passive Fix: `CK-SIGReg`** | Adding the observable two-step Chapman–Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h_0, h_2\rangle] - \|\mathbb{E}[h_1 h_0^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$ to single-time SIGReg guarantees **global linear recovery in every dimension $n \ge 2$ without actions or invertibility assumptions**, including coupled worlds under nonlinear observations $x = g(z)$. | [ck_global.tex](paper/ck_global.tex) · [check_ck_sigreg.py](scripts/check_ck_sigreg.py) |
+| **Non-Gaussian Pearson Worlds** | Bounded Uniform/Legendre diffusions widen linear stability from $\rho_1^2$ to the cubic band $\rho_1^3$; matched marginals break rotational ambiguity to permutations. | [Paper §5](paper/jepa_identifiability.tex) · [Lean](lean/JepaIdentifiability.lean) |
+
+---
+
+## How a Perfect Gaussian Erases Information
+
+<p align="center">
+  <img src="paper/figures/fig4_counterexample_geometry.png" alt="Geometry of the exact-SIGReg fold counterexample" width="90%" />
+</p>
+
+Both the fold $h_{\mathrm{fold}}$ (above) and the $n$-dimensional Hilbert space-filling map $h_{\mathrm{Hilb}}$ satisfy $h_\#\gamma_n = \gamma_n$ identically (zero population SIGReg loss), yet collapse distinct world states to latent distance zero.
+
+---
+
+## Held-Out Multi-Seed Benchmark Snapshot
+
+5 paired seeds with strictly disjoint training trajectories, linear-probe fitting states, and held-out test states:
+
+| Benchmark | Whitening (`VICReg`) | Single-Time `SIGReg` | **`CK-SIGReg` (ours)** | Data |
+|---|---:|---:|---:|---|
+| 2D Phase III $(0.93, 0.45)$ — median $R^2(z_2)$ | `0.3679` | `0.8963` (min `0.22`) | **`0.9668`** (min `0.90`) | [ck_heldout.json](results/ck_heldout.json) |
+| 2D Extreme Phase III $(0.97, 0.15)$ — median $R^2(z_2)$ | `-0.0016` | `0.1719` | **`0.9173`** (max `0.97`) | [ck_heldout.json](results/ck_heldout.json) |
+| 4D Coupled + Nonlinear Obs $x = g(z)$ — median fast $R^2$ | `0.0004` | `0.1604` | **`0.5217`** (max `0.78`) | [ck_nonlinear_4d.json](results/ck_nonlinear_4d.json) |
+
+---
+
+## Reproduce & Verify
+
+Tested with Python 3.12, Lean 4.37.0 (via Elan), and TeX Live (`latexmk` + `pgfplots`).
 
 ```sh
-python3 -m venv .venv
-source .venv/bin/activate
+python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
-make check
-make paper
+make check       # Runs all 31 Lean 4.37 proofs + exact rational certificates
+make paper       # Rebuilds figures and paper/jepa_identifiability.pdf
+make reproduce   # Retrains all MLP benchmarks, regenerates tables/figures/PDF
 ```
 
-Run `make reproduce` to retrain all models (including the 5-seed held-out `CK-SIGReg` and 4D coupled nonlinear benchmarks), regenerate tables and figures, and rebuild [jepa_identifiability.pdf](paper/jepa_identifiability.pdf).
+- **Lean 4.37 audit:** `python3 scripts/check_lean.py` verifies all **31 declarations** with zero warnings, zero `sorry`, and standard axioms only.
+- **8-mode 2D certificate ($\theta(0.90) \le 0.667$):** `python3 scripts/check_matrix.py results/matrix8.json` (11,362 matrices, 35,174 boxes, exact rational arithmetic).
 
-- [Single runs](results/experiment_results.json), [low-budget held-out runs](results/heldout.json), [5-seed CK-SIGReg runs](results/ck_heldout.json), and [4D coupled nonlinear runs](results/ck_nonlinear_4d.json)
-- [Finite 2D grid and RK4 flow checks](results/flow.txt)
-
-[MIT license](LICENSE)
+[MIT License](LICENSE)
