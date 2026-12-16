@@ -1,10 +1,5 @@
 #!/usr/bin/env python3
-"""Step 2 (v2): Fast, exact numerical & GELU-MLP verification of all 6 JEPA theorems.
-
-Fixes the odd-symmetry trap of zero-bias tanh by using standard GELU + PyTorch-style
-uniform bias initialization, and implements exact differentiable residual-linearity
-(quadratic cross-moment) Pair-SIGReg. Runs in ~25 seconds!
-"""
+"""Single-seed synthetic training runs with soft penalties and in-sample probes."""
 import json
 import math
 import os
@@ -18,7 +13,7 @@ os.makedirs(OUT_DIR, exist_ok=True)
 
 
 # ---------------------------------------------------------------------------
-# 1. Exact Pearson Diffusion Samplers
+# 1. Pearson diffusion samplers
 # ---------------------------------------------------------------------------
 
 def sample_gaussian_ou(N: int, rhos: list[float], rng: np.random.Generator):
@@ -43,7 +38,7 @@ def sample_action_ou(N: int, rhos: list[float], sig_a: list[float], rng: np.rand
 
 
 def sample_jacobi_uniform_1d(N: int, rho: float, rng: np.random.Generator):
-    """Exact Legendre/Uniform[-1, 1] diffusion via geodesic Brownian motion on S^2."""
+    """Time-discretized Legendre/Uniform[-1, 1] diffusion via geodesic Brownian motion on S^2."""
     t = -0.5 * math.log(rho)
     v = rng.standard_normal((N, 3))
     v /= np.linalg.norm(v, axis=1, keepdims=True)
@@ -76,7 +71,7 @@ def sample_cir_exponential_1d(N: int, rho: float, rng: np.random.Generator):
 # ---------------------------------------------------------------------------
 
 def gelu(x):
-    # Exact fast SiLU/GELU approximation: x * sigmoid(1.702 * x)
+    # Fast SiLU/GELU approximation: x * sigmoid(1.702 * x)
     s = 1.0 / (1.0 + np.exp(-np.clip(1.702 * x, -30.0, 30.0)))
     return x * s, s
 
@@ -184,11 +179,11 @@ def pearson_sigreg_grad(H: np.ndarray, dirs: np.ndarray, t_grid: np.ndarray, w_g
 
 def residual_linearity_grad(H: np.ndarray, Hp: np.ndarray):
     """
-    Exact differentiable Theorem 5 (Pair-SIGReg / Residual-Linearity) penalty:
+    Quadratic residual surrogate with stop-gradient through the ridge fit:
       R = Hp - H @ A_hat   (linear prediction residual, zero-mean, orthogonal to H)
       Penalizes || E[R_j * Phi_2(H)] ||_F^2 where Phi_2(H) are all quadratic features H_a * H_b - delta_ab!
       For ANY linear Gaussian world model h(z) = Q z, R _|_ H so E[R_j * (H_a H_b - delta_ab)] = 0 IDENTICALLY!
-      For ANY nonlinear diffeomorphism h_t (Theorem 2a) or fold map (Theorem 2b), this penalty is STRICTLY POSITIVE!
+      Higher-order dependence can escape this test.
     """
     N, m = H.shape
     HtH = (H.T @ H) / N + 1e-3 * np.eye(m)
@@ -239,6 +234,7 @@ def train_jepa(
     pair_weight: float = 12.0,
     eta_action: float = 2.0,
     seed: int = 0,
+    return_model: bool = False,
 ):
     rng = np.random.default_rng(seed)
     N, d_in = z.shape
@@ -269,6 +265,7 @@ def train_jepa(
 
         if mode == "action_jepa":
             ab = a[idx]
+            # Separate ridge fits approximate the population regressions; freeze both in backprop.
             HtH = (H.T @ H) / batch_size + 1e-4 * np.eye(m)
             A_pred = np.linalg.solve(HtH, (H.T @ Hp) / batch_size)
             AtA = (ab.T @ ab) / batch_size + 1e-4 * np.eye(ab.shape[1])
@@ -302,6 +299,8 @@ def train_jepa(
         cur_lr = lr * (0.15 + 0.85 * 0.5 * (1.0 + math.cos(math.pi * step / steps)))
         mlp.adam_step(grads, lr=cur_lr)
 
+    if return_model:
+        return mlp
     H_all, _ = mlp.forward(z)
     Hp_all, _ = mlp.forward(zp)
     # Standardize evaluation alignment by exact empirical covariance whitening? Report raw!
@@ -344,7 +343,7 @@ def main():
         r_star = r1 * (2 * r1 - 1) / (2 - r1)
         exp1[name] = {"rho1": r1, "rho2": r2, "vicreg_thresh": r1**2, "sigreg_thresh": r_star}
         for method in ["vicreg", "sigreg_gaussian", "pair_sigreg"]:
-            # Use 1600 steps in Phase 2/3 so optimization clearly converges to global optimum!
+            # Use 1600 steps in Phase 2/3 as a fixed optimization budget.
             n_steps = 1600 if name != "phase1_both_succeed" else 1000
             H, Hp, align, cov_err = train_jepa(z, zp, mode=method, steps=n_steps, seed=42)
             r2_z1 = eval_linear_probe(H, z[:, 0])
@@ -455,6 +454,38 @@ def main():
         "align": al_over, "theoretical_align": 2.61,
         "r2_extra_on_deg2_hermite": r2_extra_deg2,
     }
+
+    # Additional operating points have independent data streams.
+    rng = np.random.default_rng(2027)
+    r1_g, r2_g = 0.88, 0.71
+    x1_0, x1_1 = sample_jacobi_uniform_1d(N_train, r1_g, rng)
+    x2_0, x2_1 = sample_jacobi_uniform_1d(N_train, r2_g, rng)
+    zu_jac = np.column_stack([math.sqrt(3.0) * x1_0, math.sqrt(3.0) * x2_0])
+    zup_jac = np.column_stack([math.sqrt(3.0) * x1_1, math.sqrt(3.0) * x2_1])
+    zg_gap, zgp_gap = sample_gaussian_ou(N_train, [r1_g, r2_g], rng)
+    H2_gap = (zg_gap[:, 0]**2 - 1.0) / math.sqrt(2.0)
+
+    H_ou_v, _, al_ouv, _ = train_jepa(zg_gap, zgp_gap, mode="vicreg", steps=1800, seed=7)
+    H_jac_v, _, al_jacv, _ = train_jepa(zu_jac, zup_jac, mode="vicreg", steps=1800, seed=7)
+    r2_ou_1, r2_ou_2, r2_ou_h2 = eval_linear_probe(H_ou_v, zg_gap[:, 0]), eval_linear_probe(H_ou_v, zg_gap[:, 1]), eval_linear_probe(H_ou_v, H2_gap)
+    r2_jac_1, r2_jac_2 = eval_linear_probe(H_jac_v, zu_jac[:, 0]), eval_linear_probe(H_jac_v, zu_jac[:, 1])
+    print(f"  Gaussian OU + VICReg: R2(z1)={r2_ou_1:.4f}, R2(z2)={r2_ou_2:.4f}, R2(H2)={r2_ou_h2:.4f} (align={al_ouv:.4f})")
+    print(f"  Uniform/Jac + VICReg: R2(z1)={r2_jac_1:.4f}, R2(z2)={r2_jac_2:.4f} (align={al_jacv:.4f})")
+    results["exp2_cubic_vs_quad_sharp"] = {
+        "rho1": r1_g, "rho2": r2_g, "r1_cubed": r1_g**3, "r1_sq": r1_g**2,
+        "ou": {"r2_z1": r2_ou_1, "r2_z2": r2_ou_2, "r2_h2": r2_ou_h2, "align": al_ouv},
+        "jacobi": {"r2_z1": r2_jac_1, "r2_z2": r2_jac_2, "align": al_jacv},
+    }
+
+    z, zp = sample_gaussian_ou(N_train, [0.93, 0.45], np.random.default_rng(2028))
+    moderate = {"rho1": 0.93, "rho2": 0.45, "sigreg_thresh": 0.93 * 0.86 / 1.07}
+    for method in ("sigreg_gaussian", "pair_sigreg"):
+        H, _, align, cov_err = train_jepa(z, zp, mode=method, steps=1600, seed=42)
+        moderate[method] = dict(align=align, linear_align=1.38, cov_err=cov_err,
+                                r2_z1=eval_linear_probe(H, z[:, 0]),
+                                r2_z2=eval_linear_probe(H, z[:, 1]),
+                                r2_h2=eval_linear_probe(H, (z[:, 0]**2 - 1) / math.sqrt(2)))
+    results["exp1_phase3_moderate"] = moderate
 
     out_path = os.path.join(OUT_DIR, "experiment_results.json")
     with open(out_path, "w") as f:

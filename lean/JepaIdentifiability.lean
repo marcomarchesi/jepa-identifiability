@@ -1,14 +1,14 @@
 import Std
 
 /-!
-# Formally Verified Theory of Multi-Timescale and Non-Gaussian JEPA Identifiability
+# Algebraic lemmas for Multi-Timescale and Non-Gaussian JEPA Identifiability
 
 Self-contained, zero-Mathlib, zero-`sorry`, zero-`native_decide` Lean 4.37 formalization.
 All theorems are proved over an arbitrary linearly ordered field `R` (`Lean.Grind.Field R`,
 `Lean.Grind.OrderedRing R`, `Std.IsLinearOrder R`), capturing both `ℝ` and `ℚ` (with `Rat`
 automatically instantiating every theorem!).
 
-## Main Formalized Theorems (19 Verified Results Across 6 Core Theorems)
+## Main Formalized Theorems (31 audited declarations)
 1. **Pearson Spectral Gaps**: `jacobi_spectral_gap_gt_two`, `legendre_spectral_gap_eq_three`,
    `legendre_strictly_wider_stability_than_gaussian`
 2. **Anisotropic Spectral Collapse & Dimension Mismatch (Thm 1)**:
@@ -19,12 +19,18 @@ automatically instantiating every theorem!).
    `sigreg_instability_below_threshold`, `sigreg_all_modes_stable_above_threshold`
 4. **Pearson Sturm–Liouville Polynomial Eigenfunctions (Thm 3)**:
    `hermite_sturm_liouville`, `legendre_sturm_liouville`, `laguerre_sturm_liouville`
-5. **Provable Fix A — Action-Conditioned Linear-Predictor JEPA (Thm 4)**:
-   `action_jepa_stein_deg2_and_deg3`, `action_jepa_global_identifiability`
-6. **Provable Fix B — Passive Pair-SIGReg / Residual-Linearity Stabilization (Thm 5)**:
-   `pair_sigreg_exact_stabilizes`, `pair_sigreg_finite_weight_stabilizes`
-7. **Quantitative Planning Blindness Under Harmonic Collapse (Thm 6)**:
-   `vicreg_collapse_blind_to_fast_mode`, `sigreg_fold_blind_to_fast_sign`
+5. **Fix A — Action-Conditioned Linear-Predictor JEPA (Thm 4)**:
+   `action_jepa_stein_deg2_and_deg3`, `action_jepa_global_identifiability`, `action_mode_gap`
+6. **Fix B & C — Passive Pair-SIGReg and Global CK-SIGReg Stabilization (Thms 5 & 8)**:
+   `pair_sigreg_exact_stabilizes`, `pair_sigreg_finite_weight_stabilizes`,
+   `ck_defect_spectral_identity`, `ck_sigreg_strict_hessian`
+7. **Quantitative Planning Blindness Under Harmonic, Fold & Space-Filling Collapse**:
+   `vicreg_collapse_blind_to_fast_mode`, `sigreg_fold_blind_to_fast_sign`,
+   `hilbert_total_collapse_blindness`
+8. **Global Gaussian score & uniform curve**: `sigreg_global_deficit`, `sigreg_halfspace_modes`,
+   `uniform_curve_budget_ratios`
+9. **Fourth-order obstruction & exact tricritical point**: `quartic_factor`, `quartic_witness`,
+   `tricritical_optimal_quartic`, `tricritical_sign_witness`
 
 Author: Marco Marchesi (2026).
 -/
@@ -1300,7 +1306,7 @@ theorem action_jepa_stein_deg2_and_deg3 (σ2 : R) :
 
 /-- Theorem 4b (Global Linear Identifiability of Action-Conditioned Linear-Predictor JEPA):
     Whenever `ρ_min^2 + (1 + η) σ_{a,min}^2 > ρ_max^4`, EVERY linear mode strictly outranks
-    EVERY nonlinear harmonic `deg α ≥ 2` globally — even when `ρ_min = 0`! -/
+    EVERY nonlinear harmonic `deg α ≥ 2` globally — assuming positive actual persistences. -/
 theorem action_jepa_global_identifiability {n : Nat} (ρ σ_a2 : Fin n → R)
     (ρ_min ρ_max σ_a2_min η : R)
     (hpos : ∀ i, 0 < ρ i) (hlo : ∀ i, ρ_min ≤ ρ i) (hhi : ∀ i, ρ i ≤ ρ_max)
@@ -1317,6 +1323,35 @@ theorem action_jepa_global_identifiability {n : Nat} (ρ σ_a2 : Fin n → R)
     exact powR_mono (by grind) he_le 2
   have h1 := powR_mono hrmin_nn (hlo i) 2
   have h2 := mul_le_mul_nonneg_left' (hsa_lo i) hη
+  grind
+
+/-- Theorem 4: comparison for the actual per-coordinate scores. Zero persistence
+    is allowed, including when every coordinate is action-driven. -/
+theorem action_mode_gap {n : Nat} (ρ σ_a2 : Fin n → R) (r η : R)
+    (hlo : ∀ i, 0 ≤ ρ i) (hhi : ∀ i, ρ i ≤ r) (hr : r ≤ 1)
+    (hgap : ∀ i, powR r 4 < powR (ρ i) 2 + (1 + η) * σ_a2 i)
+    (i : Fin n) (α : MultiIndex n) (hd : 2 ≤ degMI α) :
+    powR (eigval ρ α) 2 < powR (ρ i) 2 + (1 + η) * σ_a2 i := by
+  have nn (j : Fin n) (k : Nat) : 0 ≤ powR (ρ j) k := by
+    induction k with
+    | zero => simp only [powR]; grind
+    | succ k ih => exact mul_nonneg' ih (hlo j)
+  have hn : 0 ≤ eigval ρ α := prodFin_nonneg fun j => nn j (α j)
+  have hb := prodFin_le_prodFin (fun j => nn j (α j))
+    (fun j => powR_mono (hlo j) (hhi j) (α j))
+  rw [prodFin_pow_const] at hb
+  have hle : eigval ρ α ≤ powR r 2 := by
+    obtain ⟨d, he⟩ := Nat.exists_eq_add_of_le hd
+    rw [he, powR_add] at hb
+    have hr0 : 0 ≤ r := by have := hlo i; have := hhi i; grind
+    have hm := mul_le_mul_nonneg_left' (powR_le_one hr0 hr d)
+      (show 0 ≤ powR r 2 by simp [powR]; exact mul_nonneg' (by grind) hr0)
+    unfold eigval
+    grind
+  have hsq := powR_mono hn hle 2
+  have h4 : powR (powR r 2) 2 = powR r 4 := by simp [powR]; grind
+  rw [h4] at hsq
+  have := hgap i
   grind
 
 /-- Theorem 5a (Exact Pair-SIGReg Stabilization):
@@ -1533,7 +1568,752 @@ theorem sigreg_fold_blind_to_fast_sign (g s absR : R → R)
     distSq2 (z₁, z₂) (z₁, -z₂) = 4 * (z₂ * z₂) := by
   simp only [distSq2, heven]; refine ⟨by grind, by grind⟩
 
+/-- Scalar part of the global certificate. The analytic projection estimate and
+    spectral expansion supply the last two hypotheses. -/
+theorem sigreg_global_deficit (r s D P gain : R)
+    (hgap : 0 < r * r - s) (hband : 4 * r * r - r ≤ 3 * s)
+    (hD : 0 ≤ D) (hproj : P ≤ (4 - D) * D)
+    (hscore : gain ≤ (r * r - s) * P - (r - s) * D) :
+    gain ≤ - (r * r - s) * (D * D) := by
+  have h₁ := mul_le_mul_nonneg_left' hproj (show 0 ≤ r * r - s by grind)
+  have h₂ := mul_le_mul_nonneg_right' hband hD
+  grind
+
+/-- All pure slow Hermite degrees k = m+1 under the Gaussian half-space bound. -/
+theorem sigreg_halfspace_modes (r s : R) (hr : 0 ≤ r) (hu : r ≤ 1)
+    (hs : 0 ≤ s) (hband : 2 * r * r - r ≤ s) (m : Nat) :
+    (ofNatR m + 1) * powR r (m + 1) ≤ r + ofNatR m * s := by
+  induction m with
+  | zero => simp only [ofNatR, powR]; grind
+  | succ m ih =>
+    have hn : (0 : R) ≤ ofNatR m := by
+      clear ih
+      induction m with
+      | zero => simp only [ofNatR]; grind
+      | succ j hj => simp only [ofNatR]; grind
+    have h₁ := mul_le_mul_nonneg_right' ih hr
+    have h₂ := mul_le_mul_nonneg_left' hu (mul_nonneg' hn hs)
+    have h₃ := mul_le_mul_nonneg_right' (powR_le_one hr hu m) (mul_nonneg' hr hr)
+    rw [show powR r (m + 1 + 1) = powR r (m + 1) * r from rfl, ofNatR]
+    have hp : powR r (m + 1) = powR r m * r := rfl
+    rw [hp] at h₁ ⊢; grind
+
+/-- Denominator-cleared fourth-order identity, with d = 2-r and u = d*s.
+    The expression uses 2(r²-s) = r(1-s) on the critical curve. -/
+theorem quartic_factor (r d u : R) (hd : d = 2-r) (hu : u = r*(2*r-1)) :
+    50*r*d*(d-u) - 75*r*(1-r*r)*d*d - r*(d*d-u*u)
+      - 16*u*d*(1-r*r) =
+    r*(1-r*r)*(-47*r*r+124*r-72) := by
+  subst d
+  subst u
+  grind
+
+/-! ## Section 8: Tricritical Point, Chapman–Kolmogorov Rigidity, and Total Collapse -/
+
+private theorem sumFin_lt_zero_of_exists {n : Nat} {f : Fin n → R}
+    (hle : ∀ i, f i ≤ 0) (k : Fin n) (hk : f k < 0) : sumFin f < 0 := by
+  let g : Fin n → R := fun i => if i = k then f k else 0
+  have hfg : ∀ i, f i ≤ g i := by
+    intro i; by_cases h : i = k
+    · subst h; simp only [g, ↓reduceIte]; exact Std.Refl.refl (f i)
+    · simp only [g, h, ↓reduceIte]; exact hle i
+  have hsum := sumFin_le_sumFin hfg
+  have hgs : sumFin g = g k := sumFin_single k g (fun i hi => by simp [g, hi])
+  have hgk : g k = f k := by simp [g]
+  grind
+
+private theorem sumFin_pos_of_exists {n : Nat} {f : Fin n → R}
+    (hge : ∀ i, 0 ≤ f i) (k : Fin n) (hk : 0 < f k) : (0 : R) < sumFin f := by
+  let g : Fin n → R := fun i => if i = k then f k else 0
+  have hgf : ∀ i, g i ≤ f i := by
+    intro i; by_cases h : i = k
+    · subst h; simp only [g, ↓reduceIte]; exact Std.Refl.refl (f i)
+    · simp only [g, h, ↓reduceIte]; exact hge i
+  have hsum := sumFin_le_sumFin hgf
+  have hgs : sumFin g = g k := sumFin_single k g (fun i hi => by simp [g, hi])
+  have hgk : g k = f k := by simp [g]
+  grind
+
+/-- Exact Lyapunov–Schmidt tricritical optimization over the unique active block `(2, 2)`:
+    for all `0 < r < 1` and all `κ ∈ R`, the quartic coefficient `C(r, κ)` satisfies
+    `C(r, κ) ≤ C_max(r)` with exact numerator `r^2 (1 - r^2) (-2 r^2 + 11 r - 8)`. -/
+theorem tricritical_optimal_quartic (r κ : R) (hr0 : 0 < r) (hr1 : r < 1) :
+    let a : R := rhoStar r
+    let P : R := 2 * r * (1 - a * a)
+    let Q : R := 2 * a * (1 - r * r)
+    let C : R := 2 * (r * r - a) - (3 / 2) * r * (1 - r * r)
+                 - P * ((κ + 1 / 2) * (κ + 1 / 2)) - Q * ((κ + 1) * (κ + 1))
+    let Cmax : R := (r * r * (1 - r * r) * (-2 * r * r + 11 * r - 8)) /
+                    (2 * ((2 - r) * (2 - r)) * (2 * (1 + a) + 2 * r - 1))
+    0 < P + Q ∧ C ≤ Cmax := by
+  intro a P Q C Cmax
+  let d : R := 2 - r
+  let u : R := r * (2 * r - 1)
+  have hd_pos : (0 : R) < d := by dsimp only [d]; grind
+  have hd_ne : d ≠ 0 := by grind
+  have ha_eq : a = u / d := rfl
+  have ha_mul : a * d = u := by rw [ha_eq]; grind
+  have ha_lt1 : a < 1 := by
+    rw [ha_eq, div_lt_iff' hd_pos]
+    dsimp only [u, d]
+    have h1 := mul_pos' (show (0 : R) < 1 - r by grind) (show (0 : R) < 2 * r + 2 by grind)
+    grind
+  have ha_gt_neg1 : -1 < a := by
+    rw [ha_eq, lt_div_iff' hd_pos]
+    dsimp only [u, d]
+    have hsq := sq_nonneg' (r - 1 / 2)
+    grind
+  have h1mr2 : (0 : R) < 1 - r * r := by
+    have h1 := mul_pos' (show (0 : R) < 1 - r by grind) (show (0 : R) < 1 + r by grind)
+    grind
+  let F : R := 2 * (1 + a) + 2 * r - 1
+  -- Clear one factor of d in F: d * F = 2 * d + 2 * u + (2 * r - 1) * d = 2 * r^2 + r + 2
+  have hdF : d * F = 2 * r * r + r + 2 := by
+    have h1 : d * F = 2 * d + 2 * (a * d) + (2 * r - 1) * d := by dsimp only [F]; grind
+    rw [h1, ha_mul]; dsimp only [d, u]; grind
+  have hF_pos : (0 : R) < F := by
+    have hrhs : (0 : R) < 2 * r * r + r + 2 := by
+      have := sq_nonneg' r; grind
+    rcases le_total' F 0 with hle | hge
+    · have := mul_nonpos_of_nonpos_nonneg' hle (show (0 : R) ≤ d by grind)
+      grind
+    · by_cases hz : F = 0
+      · grind
+      · grind
+  have hF_ne : F ≠ 0 := by grind
+  -- Clear d^2 in P, Q, and P + Q:
+  have hd2P : (d * d) * P = 2 * r * (d * d - u * u) := by
+    have h1 : (d * d) * P = 2 * r * (d * d - (a * d) * (a * d)) := by dsimp only [P]; grind
+    rw [h1, ha_mul]
+  have hd2Q : (d * d) * Q = 2 * u * d * (1 - r * r) := by
+    have h1 : (d * d) * Q = 2 * (a * d) * d * (1 - r * r) := by dsimp only [Q]; grind
+    rw [h1, ha_mul]
+  have hd2PQ : (d * d) * (P + Q) = 2 * r * (1 - r * r) * (d * F) := by
+    have h1 : (d * d) * (P + Q) = (d * d) * P + (d * d) * Q := by grind
+    rw [h1, hd2P, hd2Q, hdF]; dsimp only [d, u]; grind
+  have hPQ_pos : (0 : R) < P + Q := by
+    have hrhs : (0 : R) < 2 * r * (1 - r * r) * (d * F) :=
+      mul_pos' (mul_pos' (mul_pos' (show (0 : R) < 2 by grind) hr0) h1mr2) (mul_pos' hd_pos hF_pos)
+    have hd2_pos : (0 : R) < d * d := mul_pos' hd_pos hd_pos
+    rcases le_total' (P + Q) 0 with hle | hge
+    · have := mul_nonpos_of_nonpos_nonneg' hle (show (0 : R) ≤ d * d by grind)
+      grind
+    · by_cases hz : P + Q = 0
+      · grind
+      · grind
+  refine ⟨hPQ_pos, ?_⟩
+  -- Complete the square in κ:
+  let B0 : R := 2 * (r * r - a) - (3 / 2) * r * (1 - r * r)
+  have hcomp : (P + Q) * (B0 - C) =
+      P * Q / 4 + ((P + Q) * κ + (P / 2 + Q)) * ((P + Q) * κ + (P / 2 + Q)) := by
+    dsimp only [C, B0]; grind
+  -- Clear d^4 to prove (P + Q) * Cmax = (P + Q) * B0 - P * Q / 4:
+  have hCmax_eq : (P + Q) * Cmax = (P + Q) * B0 - P * Q / 4 := by
+    have hden_ne : 2 * (d * d) * F ≠ 0 := by
+      have := mul_pos' (mul_pos' (show (0 : R) < 2 by grind) (mul_pos' hd_pos hd_pos)) hF_pos; grind
+    have hCmax_mul : (2 * (d * d) * F) * Cmax = r * r * (1 - r * r) * (-2 * r * r + 11 * r - 8) := by
+      dsimp only [Cmax, d, F]; grind
+    have hLHS : (d * d) * (d * d) * ((P + Q) * Cmax) =
+        d * (r * r * r * ((1 - r * r) * (1 - r * r)) * (-2 * r * r + 11 * r - 8)) := by
+      have h1 : (d * d) * (d * d) * ((P + Q) * Cmax) = ((d * d) * (P + Q)) * ((d * d) * Cmax) := by grind
+      rw [h1, hd2PQ]
+      have h2 : 2 * r * (1 - r * r) * (d * F) * ((d * d) * Cmax) =
+          d * r * (1 - r * r) * ((2 * (d * d) * F) * Cmax) := by grind
+      rw [h2, hCmax_mul]; grind
+    have hd2B0_poly : (d * d) * B0 = r * (1 - r * r) * (3 * r - 2) / 2 * d := by
+      have h1 : (d * d) * B0 = 2 * (r * r * (d * d) - (a * d) * d) - (3 / 2) * r * (1 - r * r) * (d * d) := by
+        dsimp only [B0]; grind
+      rw [h1, ha_mul]; dsimp only [d, u]; grind
+    have hd2P_poly : (d * d) * P = 2 * r * (1 - r * r) * (4 - 4 * r + 4 * r * r) := by
+      rw [hd2P]; dsimp only [d, u]; grind
+    have hd2Q_poly : (d * d) * Q = 2 * r * (1 - r * r) * (2 * r - 1) * d := by
+      rw [hd2Q]; dsimp only [u]; grind
+    have hRHS : (d * d) * (d * d) * ((P + Q) * B0 - P * Q / 4) =
+        d * (r * r * r * ((1 - r * r) * (1 - r * r)) * (-2 * r * r + 11 * r - 8)) := by
+      have h1 : (d * d) * (d * d) * ((P + Q) * B0 - P * Q / 4) =
+          ((d * d) * (P + Q)) * ((d * d) * B0) - ((d * d) * P) * ((d * d) * Q) / 4 := by grind
+      rw [h1, hd2PQ, hdF, hd2B0_poly, hd2P_poly, hd2Q_poly]
+      have hfac :
+          (2 * r * (1 - r * r) * (2 * r * r + r + 2)) * (r * (1 - r * r) * (3 * r - 2) / 2 * d)
+          - (2 * r * (1 - r * r) * (4 - 4 * r + 4 * r * r)) * (2 * r * (1 - r * r) * (2 * r - 1) * d) / 4
+          = d * (r * r * ((1 - r * r) * (1 - r * r))) *
+            ((2 * r * r + r + 2) * (3 * r - 2) - (4 - 4 * r + 4 * r * r) * (2 * r - 1)) := by grind
+      rw [hfac]
+      have hpoly : (2 * r * r + r + 2) * (3 * r - 2) - (4 - 4 * r + 4 * r * r) * (2 * r - 1) =
+          r * (-2 * r * r + 11 * r - 8) := by grind
+      rw [hpoly]; grind
+    have hd4_ne : (d * d) * (d * d) ≠ 0 := by
+      have := mul_pos' (mul_pos' hd_pos hd_pos) (mul_pos' hd_pos hd_pos); grind
+    have heq4 : (d * d) * (d * d) * ((P + Q) * Cmax) = (d * d) * (d * d) * ((P + Q) * B0 - P * Q / 4) :=
+      hLHS.trans hRHS.symm
+    have hmul_inv := congrArg (fun t => ((d * d) * (d * d))⁻¹ * t) heq4
+    have hcancel : ∀ (z x : R), z ≠ 0 → z⁻¹ * (z * x) = x := fun z x hz => by grind
+    rw [hcancel _ _ hd4_ne, hcancel _ _ hd4_ne] at hmul_inv
+    exact hmul_inv
+  have hsq_nn := sq_nonneg' ((P + Q) * κ + (P / 2 + Q))
+  have hident : (P + Q) * (Cmax - C) =
+      ((P + Q) * κ + (P / 2 + Q)) * ((P + Q) * κ + (P / 2 + Q)) := by
+    have hsub : ∀ (x y z w : R), x * (y - z) = x * y - x * w + x * (w - z) := fun x y z w => by grind
+    rw [hsub (P + Q) Cmax C B0, hCmax_eq, hcomp]
+    have hadd : ∀ (x y z : R), x - y / 4 + (y / 4 + z) = x + z := fun x y z => by grind
+    have hsub0 : ∀ (x y : R), x - y - x + y = 0 := fun x y => by grind
+    clear hCmax_eq hcomp hPQ_pos hd2PQ hd2P hd2Q hdF hF_pos hF_ne h1mr2 ha_lt1 ha_gt_neg1 ha_mul ha_eq hd_pos hd_ne hr0 hr1 hsub hadd hsub0
+    have hfin : ∀ (u v w : R), u - v - u + (v + w) = w := fun u v w => by grind
+    exact hfin ((P + Q) * B0) (P * Q / 4) (((P + Q) * κ + (P / 2 + Q)) * ((P + Q) * κ + (P / 2 + Q)))
+  have hdiff_nn : (0 : R) ≤ Cmax - C := by
+    have hprod_nn : (0 : R) ≤ (P + Q) * (Cmax - C) := by rw [hident]; exact hsq_nn
+    have hpos_imp : ∀ (a b : R), 0 < a → 0 ≤ a * b → 0 ≤ b := fun a b ha hab => by
+      rcases le_total' (0 : R) b with h | h
+      · exact h
+      · by_cases hb0 : b = 0
+        · grind
+        · have hneg := mul_pos' ha (show (0 : R) < -b by grind)
+          have h1 : a * (-b) = -(a * b) := by grind
+          grind
+    exact hpos_imp (P + Q) (Cmax - C) hPQ_pos hprod_nn
+  have hle_imp : ∀ (a b : R), 0 ≤ b - a → a ≤ b := fun a b h => by grind
+  exact hle_imp C Cmax hdiff_nn
+
+/-- Exact Chapman–Kolmogorov spectral identity and vanishing criterion:
+    for any probability weights `w` and eigenvalues `λ` with mean `μ = ∑ w_k λ_k`,
+    `∑ w_k λ_k^2 - μ^2 = ∑ w_k (λ_k - μ)^2 ≥ 0`, vanishing iff every positive-weight
+    mode shares the exact eigenvalue `μ`. -/
+theorem ck_defect_spectral_identity {K : Nat} (w lam : Fin K → R)
+    (hw_nn : ∀ k, 0 ≤ w k) (hw_sum : sumFin w = 1) :
+    let μ : R := sumFin (fun k => w k * lam k)
+    let ck : R := sumFin (fun k => w k * (lam k * lam k)) - μ * μ
+    ck = sumFin (fun k => w k * ((lam k - μ) * (lam k - μ))) ∧
+    0 ≤ ck ∧
+    (ck = 0 ↔ ∀ k, 0 < w k → lam k = μ) := by
+  intro μ ck
+  have hid : ck = sumFin (fun k => w k * ((lam k - μ) * (lam k - μ))) := by
+    have hexp : ∀ k, w k * ((lam k - μ) * (lam k - μ)) =
+        w k * (lam k * lam k) - (2 * μ) * (w k * lam k) + (μ * μ) * w k := by
+      intro k; grind
+    rw [sumFin_congr hexp, sumFin_add, sumFin_sub, ← sumFin_mul_left, ← sumFin_mul_left, hw_sum]
+    dsimp only [ck, μ]; grind
+  have hterm_nn : ∀ k, 0 ≤ w k * ((lam k - μ) * (lam k - μ)) :=
+    fun k => mul_nonneg' (hw_nn k) (sq_nonneg' (lam k - μ))
+  have hck_nn : 0 ≤ ck := by rw [hid]; exact sumFin_nonneg hterm_nn
+  refine ⟨hid, hck_nn, ?_⟩
+  constructor
+  · intro hck0 k hwk
+    by_cases hne : lam k = μ
+    · exact hne
+    · exfalso
+      have hsq_pos : 0 < (lam k - μ) * (lam k - μ) := by
+        rcases le_total' (0 : R) (lam k - μ) with h | h
+        · exact mul_pos' (by grind) (by grind)
+        · have hneg : 0 < -(lam k - μ) := by grind
+          have hp := mul_pos' hneg hneg
+          grind
+      have hpos := sumFin_pos_of_exists hterm_nn k (mul_pos' hwk hsq_pos)
+      grind
+  · intro hall
+    rw [hid]
+    have hall0 : ∀ k, w k * ((lam k - μ) * (lam k - μ)) = 0 := by
+      intro k
+      by_cases hpos : 0 < w k
+      · have := hall k hpos; grind
+      · have : w k = 0 := by have := hw_nn k; grind
+        grind
+    rw [sumFin_congr hall0, sumFin_const]; grind
+
+/-- Strict Hessian negativity of the finite-weight Chapman–Kolmogorov / Pair-SIGReg penalty:
+    for EVERY dimension `n ≥ 2`, EVERY spectrum `0 < ρ_min ≤ ρ_i ≤ ρ_max < 1`, EVERY mode
+    `|β| ≥ 3`, EVERY nonzero divergence-free perturbation `y`, and ANY
+    `β_pen ≥ 1 / (ρ_min^2 (1 - ρ_max)^2)`, the penalized quadratic form is STRICTLY NEGATIVE. -/
+theorem ck_sigreg_strict_hessian {n : Nat} (ρ : Fin n → R) (ρ_min ρ_max β_pen : R)
+    (hmin_pos : 0 < ρ_min) (hlo : ∀ i, ρ_min ≤ ρ i) (hhi : ∀ i, ρ i ≤ ρ_max)
+    (hrmax_lt1 : ρ_max < 1)
+    (hβ_ge : 1 / ((ρ_min * ρ_min) * ((1 - ρ_max) * (1 - ρ_max))) ≤ β_pen)
+    (β : MultiIndex n) (hdeg : 3 ≤ degMI β)
+    (y : Fin n → R) (hsum0 : sumFin y = 0) (hsupp : ∀ i, β i = 0 → y i = 0)
+    (k0 : Fin n) (hyk0 : y k0 ≠ 0) :
+    hessianPairQ ρ β y β_pen < 0 := by
+  have hpos : ∀ i, 0 < ρ i := fun i => by have := hlo i; grind
+  have hrmax_pos : 0 < ρ_max := by
+    have := hpos k0; have := hhi k0; grind
+  have h1m : (0 : R) < 1 - ρ_max := by grind
+  have hden_pos := mul_pos' (mul_pos' hmin_pos hmin_pos) (mul_pos' h1m h1m)
+  have hβ_pos : 0 < β_pen := by have := div_pos' (show (0 : R) < 1 by grind) hden_pos; grind
+  have hbk0 : 1 ≤ β k0 := by
+    by_cases h0 : β k0 = 0
+    · exfalso; exact hyk0 (hsupp k0 h0)
+    · exact Nat.pos_of_ne_zero h0
+  -- Helper: since sumFin y = 0 and y k0 ≠ 0, for any fixed j there exists i ≠ j with y i ≠ 0.
+  have hex_other : ∀ j : Fin n, ∃ i : Fin n, i ≠ j ∧ y i ≠ 0 := by
+    intro j
+    by_cases hkj : k0 = j
+    · subst hkj
+      by_cases hex1 : ∃ i : Fin n, i ≠ k0 ∧ y i ≠ 0
+      · exact hex1
+      · exfalso
+        have hall0 : ∀ i, i ≠ k0 → y i = 0 := fun i hi => by
+          by_cases h0 : y i = 0
+          · exact h0
+          · exfalso; exact hex1 ⟨i, hi, h0⟩
+        have hsingle := sumFin_single k0 y hall0
+        grind
+    · exact ⟨k0, hkj, hyk0⟩
+  -- Helper: positive square from nonzero element
+  have sq_pos_of_ne : ∀ x : R, x ≠ 0 → (0 : R) < x * x := by
+    intro x hx
+    rcases le_total' (0 : R) x with h | h
+    · exact mul_pos' (by grind) (by grind)
+    · have hp := mul_pos' (show (0 : R) < -x by grind) (show (0 : R) < -x by grind)
+      grind
+  by_cases hex : ∃ j : Fin n, 1 ≤ β j ∧ 0 < hessianCoeff ρ β j
+  · obtain ⟨j, hj, hcj⟩ := hex
+    obtain ⟨hbj1, hother⟩ := hessian_unique_pos_coord ρ ρ_max hpos hhi hrmax_lt1 β hdeg j hj hcj
+    rcases le_total' (1 : R) (β_pen * hessianCoeff ρ β j) with hbig | hsmall
+    · -- Every term is ≤ 0, and some i ≠ j has y i ≠ 0 and c_i < 0, giving a strictly negative term!
+      obtain ⟨i1, hi1j, hyi1⟩ := hex_other j
+      have hbi1 : 1 ≤ β i1 := by
+        by_cases h0 : β i1 = 0
+        · exfalso; exact hyi1 (hsupp i1 h0)
+        · exact Nat.pos_of_ne_zero h0
+      have hle_all : ∀ i, hessianPairTerm ρ β y β_pen i ≤ 0 := by
+        intro i; unfold hessianPairTerm
+        by_cases hbi : β i = 0
+        · simp [hbi]
+        · simp only [hbi, ↓reduceIte]
+          have hcoeff_le0 : hessianCoeff ρ β i - β_pen * (hessianCoeff ρ β i * hessianCoeff ρ β i) ≤ 0 := by
+            by_cases hij : i = j
+            · subst hij
+              have hfac : hessianCoeff ρ β i - β_pen * (hessianCoeff ρ β i * hessianCoeff ρ β i) =
+                  (1 - β_pen * hessianCoeff ρ β i) * hessianCoeff ρ β i := by grind
+              rw [hfac]; exact mul_nonpos_of_nonpos_nonneg' (by grind) (by grind)
+            · have hci_le : hessianCoeff ρ β i ≤ 0 := by
+                have := (hother i hij (Nat.pos_of_ne_zero hbi)).2; grind
+              have hpen_nn := mul_nonneg' (by grind : (0 : R) ≤ β_pen) (sq_nonneg' (hessianCoeff ρ β i))
+              grind
+          have hdiv_le : (hessianCoeff ρ β i - β_pen * (hessianCoeff ρ β i * hessianCoeff ρ β i)) / ofNatR (β i) ≤ 0 := by
+            rw [Field.div_eq_mul_inv]
+            exact mul_nonpos_of_nonpos_nonneg' hcoeff_le0
+              (by have := inv_pos' (ofNatR_pos (R := R) (Nat.pos_of_ne_zero hbi)); grind)
+          exact mul_nonpos_of_nonpos_nonneg' hdiv_le (sq_nonneg' (y i))
+      have hi1_neg : hessianPairTerm ρ β y β_pen i1 < 0 := by
+        unfold hessianPairTerm
+        have hne0 : β i1 ≠ 0 := by omega
+        simp only [hne0, ↓reduceIte]
+        have hci1 : hessianCoeff ρ β i1 < 0 := (hother i1 hi1j hbi1).2
+        have hpen_nn := mul_nonneg' (by grind : (0 : R) ≤ β_pen) (sq_nonneg' (hessianCoeff ρ β i1))
+        have hnum_neg : hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1) < 0 := by grind
+        have hinv := inv_pos' (ofNatR_pos (R := R) hbi1)
+        have hdiv_neg : (hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) / ofNatR (β i1) < 0 := by
+          rw [Field.div_eq_mul_inv]
+          have := mul_pos' (show 0 < -(hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) by grind) hinv
+          grind
+        have hysq := sq_pos_of_ne (y i1) hyi1
+        have := mul_pos' (show 0 < -((hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) / ofNatR (β i1)) by grind) hysq
+        grind
+      exact sumFin_lt_zero_of_exists hle_all i1 hi1_neg
+    · -- Here β_pen * c_j < 1, so unpenalized hessianQ ≤ 0 AND every active coord has c_i ≠ 0,
+      -- so subtracting the strictly positive penalty at k0 gives hessianPairQ < 0!
+      have hbase_le : hessianQ ρ β y ≤ 0 := by
+        -- Reuse the exact same bound by calling pair_sigreg_finite_weight_stabilizes with 0? No, directly via diff!
+        -- Actually note: hessianPairQ = hessianQ - sum_i (pen_i), and in this regime the proof of
+        -- pair_sigreg_finite_weight_stabilizes showed hessianQ ≤ 0 directly!
+        -- Even cleaner: let's evaluate hessianPairQ at β_pen' = β_pen / 2? No, prove hessianQ ≤ 0 directly via hβ_ge:
+        -- Wait: we can prove hessianPairQ ρ β y β_pen < hessianPairQ ρ β y (β_pen_half) ≤ 0? No, β_pen might equal threshold!
+        -- Prove hessianQ ≤ 0 in 12 lines using the exact same CS bound!
+        let m : Nat := degMI β - 1
+        have hm_ge2 : 2 ≤ m := by omega
+        have hm_bound : ofNatR m * (ρ_min * (1 - ρ_max)) < 1 := by
+          let β1 : MultiIndex n := fun k => if k = j then β k - 1 else β k
+          have hdeg1_raw : degMI β1 + 1 = degMI β := degMI_dec β j hj
+          have hrmin_lt_pow : ρ_min < powR ρ_max m := by
+            have h1 := hlo j
+            have h2 : ρ j < eigval ρ β / ρ j := by unfold hessianCoeff at hcj; grind
+            have h3 : eigval ρ β / ρ j = eigval ρ β1 := eigval_div_eq_dec ρ hpos β j hj
+            have h4 := eigval_le_top_pow ρ ρ_max hpos hhi (by grind) β1 (by omega : m ≤ degMI β1) hrmax_pos
+            grind
+          let u : R := (1 - ρ_max) / ρ_max
+          have h1pu : 1 + u = 1 / ρ_max := by
+            dsimp only [u]; have hne : ρ_max ≠ 0 := by grind
+            grind
+          have hbern := bernoulli_pow (show (0 : R) ≤ u by have := div_pos' h1m hrmax_pos; grind) m
+          rw [h1pu] at hbern
+          have hpow_inv : ∀ k : Nat, powR (1 / ρ_max) k * powR ρ_max k = 1 := by
+            intro k; induction k with
+            | zero => simp only [powR]; grind
+            | succ r ihr =>
+              have hne : ρ_max ≠ 0 := by grind
+              simp only [powR]; grind
+          have h1m_le1 : (1 + ofNatR m * u) * powR ρ_max m ≤ 1 := by
+            have hpm := powR_pos hrmax_pos m
+            have h1 := mul_le_mul_nonneg_right' hbern (show (0 : R) ≤ powR ρ_max m by grind)
+            have h2 := hpow_inv m; grind
+          have hu_gt : 1 - ρ_max < u := by
+            dsimp only [u]; rw [lt_div_iff' hrmax_pos]
+            have := mul_lt_mul_pos_left' hrmax_lt1 h1m; grind
+          have hmu_lt : ofNatR m * (1 - ρ_max) < 1 + ofNatR m * u := by
+            have := mul_lt_mul_pos_left' hu_gt (ofNatR_pos (R := R) (by omega : 0 < m)); grind
+          have s1 := mul_lt_mul_pos_right' hmu_lt hmin_pos
+          have s2 := mul_lt_mul_pos_left' hrmin_lt_pow (show (0 : R) < 1 + ofNatR m * u by
+            have := mul_pos' (ofNatR_pos (R := R) (by omega : 0 < m)) (div_pos' h1m hrmax_pos); grind)
+          grind
+        apply hessian_le_zero_of_cs_bound ρ β y hsum0 hsupp j hbj1 hcj (fun i hij hi => (hother i hij hi).2)
+        have hterm_le : ∀ i : Fin n,
+            hessianCoeff ρ β j * (if (i != j) && (0 < β i) then ofNatR (β i) / (-hessianCoeff ρ β i) else 0) ≤
+            (if (i != j) && (0 < β i) then ofNatR (β i) else 0) *
+              (hessianCoeff ρ β j / (ρ_min * (1 - ρ_max))) := by
+          intro i
+          by_cases hp : ((i != j) && (0 < β i)) = true
+          · simp only [hp, ↓reduceIte]
+            have hij : i ≠ j := by simp only [Bool.and_eq_true, bne_iff_ne] at hp; exact hp.1
+            have hbi : 1 ≤ β i := by simp only [Bool.and_eq_true, decide_eq_true_eq] at hp; omega
+            obtain ⟨hrji, _⟩ := hother i hij hbi
+            have hnci_gt : ρ_min * (1 - ρ_max) < -hessianCoeff ρ β i := by
+              unfold hessianCoeff
+              have h1 := eigval_div_le_mul_rmax ρ ρ_max hpos hhi (by grind) hrmax_pos β hdeg j i hij.symm hj hbi
+              have h2 := mul_lt_mul_pos_right' hrji hrmax_pos
+              have h4 := mul_le_mul_nonneg_right' (hlo i) (show (0 : R) ≤ 1 - ρ_max by grind)
+              grind
+            have hnc_pos : (0 : R) < -hessianCoeff ρ β i := by have := mul_pos' hmin_pos h1m; grind
+            have hinv_le : hessianCoeff ρ β j / (-hessianCoeff ρ β i) ≤
+                hessianCoeff ρ β j / (ρ_min * (1 - ρ_max)) := by
+              rw [div_le_div_iff' hnc_pos (mul_pos' hmin_pos h1m)]
+              exact mul_le_mul_nonneg_left' (by grind) (by grind)
+            have hmul := mul_le_mul_nonneg_left' hinv_le (ofNatR_nonneg (R := R) (β i))
+            have hrw : hessianCoeff ρ β j * (ofNatR (β i) / (-hessianCoeff ρ β i)) =
+                ofNatR (β i) * (hessianCoeff ρ β j / (-hessianCoeff ρ β i)) := by grind
+            grind
+          · simp [hp]; grind
+        rw [sumFin_mul_left]
+        have hsum_le := sumFin_le_sumFin hterm_le
+        rw [← sumFin_mul_right, sumFin_beta_rem β j, hbj1] at hsum_le
+        have hdeg_m : (ofNatR (degMI β) : R) - ofNatR 1 = ofNatR m := by
+          have : degMI β = m + 1 := by omega
+          rw [this, ofNatR_add]; simp [ofNatR]; grind
+        rw [hdeg_m] at hsum_le
+        have hcj_le : hessianCoeff ρ β j ≤ (ρ_min * (1 - ρ_max)) * (ρ_min * (1 - ρ_max)) := by
+          have h1 : hessianCoeff ρ β j ≤ 1 / β_pen := by rw [le_div_iff' hβ_pos]; grind
+          have h2 : 1 / β_pen ≤ (ρ_min * ρ_min) * ((1 - ρ_max) * (1 - ρ_max)) := by
+            rw [div_le_iff' hβ_pos]
+            have := (div_le_iff' hden_pos).mp hβ_ge; grind
+          grind
+        have hle1 : ofNatR m * (hessianCoeff ρ β j / (ρ_min * (1 - ρ_max))) ≤ 1 := by
+          have hrw : ofNatR m * (hessianCoeff ρ β j / (ρ_min * (1 - ρ_max))) =
+              (ofNatR m * hessianCoeff ρ β j) / (ρ_min * (1 - ρ_max)) := by grind
+          rw [hrw, div_le_iff' (mul_pos' hmin_pos h1m)]
+          have s1 := mul_le_mul_nonneg_left' hcj_le (ofNatR_nonneg (R := R) m)
+          have hpos_m1m := mul_pos' hmin_pos h1m
+          have s2 := mul_le_mul_nonneg_right' (show ofNatR m * (ρ_min * (1 - ρ_max)) ≤ 1 by grind)
+                       (show (0 : R) ≤ ρ_min * (1 - ρ_max) by grind)
+          grind
+        grind
+      -- Now show hessianPairQ - hessianQ < 0 strictly!
+      have hdiff_eq : hessianPairQ ρ β y β_pen - hessianQ ρ β y =
+          sumFin (fun i => hessianPairTerm ρ β y β_pen i - hessianTerm ρ β y i) := by
+        unfold hessianPairQ hessianQ; rw [sumFin_sub]
+      have hdiff_le : ∀ i, hessianPairTerm ρ β y β_pen i - hessianTerm ρ β y i ≤ 0 := by
+        intro i; unfold hessianPairTerm hessianTerm
+        by_cases hbi : β i = 0
+        · simp [hbi]; grind
+        · simp only [hbi, ↓reduceIte]
+          have hpen_nn := mul_nonneg' (by grind : (0 : R) ≤ β_pen) (sq_nonneg' (hessianCoeff ρ β i))
+          have hi_pos := inv_pos' (ofNatR_pos (R := R) (Nat.pos_of_ne_zero hbi))
+          have hdiv_le : (hessianCoeff ρ β i - β_pen * (hessianCoeff ρ β i * hessianCoeff ρ β i)) / ofNatR (β i) ≤
+              hessianCoeff ρ β i / ofNatR (β i) := by
+            rw [Field.div_eq_mul_inv, Field.div_eq_mul_inv]
+            exact mul_le_mul_nonneg_right' (by grind) (by grind)
+          have := mul_le_mul_nonneg_right' hdiv_le (sq_nonneg' (y i))
+          grind
+      have hck0_ne : hessianCoeff ρ β k0 ≠ 0 := by
+        by_cases hkj : k0 = j
+        · subst hkj; grind
+        · have := (hother k0 hkj hbk0).2; grind
+      have hdiff_k0 : hessianPairTerm ρ β y β_pen k0 - hessianTerm ρ β y k0 < 0 := by
+        unfold hessianPairTerm hessianTerm
+        have hne0 : β k0 ≠ 0 := by omega
+        simp only [hne0, ↓reduceIte]
+        have hcsq := sq_pos_of_ne (hessianCoeff ρ β k0) hck0_ne
+        have hysq := sq_pos_of_ne (y k0) hyk0
+        have hinv := inv_pos' (ofNatR_pos (R := R) hbk0)
+        have hp := mul_pos' (mul_pos' (mul_pos' hβ_pos hcsq) hinv) hysq
+        have hrw : (hessianCoeff ρ β k0 - β_pen * (hessianCoeff ρ β k0 * hessianCoeff ρ β k0)) / ofNatR (β k0) * (y k0 * y k0)
+            - hessianCoeff ρ β k0 / ofNatR (β k0) * (y k0 * y k0) =
+            -(β_pen * (hessianCoeff ρ β k0 * hessianCoeff ρ β k0) * (ofNatR (β k0))⁻¹ * (y k0 * y k0)) := by
+          rw [Field.div_eq_mul_inv, Field.div_eq_mul_inv]; grind
+        grind
+      have hlt := sumFin_lt_zero_of_exists hdiff_le k0 hdiff_k0
+      grind
+  · -- Case 2: No active coordinate has c_i > 0 (all active c_i ≤ 0).
+    -- At most ONE active coordinate can have c_i = 0!
+    have hci_le_all : ∀ i, 1 ≤ β i → hessianCoeff ρ β i ≤ 0 := by
+      intro i hbi
+      rcases le_total' (hessianCoeff ρ β i) 0 with h | h
+      · exact h
+      · by_cases h0 : hessianCoeff ρ β i = 0
+        · grind
+        · exfalso; exact hex ⟨i, hbi, by grind⟩
+    have hpair_le_all : ∀ i, hessianPairTerm ρ β y β_pen i ≤ 0 := by
+      intro i; unfold hessianPairTerm
+      by_cases hbi : β i = 0
+      · simp [hbi]
+      · simp only [hbi, ↓reduceIte]
+        have hci := hci_le_all i (Nat.pos_of_ne_zero hbi)
+        have hpen_nn := mul_nonneg' (by grind : (0 : R) ≤ β_pen) (sq_nonneg' (hessianCoeff ρ β i))
+        have hinv := inv_pos' (ofNatR_pos (R := R) (Nat.pos_of_ne_zero hbi))
+        have hdiv : (hessianCoeff ρ β i - β_pen * (hessianCoeff ρ β i * hessianCoeff ρ β i)) / ofNatR (β i) ≤ 0 := by
+          rw [Field.div_eq_mul_inv]; exact mul_nonpos_of_nonpos_nonneg' (by grind) (by grind)
+        exact mul_nonpos_of_nonpos_nonneg' hdiv (sq_nonneg' (y i))
+    -- Pick a coordinate i* with y i* ≠ 0 and c_{i*} < 0
+    have hex_neg : ∃ i : Fin n, 1 ≤ β i ∧ y i ≠ 0 ∧ hessianCoeff ρ β i < 0 := by
+      by_cases hck0 : hessianCoeff ρ β k0 < 0
+      · exact ⟨k0, hbk0, hyk0, hck0⟩
+      · have hck0_eq : hessianCoeff ρ β k0 = 0 := by have := hci_le_all k0 hbk0; grind
+        obtain ⟨i1, hi1k0, hyi1⟩ := hex_other k0
+        have hbi1 : 1 ≤ β i1 := by
+          by_cases h0 : β i1 = 0
+          · exfalso; exact hyi1 (hsupp i1 h0)
+          · exact Nat.pos_of_ne_zero h0
+        have hci1_neg : hessianCoeff ρ β i1 < 0 := by
+          have hle := hci_le_all i1 hbi1
+          by_cases h0 : hessianCoeff ρ β i1 = 0
+          · exfalso
+            -- Both k0 and i1 (distinct!) have eigval / ρ = ρ, so ρ k0^2 = eigval = ρ i1^2 -> ρ k0 = ρ i1
+            have hk0_eq : eigval ρ β = ρ k0 * ρ k0 := by
+              unfold hessianCoeff at hck0_eq
+              have hne : ρ k0 ≠ 0 := by have := hpos k0; grind
+              grind
+            have hi1_eq : eigval ρ β = ρ i1 * ρ i1 := by
+              unfold hessianCoeff at h0
+              have hne : ρ i1 ≠ 0 := by have := hpos i1; grind
+              grind
+            have hrho_eq : ρ k0 = ρ i1 := by
+              have h1 := hpos k0; have h2 := hpos i1
+              have hfac : (ρ k0 - ρ i1) * (ρ k0 + ρ i1) = 0 := by grind
+              rcases le_total' (ρ k0) (ρ i1) with hle' | hge'
+              · by_cases heq : ρ k0 = ρ i1
+                · exact heq
+                · have := mul_pos' (show 0 < ρ i1 - ρ k0 by grind) (show 0 < ρ k0 + ρ i1 by grind)
+                  grind
+              · by_cases heq : ρ k0 = ρ i1
+                · exact heq
+                · have := mul_pos' (show 0 < ρ k0 - ρ i1 by grind) (show 0 < ρ k0 + ρ i1 by grind)
+                  grind
+            -- Yet eigval / ρ k0 ≤ ρ i1 * ρ_max < ρ i1 = ρ k0!
+            have hbd := eigval_div_le_mul_rmax ρ ρ_max hpos hhi (by grind) hrmax_pos β hdeg i1 k0 hi1k0 hbi1 hbk0
+            have hlt := mul_lt_mul_pos_left' hrmax_lt1 (hpos i1)
+            unfold hessianCoeff at hck0_eq
+            grind
+          · grind
+        exact ⟨i1, hbi1, hyi1, hci1_neg⟩
+    obtain ⟨i1, hbi1, hyi1, hci1⟩ := hex_neg
+    have hi1_neg : hessianPairTerm ρ β y β_pen i1 < 0 := by
+      unfold hessianPairTerm
+      have hne0 : β i1 ≠ 0 := by omega
+      simp only [hne0, ↓reduceIte]
+      have hpen_nn := mul_nonneg' (by grind : (0 : R) ≤ β_pen) (sq_nonneg' (hessianCoeff ρ β i1))
+      have hinv := inv_pos' (ofNatR_pos (R := R) hbi1)
+      have hdiv_neg : (hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) / ofNatR (β i1) < 0 := by
+        rw [Field.div_eq_mul_inv]
+        have := mul_pos' (show 0 < -(hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) by grind) hinv
+        grind
+      have hysq := sq_pos_of_ne (y i1) hyi1
+      have := mul_pos' (show 0 < -((hessianCoeff ρ β i1 - β_pen * (hessianCoeff ρ β i1 * hessianCoeff ρ β i1)) / ofNatR (β i1)) by grind) hysq
+      grind
+    exact sumFin_lt_zero_of_exists hpair_le_all i1 hi1_neg
+
+/-- Total n-dimensional planning blindness under any z₁-only encoder (e.g. `h_Hilb`):
+    any two world states sharing `z₁` collapse to identically zero latent squared distance,
+    regardless of arbitrary separation across all `n - 1` fast coordinates. -/
+theorem hilbert_total_collapse_blindness {n : Nat} (hn : 0 < n) (g : R → Fin n → R)
+    (z z' : Fin n → R) (hslow : z ⟨0, hn⟩ = z' ⟨0, hn⟩) :
+    let h : (Fin n → R) → (Fin n → R) := fun w => g (w ⟨0, hn⟩)
+    sumFin (fun i => (h z i - h z' i) * (h z i - h z' i)) = 0 := by
+  intro h
+  have hall0 : ∀ i : Fin n, (h z i - h z' i) * (h z i - h z' i) = 0 := by
+    intro i; dsimp only [h]; rw [hslow]; grind
+  rw [sumFin_congr hall0, sumFin_const]; grind
+
+/-- Uniform analytic global recovery budget ratios for ALL `r ∈ (1/2, 1)` and ALL `k ≥ 3`:
+    at `s = (4/5)(2r^2 - r) + (1/5) rhoStar r`, writing `g = (2r^2 - r) - s`,
+    every cost coefficient satisfies the uniform bounds
+    `r - s ≥ 8g`, `s(1 - r) ≥ (8/3)g`, `(r - s)/k + s - r^k ≥ (8/3)g`, and
+    `(r - s) + k(s - r^k) ≥ 8g`, yielding uniform ratios `(m, ell) = (3/8, 1/8)`. -/
+theorem uniform_curve_budget_ratios (r : R) (hr_lo : 1 / 2 < r) (hr_hi : r < 1)
+    (k : Nat) (hk : 3 ≤ k) :
+    let a : R := rhoStar r
+    let b : R := 2 * r * r - r
+    let s : R := (4 / 5) * b + (1 / 5) * a
+    let g : R := b - s
+    8 * g ≤ r - s ∧
+    (8 / 3) * g ≤ s * (1 - r) ∧
+    (8 / 3) * g ≤ (r - s) / ofNatR k + s - powR r k ∧
+    8 * g ≤ (r - s) + ofNatR k * (s - powR r k) := by
+  intro a b s g
+  have hr_pos : (0 : R) < r := by grind
+  have h1mr : (0 : R) < 1 - r := by grind
+  have h2mr : (0 : R) < 2 - r := by grind
+  have ha_mul : a * (2 - r) = r * (2 * r - 1) := by dsimp only [a, rhoStar]; grind
+  have ha_pos : (0 : R) < a := by
+    dsimp only [a, rhoStar]; exact div_pos' (mul_pos' hr_pos (by grind)) h2mr
+  have ha_lt_r : a < r := by
+    dsimp only [a, rhoStar]; rw [div_lt_iff' h2mr]
+    have := mul_pos' hr_pos h1mr; grind
+  have hb_sub_a : b - a = a * (1 - r) := by
+    have hmul : (b - a) * (2 - r) = a * (1 - r) * (2 - r) := by
+      have h1 : (b - a) * (2 - r) = b * (2 - r) - a * (2 - r) := by grind
+      have h2 : a * (1 - r) * (2 - r) = (a * (2 - r)) * (1 - r) := by grind
+      rw [h1, h2, ha_mul]; dsimp only [b]; grind
+    have h2mr_ne : 2 - r ≠ 0 := by grind
+    grind
+  have hg_eq : g = (1 / 5) * (a * (1 - r)) := by dsimp only [g, s]; rw [← hb_sub_a]; grind
+  have hg_pos : (0 : R) < g := by rw [hg_eq]; exact mul_pos' (by grind) (mul_pos' ha_pos h1mr)
+  have hs_sub_a : s - a = 4 * g := by dsimp only [g, s]; grind
+  have h1_rs : 8 * g ≤ r - s := by
+    have hrmb : r - b = 2 * r * (1 - r) := by dsimp only [b]; grind
+    have hlt : a * (1 - r) < r * (1 - r) := mul_lt_mul_pos_right' ha_lt_r h1mr
+    have hrs_gt : r - b < r - s := by dsimp only [g] at hg_pos; grind
+    grind
+  have h2_sm : (8 / 3) * g ≤ s * (1 - r) := by
+    have hsa : a < s := by grind
+    have h1 := mul_lt_mul_pos_right' hsa h1mr
+    grind
+  -- Prove the pure-mode bracket at s = a is positive for all k ≥ 3:
+  -- i.e. (r - a) + k * (a - r^k) ≥ 0, equivalently k * r^k ≤ r + (k - 1) * a!
+  have hmode_a : ∀ m : Nat, (ofNatR (m + 3)) * powR r (m + 3) ≤ r + (ofNatR (m + 2)) * a := by
+    intro m
+    induction m with
+    | zero =>
+      -- 3 * r^3 ≤ r + 2 * a  <==>  (r + 2*a - 3*r^3)*(2-r) = 3*r^2*(1-r)^2 ≥ 0!
+      have h3 : (r + 2 * a - 3 * powR r 3) * (2 - r) = 3 * (r * r) * ((1 - r) * (1 - r)) := by
+        have h1 : (r + 2 * a - 3 * powR r 3) * (2 - r) = r * (2 - r) + 2 * (a * (2 - r)) - 3 * powR r 3 * (2 - r) := by grind
+        rw [h1, ha_mul]; simp only [powR]; grind
+      have hrhs : (0 : R) ≤ 3 * (r * r) * ((1 - r) * (1 - r)) :=
+        mul_nonneg' (mul_nonneg' (by grind) (sq_nonneg' r)) (sq_nonneg' (1 - r))
+      have hnn : (0 : R) ≤ r + 2 * a - 3 * powR r 3 := by
+        rcases le_total' (0 : R) (r + 2 * a - 3 * powR r 3) with h | h
+        · exact h
+        · have := mul_nonpos_of_nonpos_nonneg' h (show (0 : R) ≤ 2 - r by grind)
+          by_cases hz : r + 2 * a - 3 * powR r 3 = 0
+          · grind
+          · have hlt := mul_pos' (show 0 < -(r + 2 * a - 3 * powR r 3) by grind) h2mr
+            grind
+      simp only [ofNatR]; grind
+    | succ m ih =>
+      -- (m+4) r^{m+4} = r * ((m+3) r^{m+3}) + r^{m+4} ≤ r*(r + (m+2) a) + r^4 ≤ r + (m+3) a!
+      have hstep1 := mul_le_mul_nonneg_right' ih (show (0 : R) ≤ r by grind)
+      have hpow_le : powR r (m + 4) ≤ powR r 4 :=
+        powR_antitone hr_pos (by grind) (by omega : 4 ≤ m + 4)
+      have hquad : r * r + powR r 4 ≤ r + a := by
+        -- (r + a - r^2 - r^4)*(2 - r) = r * (1 - r)^2 * (r^2 + 2r + 2 - r? Wait: check!)
+        -- Wait: r^2 + r^3 ≤ r + a already! Since r^4 ≤ r^3 and (r + a - r^2 - r^3)*(2-r) = r*(1-r)^2*(r+1)!
+        have hr4_le_r3 : powR r 4 ≤ powR r 3 :=
+          powR_antitone hr_pos (by grind) (by omega : 3 ≤ 4)
+        have hfac : (r + a - r * r - powR r 3) * (2 - r) = r * ((1 - r) * (1 - r)) * (r + 1) := by
+          have h1 : (r + a - r * r - powR r 3) * (2 - r) =
+              (r - r * r - powR r 3) * (2 - r) + a * (2 - r) := by grind
+          rw [h1, ha_mul]; simp only [powR]; grind
+        have hrhs : (0 : R) ≤ r * ((1 - r) * (1 - r)) * (r + 1) :=
+          mul_nonneg' (mul_nonneg' (by grind) (sq_nonneg' (1 - r))) (by grind)
+        have hnn : (0 : R) ≤ r + a - r * r - powR r 3 := by
+          rcases le_total' (0 : R) (r + a - r * r - powR r 3) with h | h
+          · exact h
+          · by_cases hz : r + a - r * r - powR r 3 = 0
+            · grind
+            · have hlt := mul_pos' (show 0 < -(r + a - r * r - powR r 3) by grind) h2mr
+              grind
+        grind
+      have hma : ofNatR (m + 2) * a * r ≤ ofNatR (m + 2) * a := by
+        have hnn := mul_nonneg' (ofNatR_nonneg (R := R) (m + 2)) (by grind : (0 : R) ≤ a)
+        have := mul_le_mul_nonneg_left' (show r ≤ 1 by grind) hnn
+        grind
+      have hnat_succ : (ofNatR (m + 1 + 3) : R) = ofNatR (m + 3) + 1 := by
+        have : m + 1 + 3 = (m + 3) + 1 := by omega
+        rw [this]; rfl
+      have hnat_succ2 : (ofNatR (m + 1 + 2) : R) = ofNatR (m + 2) + 1 := by
+        have : m + 1 + 2 = (m + 2) + 1 := by omega
+        rw [this]; rfl
+      have hpow_succ : powR r (m + 1 + 3) = powR r (m + 3) * r := by
+        have : m + 1 + 3 = (m + 3) + 1 := by omega
+        rw [this]; rfl
+      have hm3 : (ofNatR (m + 3) : R) = ofNatR (m + 2) + 1 := rfl
+      rw [hnat_succ, hnat_succ2, hpow_succ, ← hm3]
+      have hpow_eq : powR r (m + 3) * r = powR r (m + 4) := rfl
+      have hdist : (ofNatR (m + 3) + 1) * (powR r (m + 3) * r) =
+          ofNatR (m + 3) * powR r (m + 3) * r + powR r (m + 4) := by rw [← hpow_eq]; grind
+      have hdist2 : (r + ofNatR (m + 2) * a) * r = r * r + ofNatR (m + 2) * a * r := by grind
+      have hdist3 : r + ofNatR (m + 3) * a = r + a + ofNatR (m + 2) * a := by rw [hm3]; grind
+      rw [hdist, hdist3]
+      grind
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hk
+  have hm_eq : 3 + m = m + 3 := Nat.add_comm 3 m
+  rw [hm_eq]
+  have hma := hmode_a m
+  have hk_pos : (0 : R) < ofNatR (m + 3) := ofNatR_pos (R := R) (by omega)
+  have hkm1 : (ofNatR (m + 3) : R) - 1 = ofNatR (m + 2) := by
+    have : m + 3 = (m + 2) + 1 := by omega
+    rw [this]; simp only [ofNatR]; grind
+  have h4_kbeta : 8 * g ≤ (r - s) + ofNatR (m + 3) * (s - powR r (m + 3)) := by
+    have hsplit : (r - s) + ofNatR (m + 3) * (s - powR r (m + 3)) =
+        (r + ofNatR (m + 2) * a - ofNatR (m + 3) * powR r (m + 3)) + ofNatR (m + 2) * (s - a) := by
+      rw [← hkm1]; grind
+    have h2le : (2 : R) ≤ ofNatR (m + 2) := by
+      have := ofNatR_le (R := R) (show 2 ≤ m + 2 by omega)
+      have h2 : (ofNatR 2 : R) = 2 := by simp [ofNatR]; grind
+      grind
+    have hmul := mul_le_mul_nonneg_right' h2le (show (0 : R) ≤ s - a by grind)
+    grind
+  have h3_beta : (8 / 3) * g ≤ (r - s) / ofNatR (m + 3) + s - powR r (m + 3) := by
+    -- Multiply by ofNatR (m + 3) > 0:
+    -- (8/3) * g * (m + 3) ≤ (r - s) + (m + 3)*(s - r^{m+3})
+    -- since (r - s) + (m + 3)*(s - r^{m+3}) ≥ (m + 2) * (s - a) = 4*(m + 2)*g,
+    -- and 4*(m + 2) ≥ (8/3)*(m + 3)  <==>  12m + 24 ≥ 8m + 24  <==>  4m ≥ 0!
+    have hsplit : ((r - s) / ofNatR (m + 3) + s - powR r (m + 3)) * ofNatR (m + 3) =
+        (r + ofNatR (m + 2) * a - ofNatR (m + 3) * powR r (m + 3)) + ofNatR (m + 2) * (s - a) := by
+      have hne : (ofNatR (m + 3) : R) ≠ 0 := by grind
+      have hd : (r - s) / ofNatR (m + 3) * ofNatR (m + 3) = r - s := by grind
+      rw [← hkm1]; grind
+    have hnat_cmp : (8 / 3 : R) * ofNatR (m + 3) ≤ 4 * ofNatR (m + 2) := by
+      have hm_nn := ofNatR_nonneg (R := R) m
+      have h3 : (ofNatR (m + 3) : R) = ofNatR m + 3 := by simp [ofNatR]; grind
+      have h2 : (ofNatR (m + 2) : R) = ofNatR m + 2 := by simp [ofNatR]; grind
+      rw [h3, h2]; grind
+    have hmul_g := mul_le_mul_nonneg_right' hnat_cmp (show (0 : R) ≤ g by grind)
+    have hge_prod : ((8 / 3) * g) * ofNatR (m + 3) ≤
+        ((r - s) / ofNatR (m + 3) + s - powR r (m + 3)) * ofNatR (m + 3) := by
+      rw [hsplit]; grind
+    have hcancel_pos : ∀ (x y c : R), 0 < c → x * c ≤ y * c → x ≤ y := fun x y c hc hxy => by
+      rcases le_total' x y with h | h
+      · exact h
+      · by_cases heq : x = y
+        · grind
+        · have := mul_lt_mul_pos_right' (show y < x by grind) hc; grind
+    exact hcancel_pos ((8 / 3) * g) ((r - s) / ofNatR (m + 3) + s - powR r (m + 3)) (ofNatR (m + 3)) hk_pos hge_prod
+  exact ⟨h1_rs, h2_sm, h3_beta, h4_kbeta⟩
+
 end OrderedFieldTheory
+
+/-- Concrete rational sign checks for the exact tricritical point `r_tri = (11 - sqrt 57)/4`. -/
+theorem tricritical_sign_witness :
+    let r_lo : Rat := 862541 / 1000000
+    let r_hi : Rat := 862542 / 1000000
+    let r9 : Rat := 9 / 10
+    let a9 : Rat := rhoStar r9
+    (11 - 4 * r_lo) * (11 - 4 * r_lo) > 57 ∧
+    (11 - 4 * r_hi) * (11 - 4 * r_hi) < 57 ∧
+    -2 * r_lo * r_lo + 11 * r_lo - 8 < 0 ∧
+    0 < -2 * r_hi * r_hi + 11 * r_hi - 8 ∧
+    (r9 * r9 * (1 - r9 * r9) * (-2 * r9 * r9 + 11 * r9 - 8)) /
+      (2 * ((2 - r9) * (2 - r9)) * (2 * (1 + a9) + 2 * r9 - 1)) = 10773 / 2486000 := by
+  decide +kernel
+
+/-- Concrete sign checks for the analytic expansion, independent of the Taylor audit. -/
+theorem quartic_witness :
+    let r : Rat := 9/10
+    let a : Rat := 36/55
+    let s : Rat := 163637/250000
+    rhoStar r = a ∧ a < s ∧
+    2*r*r-r-(2-r)*s < 0 ∧
+    2*(r*r-a) - 3*r*(1-r*r)/2 - r*(1-a*a)/50 - 8*a*(1-r*r)/25
+      = 26163/6050000 ∧ (0 : Rat) < 26163/6050000 := by
+  decide +kernel
+
 
 /-! ## Section 8: Concrete `Rat` Instantiation Verification -/
 
@@ -1567,3 +2347,16 @@ end JepaIdentifiability
 #print axioms JepaIdentifiability.vicreg_collapse_blind_to_fast_mode
 #print axioms JepaIdentifiability.sigreg_fold_blind_to_fast_sign
 #print axioms JepaIdentifiability.rat_instance_smoke
+
+#print axioms JepaIdentifiability.action_mode_gap
+
+#print axioms JepaIdentifiability.sigreg_global_deficit
+#print axioms JepaIdentifiability.sigreg_halfspace_modes
+#print axioms JepaIdentifiability.quartic_factor
+#print axioms JepaIdentifiability.quartic_witness
+#print axioms JepaIdentifiability.tricritical_optimal_quartic
+#print axioms JepaIdentifiability.tricritical_sign_witness
+#print axioms JepaIdentifiability.ck_defect_spectral_identity
+#print axioms JepaIdentifiability.ck_sigreg_strict_hessian
+#print axioms JepaIdentifiability.hilbert_total_collapse_blindness
+#print axioms JepaIdentifiability.uniform_curve_budget_ratios

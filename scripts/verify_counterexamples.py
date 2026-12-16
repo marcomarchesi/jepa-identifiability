@@ -1,7 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the EXACT Hessian theorem for full-SIGReg LeJEPA (gamma_n-preserving flows)
-and numerically integrate the exact C^infty divergence-free ODE flow h_t to confirm
-strictly higher alignment than linear with ZERO SIGReg error!"""
+"""Finite 2D Hessian grid and Monte Carlo checks of the damped flow."""
 import math
 import numpy as np
 from scipy import stats
@@ -109,14 +107,15 @@ def verify_smooth_diffeo_flow(rho1: float, rho2: float, t: float, N: int = 400_0
 
 
 def main():
-    print("=== 1. EXACT MAXIMUM INSTABILITY THRESHOLD OVER ALL MULTI-INDICES beta=(a,b) ===")
-    print(f"{'rho1':>6} | {'VICReg(r1^2)':>12} | {'2e1+e2 formula':>14} | {'max all beta':>12} {'best_beta':>10}")
+    print("=== 1. 2D NUMERICAL GRID: degrees 3 through 12, 2000 points ===")
+    print(f"{'rho1':>6} | {'VICReg(r1^2)':>12} | {'2e1+e2 formula':>14} | {'grid max':>12} {'best_beta':>10}")
     for rho1 in [0.45, 0.50, 0.55, 0.60, 0.70, 0.80, 0.85, 0.90, 0.95, 0.98, 0.99]:
         f_21 = max(0.0, rho1 * (2.0 * rho1 - 1.0) / (2.0 - rho1))
         m_all, b_best = max_hessian_threshold_all_betas(rho1)
+        assert abs(m_all - f_21) <= rho1 / 1999 + 1e-12
         print(f"{rho1:6.2f} | {rho1**2:12.6f} | {f_21:14.6f} | {m_all:12.6f} {str(b_best):>10}")
 
-    print("\n=== 2. C^infty EXACT GAUSSIAN-PRESERVING DIFFEOMORPHISM FLOW VERIFICATION ===")
+    print("\n=== 2. RK4 FLOW SAMPLES ===")
     for rho1, rho2, t in [
         (0.95, 0.50, 0.35),
         (0.95, 0.70, 0.25),
@@ -127,6 +126,7 @@ def main():
     ]:
         thresh = rho1 * (2.0 * rho1 - 1.0) / (2.0 - rho1)
         lin, flw, diff, me, ce, ks1, ks2, k1, k2, r2_z2 = verify_smooth_diffeo_flow(rho1, rho2, t)
+        assert diff * (thresh - rho2) > 0 and max(ks1, ks2) < 0.01
         print(
             f"(r1={rho1:.2f}, r2={rho2:.2f}, thresh={thresh:.3f}, t={t:.2f}): "
             f"lin={lin:.5f}, flow={flw:.5f}, delta={diff:+.5f} | "

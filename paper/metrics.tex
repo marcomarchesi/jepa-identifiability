@@ -1,0 +1,29 @@
+I (0.90, 0.85) & Whitening & 1.7325 & 1.7500 & 0.9972 & 0.9943 & 0.0004 \\
+I (0.90, 0.85) & Gaussian penalty & 1.7309 & 1.7500 & 0.9968 & 0.9920 & 0.0048 \\
+I (0.90, 0.85) & Quad residual & 1.7267 & 1.7500 & 0.9965 & 0.9938 & 0.0032 \\
+\midrule
+II (0.88, 0.70) & Whitening & 1.6096 & 1.5800 & 0.9959 & 0.0002 & 0.9241 \\
+II (0.88, 0.70) & Gaussian penalty & 1.5465 & 1.5800 & 0.9899 & 0.8927 & 0.0973 \\
+II (0.88, 0.70) & Quad residual & 1.5485 & 1.5800 & 0.9983 & 0.9970 & 0.0006 \\
+\midrule
+III (0.97, 0.15) & Whitening & 1.9251 & 1.1200 & 0.9781 & 0.0000 & 0.8882 \\
+III (0.97, 0.15) & Gaussian penalty & 1.8193 & 1.1200 & 0.9249 & 0.0012 & 0.6906 \\
+III (0.97, 0.15) & Quad residual & 1.7120 & 1.1200 & 0.9729 & 0.0400 & 0.0199 \\
+\midrule
+III (0.93, 0.45) & Gaussian penalty & 1.6244 & 1.3800 & 0.8954 & 0.1485 & 0.6648 \\
+III (0.93, 0.45) & Quad residual & 1.5051 & 1.3800 & 0.9732 & 0.3181 & 0.0020 \\
+\midrule
+Controlled (0.97, 0.00) & Action-JEPA & --- & --- & 0.9986 & 0.9989 & --- \\
+\midrule
+OU (0.90, 0.76) & Whitening & 1.6252 & 1.6600 & 0.9959 & 0.9665 & 0.0169 \\
+Uniform (0.90, 0.76) & Whitening & 1.6484 & 1.6600 & 0.9991 & 0.9960 & --- \\
+OU (0.88, 0.71) & Whitening & 1.5840 & 1.5900 & 0.9921 & 0.4514 & 0.5045 \\
+Uniform (0.88, 0.71) & Whitening & 1.5633 & 1.5900 & 0.9992 & 0.9973 & --- \\
+\midrule
+Uniform & Gaussian penalty & --- & 1.7000 & \multicolumn{2}{c}{mean $R^2 = 0.6017$} & 0.5383 (MCC) \\
+Uniform & Matched penalty & --- & 1.7000 & \multicolumn{2}{c}{mean $R^2 = 0.9985$} & 0.9963 (MCC) \\
+Exponential & Gaussian penalty & --- & 1.7000 & \multicolumn{2}{c}{mean $R^2 = 0.4724$} & 0.4504 (MCC) \\
+Exponential & Matched penalty & --- & 1.7000 & \multicolumn{2}{c}{mean $R^2 = 0.9778$} & 0.9770 (MCC) \\
+\midrule
+OU $m=3,n=2$ & Whitening & 2.6083 & opt. 2.6100 & \multicolumn{3}{c}{extra mode, degree-two $R^2 = 0.9332$} \\
+\bottomrule

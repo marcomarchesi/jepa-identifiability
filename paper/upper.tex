@@ -1,0 +1,81 @@
+\subsection{A tighter global bound at slow persistence 0.90}
+\begin{proposition}\label{prop:upper}
+For $n=2$, $r=9/10$ and $141/200\le s\le r$, the maximizers are
+exactly the orthogonal maps up to null sets.
+\end{proposition}
+\begin{proof}
+It suffices to treat $s=141/200=0.705$ by convexity of each encoder's
+gain in $s$ and the strict whitening gap at $s=r$.
+Suppose the gain is nonnegative. Use $B$ from
+Proposition~\ref{prop:halfspace} and the notation of its boundary reduction.
+Write
+\[
+ B(X)=A+CX+W,\qquad \E W=\E[XW]=0,\qquad
+ q=\|C\|^2=p_2/2,\quad H=\sum_{k\ge3}p_k .
+\]
+Here $A=\E[Xh]$ and $C=\E[H_2(X)h]/\sqrt{2}$.
+The pure-mode bracket $(r-s)/k+s-r^k$ equals $0.041$ at $k=3$
+and is at least $s-r^4=0.0489$ thereafter. Since $s(1-r)>0.041$,
+$r-s>3(0.041)$ and $b(r)-s=0.015$, the gain bound gives
+\[
+ M+H+3L\le m q,\qquad L+\E\|W\|^2\le \ell q,\qquad
+ m=15/41,\quad \ell=m/3 .
+\]
+Indeed $\E\|W\|^2=\sum_{k\ge3}p_k/k$.
+Thus $\|A\|^2\ge1-(1+\ell)q$. If $q=0$, only linear modes remain,
+which suffices. Otherwise $0<q\le1/2$ by Bessel's inequality for
+$H_2(X)$ against the output coordinates.
+
+\paragraph{Small quadratic projection ($q\le 0.28$).}
+Choose a unit output direction $u$ orthogonal to $\E[Yh]$ and put
+$\alpha=|u^\top A|$, $\beta=|u^\top C|$. Parseval for $u^\top h$
+gives $\alpha^2+2\beta^2\ge1-M-H\ge1-mq$.
+As $\alpha^2\le\|A\|^2\le1-q$, we have
+$z=\beta^2/q\in[13/41,1]$.
+Let $p=\phi(1/2)$ and $Q=\Pr(X>1/2)$.
+Choose the sign of $u$ and the tail $X>1/2$ or $X<-1/2$ so the
+integral of $u^\top(A+CX)$ over that tail is $\alpha Q+\beta p$.
+Since $\|B(X)\|\le1$, subtracting the projections onto $1,X$ from
+the tail indicator and applying Cauchy--Schwarz to the residual gives
+\[
+ \beta p-(1-\alpha)Q\le
+ \sqrt{\ell q\,[Q(1-Q)-p^2]} .
+\]
+Divide by $\sqrt q$ and use $\alpha\ge\sqrt{1-q(2z+m)}$.
+The expression $(1-\sqrt{1-cq})/\sqrt q$ increases in $q$ for
+$c>0$ and $0<cq<1$. With $p_0=0.35206<p$ and
+$Q<Q_0=0.30854<1/2$, we obtain
+\[
+ p_0\sqrt z-Q_0\frac{1-\sqrt{1-0.28(2z+m)}}{\sqrt{0.28}}
+ \le\sqrt{\ell[Q_0(1-Q_0)-p_0^2]} .
+\]
+The left side is concave in $z$ and exceeds $0.105$ at both endpoints.
+The right side is less than $0.105$, a contradiction.
+
+\paragraph{Large quadratic projection ($0.28\le q\le1/2$).}
+Take $e=A/\|A\|$, $f=C/\|C\|$. For $\tau>0$,
+\[
+ \sqrt{1-(1+\ell)q}+\tau\sqrt q
+ \le \E[B(X)^\top(e+\tau Xf)]
+ \le \E\sqrt{1+\tau^2 X^2}.
+\]
+The last step bounds the dot product by the norm of $e+\tau Xf$
+and averages the two signs of $X$ using concavity of the square root.
+For $g(v)=\sqrt{1+\tau^2 v}$ the cubic interpolating both $g$ and
+$g'$ at $3\pm\sqrt6$ majorizes $g$ on $[0,\infty)$ by the
+interpolation remainder since $g^{(4)}<0$. The two indicated nodes
+with weights $1/2\mp1/\sqrt6$ match the moments $1,1,3,15$ of $X^2$.
+Consequently
+\[
+ \E g(X^2)\le\sum_{\sigma=\pm1}
+ (1/2-\sigma/\sqrt6)\,g(3+\sigma\sqrt6).
+\]
+On $[0.28,0.34]$ take $\tau=4/5$, and on $[0.34,1/2]$ take
+$\tau=1$. The respective upper bounds are below $1.251$ and $1.365$.
+Yet $\sqrt{1-(1+\ell)q}+\tau\sqrt q$ exceeds the corresponding
+number at both endpoints of each interval, hence throughout by
+concavity. This proves the contradiction. The script
+\texttt{scripts/check\_upper.py} checks the endpoint comparisons
+with rational square-root enclosures and bounds $p,Q$ by alternating
+series.
+\end{proof}

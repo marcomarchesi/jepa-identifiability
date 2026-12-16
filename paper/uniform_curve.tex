@@ -1,0 +1,60 @@
+\subsection{A uniform analytic global recovery curve improving \texorpdfstring{$2\rho_1^2 - \rho_1$}{2 rho1\string^2 - rho1} for all \texorpdfstring{$\rho_1 \in (\frac{1}{2}, 1)$}{rho1 in (1/2, 1)}}
+\label{sec:uniform_curve}
+
+Proposition~\ref{prop:halfspace} guarantees global orthogonal recovery for $s \ge b(r) := 2r^2 - r$, while the certificates in Appendix~\ref{app:bracket} sharpen this bound at the single slow persistence $r = 0.90$. We now show that a single closed-form analytic curve closes a uniform $20\%$ of the entire gap between $\rho_*(r)$ and $2r^2 - r$ simultaneously for \emph{every} $r \in (\frac{1}{2}, 1)$.
+
+\begin{theorem}[Uniform analytic global recovery curve]
+\label{thm:uniform_curve}
+In two dimensions, for \emph{every} $r \in (\frac{1}{2}, 1)$ and every
+\begin{equation}
+  s \;\ge\; u(r)
+  \;:=\; \frac{4}{5}\big(2r^2 - r\big) + \frac{1}{5}\,\rho_*(r)
+  \;=\; \frac{r(2r - 1)(9 - 4r)}{5(2 - r)}
+  \;<\; 2r^2 - r,
+  \label{eq:uniform_curve}
+\end{equation}
+every measurable encoder $h$ with $h_\#\gamma_2 = \gamma_2$ maximizing $S(h)$ is orthogonal linear almost surely.
+\end{theorem}
+\begin{proof}
+By convexity of $S(h) - r - s$ in $s$ and the strict whitening gap at $s = r$, it suffices to prove the claim at $s = u(r)$ for an arbitrary $r \in (\frac{1}{2}, 1)$. Put $a = \rho_*(r) = r(2r-1)/(2-r)$, $b = 2r^2 - r$, and $g = b - s$. Because $b - a = a(1 - r)$, we have the exact identities
+\[
+  g = \frac{1}{5}(b - a) = \frac{1}{5} a(1 - r),
+  \qquad s - a = 4 g.
+\]
+Retain $B, A, C, q = \|C\|^2 = p_2/2, H = \sum_{k\ge 3} p_k, L, M, w = L + \sum_{k\ge 3} p_k/k$, and $N = M + H$ from Section~\ref{sec:halfspace}. Assuming nonnegative gain, the boundary reduction gives
+\[
+  (r - s) L + s(1 - r) M + \sum_{k \ge 3} \beta_k(r, s)\, p_k \;\le\; g\, q,
+  \qquad \beta_k(r, s) := \frac{r - s}{k} + s - r^k.
+\]
+We claim that \emph{uniformly for all $r \in (\frac{1}{2}, 1)$ and all $k \ge 3$}:
+\begin{equation}
+  r - s \;\ge\; 8g, \qquad
+  s(1 - r) \;\ge\; \frac{8}{3} g, \qquad
+  \beta_k(r, s) \;\ge\; \frac{8}{3} g, \qquad
+  k\,\beta_k(r, s) \;\ge\; 8g.
+  \label{eq:uniform_ratios}
+\end{equation}
+Indeed: (i)~$r - s > r - b = 2r(1 - r) > 2a(1 - r) = 10g > 8g$; (ii)~$s(1 - r) > a(1 - r) = 5g > \frac{8}{3}g$; and (iii)~because $\beta_k(r, a) > 0$ for every $k \ge 3$ and $r \in (\frac{1}{2}, 1)$ (Section~\ref{sec:halfspace}),
+\[
+  \beta_k(r, s) = \beta_k(r, a) + \Big(1 - \frac{1}{k}\Big)(s - a) > \frac{2}{3}(4g) = \frac{8}{3} g,
+  \qquad k\,\beta_k(r, s) > (k - 1)(4g) \ge 8g.
+\]
+(These four uniform inequalities are formally verified over arbitrary ordered fields for all $r \in (\frac{1}{2}, 1)$ and all $k \ge 3$ in Lean~4 as \texttt{uniform\_curve\_budget\_ratios}.)
+
+Consequently, for \emph{every} $r \in (\frac{1}{2}, 1)$ simultaneously,
+\[
+  N = M + H \;\le\; \frac{3}{8}\, q =: m q,
+  \qquad w = L + \E\|W\|^2 \;\le\; \frac{1}{8}\, q =: \ell q.
+\]
+If $q = 0$, only linear modes remain and the claim holds. Otherwise $0 < q \le \frac{1}{2}$ by Bessel's inequality, and the remainder of the contradiction is completely independent of $r$:
+\begin{itemize}[leftmargin=1.2em,itemsep=2pt]
+  \item \emph{Small quadratic projection ($0 < q \le 0.28$):} Choosing unit $u \perp \E[Yh]$ with $\alpha = |u^\top A|$, $\beta = |u^\top C|$, Parseval yields $\alpha^2 + 2\beta^2 \ge 1 - mq$ and $z := \beta^2/q \in [(1 - m)/2, 1] = [5/16, 1]$. Testing $u^\top B$ against the tail indicator $\mathbf{1}_{X > 1/2}$ (with $p = \phi(1/2)$, $Q = \Pr(X > 1/2)$) gives
+  \[
+    p\sqrt{z} - Q\,\frac{1 - \sqrt{1 - 0.28(2z + 3/8)}}{\sqrt{0.28}}
+    \;\le\; \sqrt{\frac{1}{8}\big(Q(1 - Q) - p^2\big)}.
+  \]
+  By concavity in $z$, checking both endpoints $z \in \{5/16, 1\}$ yields a strict contradiction.
+  \item \emph{Large quadratic projection ($0.28 \le q \le \frac{1}{2}$):} For $e = A/\|A\|$, $f = C/\|C\|$, and any $\tau > 0$, $\sqrt{1 - (9/8)q} + \tau\sqrt{q} \le \E\sqrt{1 + \tau^2 X^2}$. Upper-bounding the expectation by the two-point Gauss--Hermite cubic majorant on $[0.28, 0.34]$ with $\tau = 4/5$ and on $[0.34, 0.50]$ with $\tau = 1$ contradicts concavity at all four endpoints.
+\end{itemize}
+All four universal scalar inequalities at $(m, \ell) = (\frac{3}{8}, \frac{1}{8})$ are certified with exact rational arithmetic in \texttt{scripts/check\_uniform\_curve.py}.
+\end{proof}

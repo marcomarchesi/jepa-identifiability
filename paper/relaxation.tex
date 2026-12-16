@@ -1,0 +1,95 @@
+\subsection{A limit of the one-sided half-space constraint}
+\label{sec:relaxation}
+
+\begin{proposition}\label{prop:relaxation}
+Replace exact Gaussian matching by zero mean, identity covariance and
+$\|B(t)\|\le1$ for every real $t$, with $B$ as in
+Proposition~\ref{prop:halfspace}. At $r=0.90$, $s=0.6653$, this relaxed
+problem admits an encoder with gain greater than $9\cdot10^{-6}$.
+It violates a necessary two-sided Gaussian constraint. In particular
+this is not a lower bound on the original global threshold.
+\end{proposition}
+\begin{proof}
+Set $\psi(x)=0.654x-0.104\sin(1.2x)$,
+$B(x)=(\cos\psi(x),\sin\psi(x))$ and $f(x)=xB(x)-B'(x)$.
+Integrating $f\phi=-(B\phi)'$ gives zero mean and exactly the specified
+half-space profile. By parity $f_1$ is odd and $f_2$ is even.
+Write $a_i=\E f_i(X)^2$. Define
+\[
+ h(X,Y)=\big(f_1(X)+\sqrt{1-a_1}\,XY,\quad
+             f_2(X)+\sqrt{1-a_2}\,Y\big).
+\]
+The bounds below ensure $0<a_1,a_2<1$. Independence and parity give
+identity covariance and preserve $B$. The mixed term has eigenvalue
+$rs$, so the penalty $s(1-r)M$ in the boundary reduction is exact.
+
+For standard normals $X,X'$ of correlation $z$ write
+$C(z)=\E[B(X)^\top B(X')]$ and $F(z)=\E[f(X)^\top f(X')]$.
+The Hermite raising identity gives $F(z)=z(C(z)+z C'(z))$,
+where $C'(z)=\E[B'(X)^\top B'(X')]$ by the derivative recurrence.
+Both formulas extend to $z=\pm1$ since $B,B'$ are square integrable.
+Thus $a_1=(F(1)-F(-1))/2$, $a_2=(F(1)+F(-1))/2$, and
+\[
+ S(h)-r-s=F(r)-r-s\big(F(1)-1+(1-r)(1-a_1)\big).
+\]
+
+For the rational check, identify $B$ with $e^{i\psi}$.
+Put $A=0.654$, $b=0.104$ and $w=1.2$.
+Replace $e^{-ib\sin(wx)}$ by its Taylor polynomial of order nine.
+The uniform errors of $B$ and $B'$ are bounded by
+$\epsilon=b^{10}/10!$ and
+$\eta=A\epsilon+bw\,b^9/9!$.
+For the resulting finite sum $\sum_\nu c_\nu e^{i\nu x}$ the
+approximation to $F(z)$ is
+\[
+ \sum_{\nu,\mu}c_\nu c_\mu z(1+z\nu\mu)
+ \exp\big(-(\nu^2+\mu^2-2z\nu\mu)/2\big).
+\]
+The coefficients are real. The error is bounded by
+$\epsilon(2+\epsilon)+\eta(2(A+bw)+\eta)$.
+The script \texttt{scripts/check\_relaxation.py} encloses the
+exponentials by argument halving, alternating sums and outward-rounded
+squaring. It verifies $1.35<F(1)<1.36$, $0.12<1-a_1<0.14$,
+$a_2<a_1$ and the stated gain.
+
+For a genuinely Gaussian output, the event $|X|>t$ has probability
+$2Q(t)$, where $Q$ is the standard normal upper tail. The extremal
+event argument of Proposition~\ref{prop:halfspace} now gives
+\[
+ \phi(t)\|B(t)-B(-t)\|\le \phi(Q^{-1}(2Q(t)))\qquad(t>0).
+\]
+At $t=2$ we have $\sin\psi(2)>0.93$, $2Q(2)<Q(1.68)$ and
+$2(0.93)\phi(2)>\phi(1.68)$, violating this inequality.
+The example still beats the linear score for every smaller positive
+$s$ since its gain has slope $-(F(1)-1+(1-r)(1-a_1))<0$.
+Thus a proof using only these relaxed constraints for the slow
+coordinate cannot reach $0.66$, even with all Hermite modes.
+\end{proof}
+
+\paragraph{Incorporating the missing constraint.}
+There is a direct extension of the matrix test. For $t>0$ write
+$U(t)=\phi(Q^{-1}(2Q(t)))/(2\phi(t))$ and take any bounded
+nonnegative function $v(t)$. For each multiplier $z$ in the matrix
+proof impose the modified budget
+\[
+ \E z(X)+\E[v(|X|)U(|X|)^2]\le g .
+\]
+The lower bound on the cost can now retain the additional positive
+term $\E[v(|X|)\|B(X)-B(-X)\|^2/4]$: it consumes at most the
+extra budget by the two-sided test. To project this quadratic form,
+let $H$ be the Hermite column from Proposition~\ref{prop:extended},
+$J(t)=[H(t),H(-t)]$ and
+\[
+ W(t)=
+ \operatorname{diag}(e+z(t),e+z(-t))
+ +\frac{v(t)}2
+ \begin{pmatrix}1&-1\\-1&1\end{pmatrix}.
+\]
+Replace $P$ by
+$\int_0^\infty e J(t)W(t)^{-1}J(t)^\top\phi(t)\,dt$.
+Indeed, for one component $f$ of $B$, the paired vector
+$(f(t),f(-t))^\top$ has quadratic cost with weight $W$ on the
+positive axis. Project after multiplying this vector by $W^{1/2}$
+and the test columns by $W^{-1/2}$, exactly as in the scalar case.
+This gives the same matrix criterion and recovers the earlier
+one at $v=0$. The numerical upper bound reported here uses $v=0$.

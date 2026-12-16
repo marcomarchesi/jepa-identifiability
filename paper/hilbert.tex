@@ -1,0 +1,61 @@
+\subsection{Brenier optimal-transport duality and total information collapse in \texorpdfstring{$\R^n$}{R\string^n}}
+\label{sec:hilbert}
+
+The smooth flows of Proposition~\ref{prop:quartic} are diffeomorphisms (preserving full state information), while $h_{\mathrm{fold}}$ in Theorem~\ref{thm:sigreg}(4) is two-dimensional, retains $|z_2|$, and cannot exceed alignment $1 + 2/\pi \approx 1.6366$. A fundamental representation-learning question therefore remains: \emph{can exact zero-loss single-time \SIGReg suffer total nonlinear information collapse---erasing all $n-1$ fast coordinates completely---while strictly beating linear alignment?} We answer this affirmatively in every dimension $n \ge 2$, using an exact optimal-transport reformulation of the global problem.
+
+\begin{proposition}[Strassen convex-order duality and Brenier optimality]
+\label{prop:brenier}
+For any dimension $n \ge 2$ and persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Convex-order equivalence:} Writing $\preceq_{\mathrm{cx}}$ for convex order on probability measures in $\R^n$,
+  \begin{equation}
+    \sup_{h_\#\gamma_n = \gamma_n} S(h)
+    \;=\; \sup_{\mathrm{Law}(m(Z)) \preceq_{\mathrm{cx}} \gamma_n} \langle m, T m\rangle_{L^2(\gamma_n)}.
+    \label{eq:strassen}
+  \end{equation}
+  In particular, for any partition $\{C_1,\dots,C_N\}$ of $\R^n$ into equal-$\gamma_n$-measure sets and any doubly stochastic coupling $W \in \R^{N\times N}$, the cell-centroid map $m(z) = \sum_{j=1}^N W_{ij}\mu_j$ ($z \in C_i$, $\mu_j = N\int_{C_j} u\,d\gamma_n(u)$) provides a \emph{zero-discretization-error} lower bound $\langle m, T m\rangle \le \sup_{h_\#\gamma_n=\gamma_n} S(h)$.
+  \item \textbf{Brenier Euler--Lagrange condition:} Every global maximizer $h^*$ of $S(h)$ over $h_\#\gamma_n = \gamma_n$ satisfies the Monge--Amp\`ere fixed-point inclusion
+  \begin{equation}
+    (T h^*)(z) \;\in\; \partial \psi\big(h^*(z)\big) \qquad \text{for $\gamma_n$-a.e.\ } z \in \R^n
+    \label{eq:brenier_el}
+  \end{equation}
+  for some proper closed convex potential $\psi : \R^n \to (-\infty, \infty]$.
+\end{enumerate}
+\end{proposition}
+\begin{proof}
+(1) The inequality $\le$ in~\eqref{eq:strassen} is immediate since $h_\#\gamma_n = \gamma_n$ implies $\mathrm{Law}(h(Z)) \preceq_{\mathrm{cx}} \gamma_n$. Conversely, if $\mathrm{Law}(m(Z)) \preceq_{\mathrm{cx}} \gamma_n$, Strassen's theorem supplies a coupling $(Z, U)$ with $Z, U \sim \gamma_n$ and $\E[U \mid Z] = m(Z)$. Its conditional distribution is a $\gamma_n$-preserving Markov kernel. By weak operator density of deterministic $\gamma_n$-preserving bijections in $\gamma_n$-preserving Markov operators on standard Borel spaces, there exist measurable $h_k$ with $h_{k\#}\gamma_n = \gamma_n$ and $h_k \rightharpoonup m$ weakly in $L^2(\gamma_n)^n$. Because $T \succeq 0$ is self-adjoint,
+\[
+  S(h_k) = \langle m, Tm\rangle + 2\langle Tm, h_k - m\rangle + \langle h_k - m, T(h_k - m)\rangle
+         \ge \langle m, Tm\rangle + 2\langle Tm, h_k - m\rangle \to \langle m, Tm\rangle.
+\]
+For a finite partition and doubly stochastic $W$, assigning $U \mid (Z \in C_i)$ to cell $C_j$ with probability $W_{ij}$ gives $\E[U\mid Z] = m(Z)$ and $U \sim \gamma_n$, proving the zero-error lower bound (and the same argument restricted to maps depending only on $z_1$ yields $\sup_{h(z_1)_\#\gamma_1 = \gamma_n} S(h) \ge \langle m(z_1), T m(z_1)\rangle$).
+
+(2) For any $h_\#\gamma_n = \gamma_n$, convexity of $S(h) = \langle h, Th\rangle$ gives $S(\tilde h) - S(h^*) \ge 2\langle T h^*, \tilde h - h^*\rangle$. Optimality of $h^*$ therefore implies that $h^*$ maximizes $\E[\langle (T h^*)(Z), \tilde h(Z)\rangle]$ over all $\tilde h_\#\gamma_n = \gamma_n$. Equivalently, the joint law of $(h^*(Z), (Th^*)(Z))$ is an optimal quadratic-cost transport coupling between $\gamma_n$ and $(Th^*)_\#\gamma_n$, which by Brenier's / Rockafellar's cyclical monotonicity theorem is supported on the subdifferential $\partial\psi$ of a convex potential $\psi$.
+\end{proof}
+
+\begin{theorem}[Total information collapse under exact full \SIGReg in every dimension $n \ge 2$]
+\label{thm:hilbert}
+Let $n \ge 2$ and let $H^{(n)} : [0,1] \to [0,1]^n$ be the $n$-dimensional Hilbert space-filling curve (continuous, $1/n$-H\"older, and measure-preserving: $H^{(n)}_\#\mathrm{Leb}_1 = \mathrm{Leb}_n$). Define the $z_1$-only encoder
+\begin{equation}
+  h_{\mathrm{Hilb}}(z_1, \dots, z_n)
+  \;:=\; \Big(\Phi^{-1}\!\big(H^{(n)}_1(\Phi(z_1))\big), \dots, \Phi^{-1}\!\big(H^{(n)}_n(\Phi(z_1))\big)\Big).
+  \label{eq:hhilb}
+\end{equation}
+Then:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Zero population \SIGReg loss:} $(h_{\mathrm{Hilb}})_\# \gamma_n = \gamma_n$ identically.
+  \item \textbf{Total nonlinear collapse:} $h_{\mathrm{Hilb}}(Z)$ is independent of $(Z_2, \dots, Z_n)$, so the mutual information vanishes identically: $I\big(h_{\mathrm{Hilb}}(Z);\, (Z_2, \dots, Z_n)\big) = 0$. Every pair of world states $(z_1, z_{2:n})$ and $(z_1, z'_{2:n})$ collides to zero latent distance (Lean: \texttt{hilbert\_total\_collapse\_blindness}).
+  \item \textbf{Asymptotically maximal alignment:} $S(h_{\mathrm{Hilb}}) = \sum_{k=1}^\infty p_k \rho_1^k \to n$ as $\rho_1 \to 1$. In particular, for \emph{any} fixed fast persistences $\rho_2, \dots, \rho_n \in [0, 1)$, there exists $\rho_1^* < 1$ such that for all $\rho_1 \in (\rho_1^*, 1)$, $S(h_{\mathrm{Hilb}}) > \sum_{i=1}^n \rho_i$.
+  \item \textbf{Exact rational finite-persistence witnesses:} By Proposition~\ref{prop:brenier}(1), exact rational interval arithmetic (\texttt{scripts/check\_hilbert.py}, $N=64$ equal-measure cells, $K=22$ Hermite modes) certifies the existence of $z_1$-only exact-Gaussian encoders ($h_\#\gamma_n = \gamma_n$, $I(h; Z_{2:n}) = 0$) satisfying:
+  \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+    \item $n = 2$: at the Phase~III benchmark $(0.97, 0.15)$, $S(h) > 1.3963 > 1.1200$ (strictly beating linear alignment up to $(0.97, 0.40)$ and $(0.99, 0.50)$);
+    \item $n = 3$: at $(0.98, 0.20, 0.20)$, $S(h) > 1.4169 > 1.3800$, and at $(0.99, 0.25, 0.25)$, $S(h) > 1.5038 > 1.4900$, simultaneously erasing two physical coordinates.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) Since $\Phi(z_1) \sim \mathrm{Unif}[0,1]$ and $H^{(n)}$ pushes $\mathrm{Leb}_1$ to $\mathrm{Leb}_n$, applying $\Phi^{-1}$ coordinatewise pushes $\mathrm{Leb}_n$ to $\gamma_n$, so $(h_{\mathrm{Hilb}})_\# \gamma_n = \gamma_n$.
+(2) Immediate because~\eqref{eq:hhilb} depends only on $z_1$, which is independent of $(z_2,\dots,z_n)$ under $\gamma_n$.
+(3) Since $h_{\mathrm{Hilb}} \in L^2(\gamma_1)^n$ has zero mean and $\E\|h_{\mathrm{Hilb}}\|_2^2 = n$, Parseval gives $\sum_{k=1}^\infty p_k = n$ with $p_k = \|\E[h_{\mathrm{Hilb}}(z_1) H_k(z_1)]\|_2^2 \ge 0$. By monotone convergence, $S(h_{\mathrm{Hilb}}) = \sum_{k=1}^\infty p_k \rho_1^k \uparrow n$ as $\rho_1 \uparrow 1$. Because $\sum_{i=1}^n \rho_i \le 1 + \sum_{i=2}^n \rho_i < n$, strict domination holds for all $\rho_1$ sufficiently close to $1$.
+(4) Applying Proposition~\ref{prop:brenier}(1) to the level-$3$ 2D Hilbert bijection ($8\times 8$ target grid) and the level-$2$ 3D Hilbert--Gray bijection ($4\times 4\times 4$ target grid) over $N=64$ equiprobable $z_1$-intervals yields exact lower bounds $S(h) \ge \sum_{j=1}^{22} (\rho_1^j/j!)\|\E[m(z_1)\He_j(z_1)]\|_2^2$. The script \texttt{scripts/check\_hilbert.py} encloses every Gaussian quantile and Hermite boundary integral $\He_{j-1}(a_d)\phi(a_d)$ in exact rational intervals using alternating Taylor series and Machin's formula, certifying every stated inequality with zero floating-point decisions.
+\end{proof}

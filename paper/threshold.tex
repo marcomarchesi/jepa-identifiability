@@ -1,0 +1,139 @@
+\subsection{Computing the two-dimensional transition by finite problems}
+\label{sec:transition}
+
+Fix $1/2<r<1$. Put $a=\rho_*(r)$, $b=2r^2-r$, and define
+\[
+ F_r(s)=\sup_{h_\#\gamma_2=\gamma_2}\{S(h)-r-s\},
+ \qquad \theta(r)=\inf\{s\in[0,r]:F_r(s)=0\}.
+\]
+The score here uses persistences $(r,s)$. The function is nonnegative,
+convex and continuous (the Hermite series have a common Lipschitz
+bound since $\sup_{l\ge1}l r^{l-1}<\infty$). Its zero set is
+$[\theta(r),r]$, with $a\le\theta(r)\le b$. For $s>\theta(r)$ only
+orthogonal maps maximize: interpolate each nonorthogonal encoder's
+gain with its strictly negative value at $r$. This definition allows
+ties at the transition. For $r\le1/2$ the transition is zero.
+
+\begin{proposition}[Effective approximation]\label{prop:finite}
+For computable $r\in(1/2,1)$ the threshold $\theta(r)$ is computable
+to any positive rational tolerance by finite permutation maximizations.
+At $r=0.90$ the explicit bounds in this paper are
+\[
+                    0.654566 < \theta(0.90) \le 0.667 .
+\]
+\end{proposition}
+\begin{proof}
+The numerical bounds follow from the four-flow witness, continuity
+and Proposition~\ref{prop:extended}. For the general assertion we need a
+quantitative test, since an approximate zero of a nonnegative function
+alone need not locate its first zero.
+
+\paragraph{A lower bound on the size of any improvement.}
+Suppose $a<s\le b$ and an encoder has strictly positive gain.
+Use $q=p_2/2$, $H=\sum_{k\ge3}p_k$ and $M,L$ as above, and let $d=s-a$.
+The pure-mode bracket for $k\ge3$ is at least $(1-1/k)d$ by comparison
+at $a$. The boundary reduction therefore gives
+\[
+ q>0,\quad L\le q,\quad H\le 3q/(2d),\qquad
+ M\le \frac{b-s}{s(1-r)}q\le (1-d)q .
+\]
+The last inequality uses $b=(2-r)a$. Rotate and reflect the outputs
+$(U,V)$ so that $\E[XV]=0$, $\E[XU]\ge0$, $\E[YV]\ge0$.
+Then $1-p_1=L+q+\sum_{k\ge3}p_k/k$ and
+$1-(\E[YV])^2\le 2q+H+M$ by Parseval for $V$. Consequently
+\[
+ \max(\|X-U\|_2^2,\|V-Y\|_2^2)\le 10q/d .
+\]
+Write $\Delta=X-U$. The vector with components
+$\E[\Delta G(X+U)]/2$ for $G=U,V$ has norm $\sqrt q$ by the moment
+identity above. In the first component subtract
+$\E[\Delta(X^2+XU+U^2)]/3=0$ to get $-\E[\Delta^2(U+2X)]/6$.
+The second component is
+\[
+ -\E[UXY]+\tfrac12\E[\Delta(V-Y)(X+U)-\Delta^2Y].
+\]
+Each expectation of a product of two differences and one standard
+normal has absolute value at most $4(10q/d)^{3/4}$. Indeed use
+Hölder exponents $12/5,12/5,6$, interpolate the difference norms
+between $L^2$ and $L^6$ with weights $3/4,1/4$, and use
+$\|X\|_6<2$. Since $(\E[UXY])^2\le M$, this yields
+\[
+ \tfrac d2\sqrt q\le\sqrt q-\sqrt M
+ \le 8(10q/d)^{3/4}\le48(q/d)^{3/4},
+ \qquad q\ge d^7/96^4 .
+\]
+In particular, if $a\le s\le\theta(r)-\epsilon$, take a strict
+competitor at $s'=s+\epsilon/2$. At isotropic persistence $r$
+its gain is at most $-2r(1-r)q$ from the quadratic mass alone.
+Convexity of its gain between $s$ and $r$ gives
+\[
+ F_r(s)\ge 2(1-r)(\epsilon/2)^8/96^4=:c_\epsilon>0 .
+\]
+
+\paragraph{Finite score approximation.}
+Partition each Gaussian axis into $2^n$ equiprobable intervals
+and take product cells. Write $P_n$ for conditional expectation
+on this partition, $Q_n=P_n z$ for cell centroids. For degree cutoff
+$K$ use the surrogate score
+\[
+ \sum_{1\le|\alpha|\le K}\lambda_\alpha
+ \left\|\E[Q_n(h(z))\,(P_n H_\alpha)(z)]\right\|^2 .
+\]
+This is a convex quadratic function of the input-output cell coupling.
+After scaling by the number of cells the coupling is doubly stochastic,
+so its maximum is attained at a permutation by the Birkhoff decomposition.
+Every permutation is feasible by translation of equal squares in
+Gaussian CDF coordinates, followed by the inverse CDF.
+Uniformly in $h,s$, the absolute score error is at most
+\[
+ 2r^{K+1}+4\sum_{1\le|\alpha|\le K}
+ \big(\|z-Q_n\|_2+\|H_\alpha-P_nH_\alpha\|_2\big).
+\]
+The first term follows from Parseval. For each retained coefficient
+both vector norms are at most $\sqrt2$ and their difference in norm
+is bounded by $\|z-Q_n\|_2+\sqrt2\|H_\alpha-P_nH_\alpha\|_2$
+by Cauchy--Schwarz, giving the displayed estimate.
+First choose $K$ large, then $n$ large. The projection errors vanish
+by density of the nested partitions and are computable from cell
+moments by Gaussian integration by parts.
+
+Thus on a grid from $a$ to $b$ of mesh at most $\epsilon$, approximate
+$F_r$ to absolute error below $c_\epsilon/4$ by finite maximization,
+including rounding error. The first grid point with estimate below
+$c_\epsilon/2$ lies within $\epsilon$ of $\theta(r)$: points at least
+$\epsilon$ below it fail the test and points at or above it pass.
+The numerical bracket above comes from the flow and projection proofs. The approximation guarantee is much more conservative.
+\end{proof}
+
+\paragraph{Replacing factorial enumeration with linear assignments.}
+For $m$ retained modes, let $Z_\pi$ be the $m\times2$ matrix whose
+rows are the cell correlations weighted by $\sqrt{\lambda_\alpha}$
+under permutation $\pi$. The surrogate maximum is
+$V=\max_\pi\|Z_\pi\|_F^2$. For a unit matrix direction $W$,
+$\max_\pi\langle W,Z_\pi\rangle_F$ is a linear assignment problem.
+Use all integer directions with maximum absolute entry $J$,
+normalized in Frobenius norm. Signed permutations of the two columns
+are redundant by symmetry of the centroid grid. Let $D$ be the largest
+support value found and $V_0$ the best squared norm of the returned
+assignments. For $\eta=(2m-1)/(4J^2)<1$,
+\[
+ V_0\le V\le D^2/(1-\eta).
+\]
+Indeed rescale a nonzero maximizing matrix to maximum entry magnitude
+$J$ and round each entry. At least one entry is exact, so the squared
+rounding error is at most $(2m-1)/4$. The original rescaled norm is
+at least $J$, hence the squared sine of the angle is at most $\eta$
+and the cosine is positive. Testing this direction gives
+$D\ge\sqrt{V(1-\eta)}$. One may also bound $V$ by the common centroid
+coordinate variance times the sum of the weighted feature second
+moments, by Bessel's inequality. Thus at fixed $m,J$ the number of
+assignments is independent of the number of cells. The direction
+count still grows exponentially with $m$.
+
+The floating-point test in \texttt{scripts/assignment\_search.py}
+uses nine cells and the three modes $X,Y,H_2(X)$ at $(0.90,0.69)$.
+With $J=3$, the best of 12,862 assignments matched the exhaustive
+$9!$ search to nine decimal places ($1.000446909$).
+The directional upper bound was $1.142280140$. This checks the
+implementation on a finite instance. The population bound in
+Proposition~\ref{prop:extended} uses separate rational arithmetic.

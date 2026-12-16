@@ -1,0 +1,100 @@
+\subsection{A matrix certificate using the first three slow modes}
+
+\begin{proposition}\label{prop:matrix}
+At $r=0.90$ in two dimensions, every maximizer is orthogonal almost
+surely for $0.677\le s\le r$.
+\end{proposition}
+\begin{proof}
+By convexity it suffices to check $s=0.677$. Retain the vector $B(X)$
+of Proposition~\ref{prop:halfspace}. Define $b_i=\E[B(X)\He_i(X)]$
+and $w_k=\|b_{k-1}\|^2/(k-1)!=p_k/k$, using unnormalized Hermites.
+Put $L=1-\E\|B\|^2$, $q=w_2$, $m=s(1-r)$ and
+$c_k=r-s+k(s-r^k)$. Nonnegative gain requires
+\[
+ 0\ge (r-s)L+mM+\sum_{k\ge1} c_k w_k .
+\]
+Here $c_1=0$, $c_2=s-0.72<0$, $c_3>0$, and $c_k\ge km$ for
+$k\ge4$. The last assertion follows at four by substitution and
+then by taking differences. Thus $q=0$ implies linearity. Suppose
+$q>0$ and put $N=M+\sum_{k\ge4} k w_k\le 0.7 q$.
+
+Let $\lambda$ be the top squared singular value of the matrix
+with columns $b_i\sqrt{(i+1)/i!}$, $0\le i\le2$.
+It is at most one by Bessel's inequality and at least $1-N$ by
+testing perpendicular to $\E[Yh]$. Equivalently, with
+$D=\operatorname{diag}(1,1/2,2/3)$,
+\[
+ \lambda=\max_{d\ne0}\frac{\|\sum_{i=0}^2 d_i b_i\|^2}{d^\top Dd}.
+\]
+Choose a maximizing $d$. Overall sign and reflection of $X$ permit
+$d_0,d_1\ge0$. Scale so $\max_i |d_i|=1$.
+
+\paragraph{The near-axis region.}
+Suppose $d_0=1$, $|d_1|,|d_2|\le1/128$ and set
+$\delta=1-1/(d^\top Dd)<0.000072$.
+For the corresponding unit left singular vector $u$, write
+$\alpha=u^\top b_0\ge0$. The singular vector equations yield
+\[
+ \alpha^2=\lambda(1-\delta)\le1-q,\qquad
+ 2(u^\top b_1)^2+\tfrac32(u^\top b_2)^2=\lambda\delta .
+\]
+Consequently $0<q\le\delta/0.3$, $\lambda>0.99$ and
+$1-\alpha\le2\delta$. The nonnegative variable $Z=1-u^\top B$
+satisfies $\E Z\le2\delta$, $\E Z^2\le4\delta$.
+For $j=1,2$, $u^\top b_j=-\E[Z\He_j(X)]$.
+On $|X|\le5$ use the respective bounds $5,24$ on the polynomials.
+On the complement their squared integrals are below $0.00002,0.0004$
+respectively by integration by parts and $\phi(5)<0.0000015$.
+Cauchy--Schwarz now bounds $|u^\top b_1|,|u^\top b_2|$ by
+$0.10\sqrt\delta,0.45\sqrt\delta$, contradicting the second equality.
+
+\paragraph{A test for an entire box of directions.}
+Choose $0<g\le m$ and a scalar step function $z(X)\ge s-r$ with
+$\E z\le g$. Since $M\ge1-\lambda-\sum_{k\ge4}k w_k$ and
+$(r-s)L\ge\E[z(\|B\|^2-1)]$, nonnegative gain implies
+\[
+ 0\ge \E[z\|B\|^2]+\sum_{k=1}^4 a_k w_k
+        + e\sum_{k\ge5}w_k -g\lambda,
+ \quad a_k=c_k-4g\,\mathbf1_{\{k=4\}},\quad e=c_5-5m .
+\]
+Indeed $c_k-km$ increases for $k\ge5$ and $g-\E z\ge0$.
+Set $H=(\He_0,\ldots,\He_3)^\top$ and
+\[
+ P=\E\left[\frac{e}{e+z}HH^\top\right],\qquad
+ K=e P^{-1}+\operatorname{diag}_{0\le i\le3}
+       \left(\frac{a_{i+1}-e}{i!}\right).
+\]
+Here $e+z>0$. For each coordinate $f$ of $B$, with $b=\E[H f]$,
+projection onto the span of $H/\sqrt{e+z}$ gives
+$\E[(e+z)f^2]\ge e\, b^\top P^{-1} b$.
+Thus it suffices to verify
+\[
+ K\succ0,\qquad
+ d^\top R d>0,\qquad R=D-g(K^{-1})_{0:2,0:2},
+\]
+where the block uses indices $0,1,2$. Indeed these conditions make
+$K-g(d,0)(d,0)^\top/(d^\top Dd)$ positive definite by the
+rank-one update criterion. Summing over both coordinates contradicts
+the preceding inequality because $q>0$.
+
+\paragraph{Exact verification.}
+The file \texttt{results/matrix.json} stores $g$ and 40 step heights
+as integers in units of $10^{-8}$. Intervals have width $1/4$ on
+$[-5,5]$, with zero height outside. The subdivision tree starts
+on the four faces $d_0=1,d_1=1,d_2=\pm1$ of the signed domain.
+Each internal node halves both free coordinates. Leaves either use
+the near-axis argument or specify a matrix. For every pair of corners
+$v,w$ of that box the verifier checks $v^\top Rw>0$.
+Bilinearity then covers the whole box, including its boundary.
+
+The script \texttt{scripts/check\_matrix.py} uses the rational Gaussian
+enclosures of Proposition~\ref{prop:projection} and integration by parts
+through degree six. It replaces $P$ by a rational upper bound in
+positive semidefinite order, padding the diagonal by the sum of
+off-diagonal error bounds in each row. Inversion reverses the order,
+so the resulting $K$ is a lower bound. Positive rational elimination
+pivots and the corner checks suffice. The certificate contains 540
+matrices and covers 1,053 matrix boxes and four near-axis boxes.
+The choice of multipliers by numerical optimization plays no role
+in verification.
+\end{proof}

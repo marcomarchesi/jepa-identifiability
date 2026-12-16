@@ -1,0 +1,183 @@
+\subsection{Global optimality inside Phase II}
+
+Write $r=\rho_1$, $s=\rho_n$. In two dimensions, exact Gaussian matching
+recovers the linear state throughout
+\[
+ s\ge g(r):=\max\{r^3,(4r^2-r)/3\}.
+\]
+Both terms lie strictly below $r^2$ for $0<r<1$. For example, at
+$(r,s)=(0.90,0.78)$ whitening prefers a squared harmonic, yet the exact
+Gaussian optimum is $1.68$ and every maximizer is linear up to rotation
+or reflection. The bound is sufficient. It does not settle $(0.90,0.70)$.
+
+\begin{proposition}[Global recovery under exact Gaussian matching]
+\label{prop:global}
+Suppose $s\ge r^3$ and, writing $u_+=\max(u,0)$,
+\[
+ 4\sum_{j=1}^n(\rho_i\rho_j-s)_+\le \rho_i-s
+ \qquad(1\le i\le n).
+\]
+Then among all measurable $h$ with $h_\#\gamma_n=\gamma_n$,
+the maximum of $S$ is $\sum_i\rho_i$. Its maximizers are precisely
+$h(z)=Oz$ almost surely for orthogonal $O$.
+\end{proposition}
+
+\begin{proof}
+Let $P$ be orthogonal projection in $L^2$ onto the linear span of
+the output coordinates. For any standard Gaussian $X$ on the same
+probability space, set $A=PX$, $D=\|X-A\|_2^2$. We first prove
+\begin{equation}\label{eq:projection}
+ \|P H_2(X)\|_2^2\le (4-D)D,\qquad H_2(x)=(x^2-1)/\sqrt{2}.
+\end{equation}
+For any unit vector $G$ in the output span, $G,A$ are jointly centered
+Gaussian, even though $G,X$ need not be jointly Gaussian.
+Thus $\E[GA^2]=0$. Put $c=\E[GX]=\E[GA]$. Since $X-A$ is centered,
+\[
+ \sqrt{2}\,\E[G H_2(X)]=\E[(X-A)(GX+GA-2c)].
+\]
+Cauchy--Schwarz and $(u+v)^2\le 2(u^2+v^2)$ give
+\[
+ |\E[G H_2(X)]|^2\le D\big(\Var(GX)+\Var(GA)\big)
+ \le D\big((3-c^2)+(1-D+c^2)\big).
+\]
+Indeed $\E[G^2 X^2]\le\sqrt{\E[G^4]\E[X^4]}=3$, and the Gaussian
+fourth moment gives $\E[G^2 A^2]=1-D+2c^2$. Taking the supremum
+over $G$ proves~\eqref{eq:projection}.
+
+Set $D_i=\|(I-P)z_i\|_2^2$. For $i<j$ apply~\eqref{eq:projection}
+to $X_\pm=(z_i\pm z_j)/\sqrt{2}$. Their deficits sum to $D_i+D_j$
+by the parallelogram identity. Since
+$z_i z_j=(H_2(X_+)-H_2(X_-))/\sqrt{2}$, we obtain
+$\|P(z_i z_j)\|_2^2\le 4(D_i+D_j)$.
+
+Write $p_\alpha=\|P H_\alpha\|_2^2$. Parseval gives
+$\sum_{|\alpha|\ge2}p_\alpha=\sum_i D_i$ since $P$ has rank $n$,
+annihilates constants and $p_{e_i}=1-D_i$. Subtracting the baseline
+$s$ from each spectral score gives the exact identity
+\[
+ S(h)-\sum_i\rho_i
+ =-\sum_i(\rho_i-s)D_i+\sum_{|\alpha|\ge2}(\lambda_\alpha-s)p_\alpha.
+\]
+All degrees at least three have $\lambda_\alpha\le r^3\le s$.
+Keeping only positive quadratic gains and applying the two bounds yields
+\[
+ S(h)-\sum_i\rho_i\le
+ -\sum_i\left[\rho_i-s-4\sum_j(\rho_i\rho_j-s)_+\right]D_i
+ -\sum_i(\rho_i^2-s)_+ D_i^2\le0.
+\]
+
+At equality, each $i$ with $\rho_i^2>s$ has $D_i=0$ by the last sum.
+For any other $i$ with $\rho_i>s$, either its row has no positive gain
+or some $\rho_j\rho_i>s$. In the latter case $\rho_j>\rho_i$ and
+$D_j=0$. The mixed bound is strict if $D_i+D_j>0$, since
+\eqref{eq:projection} retains a negative squared deficit for at least
+one of $X_\pm$. Hence in both cases $D_i=0$.
+Every nonlinear mode with $\lambda_\alpha\ge s$ involves only
+coordinates with $\rho_i>s$, as all factors are strictly below one.
+Those coordinates now belong to the output span, so they are jointly
+Gaussian with each output. Linear Gaussian regression and Hermite
+orthogonality give $p_\alpha=0$ for these modes, including ties.
+Modes below $s$ must also have zero mass for equality. Thus the output
+is linear, and its covariance forces orthogonality. Conversely every
+orthogonal map attains the stated score.
+\end{proof}
+
+In dimension two only the $(1,1)$ gain can be positive, giving the
+stated $g(r)$. In particular for $g(r)\le s<r^2$ the score deficit
+is at least $(r^2-s)D_1^2$, including at the lower endpoint.
+
+\subsection{A sharper two-dimensional bound from Gaussian half-spaces}
+\label{sec:halfspace}
+
+\begin{proposition}[All degrees at once]\label{prop:halfspace}
+For $n=2$ and $0<s\le r<1$, all maximizers under exact Gaussian
+matching are orthogonal almost surely if $s\ge b(r):=2r^2-r$.
+In particular this resolves the entire positive range of $s$ for
+$r\le 1/2$. For $r>1/2$ it improves $g(r)$ by at least $2r(1-r)/3$.
+\end{proposition}
+\begin{proof}
+Write $X=z_1$, $Y=z_2$, $p_k=\|\E[h H_k(X)]\|^2$ and let $\phi$
+be the standard normal density. The vector
+\[
+ B(t)=\E[h\,\mathbf{1}_{X>t}]/\phi(t)
+\]
+has norm at most one. Indeed for each unit $u$, $G=u^\top h$ is
+standard normal, and
+$(G-t)(\mathbf{1}_{X>t}-\mathbf{1}_{G>t})\le0$ pointwise.
+The indicators have equal mean and $\E[G\mathbf{1}_{G>t}]=\phi(t)$.
+Integrating the Hermite derivative $H_k'=\sqrt{k}H_{k-1}$
+from zero to $X$ and using $\E h=0$ gives
+\[
+ \E[h H_k(X)]=\sqrt{k}\int_\R H_{k-1}(t) B(t)\phi(t)\,dt,
+ \qquad \sum_{k\ge1}p_k/k=\E\|B(X)\|^2\le1.
+\]
+Fubini applies by finite polynomial moments and Cauchy--Schwarz.
+Equality forces $B$ to be a constant unit vector almost everywhere:
+at almost every threshold the maximizing event must agree almost surely
+with $\{B(t)^\top h>t\}$. Nested half-spaces under a full-support
+Gaussian have the same unit normal. Taking a countable dense set of
+such thresholds yields $X=u^\top h$ almost surely.
+
+The pure slow scores obey $k r^k\le r+(k-1)s$ for every $k\ge1$.
+Indeed the case $k=1$ is exact, and the induction step uses
+$(k+1)r^{k+1}\le r^2+(k-1)rs+r^2\le r+ks$.
+All modes involving $Y$ have score at most $s$. Hence
+\[
+ S(h)\le 2s+\sum_{k\ge1}(r^k-s)p_k
+ \le 2s+(r-s)\sum_{k\ge1}p_k/k\le r+s.
+\]
+For $r>s$, equality forces $X$ into the output span as above, so
+$p_k=0$ for $k\ge2$ by joint Gaussianity with $X$. Only the linear
+$Y$ mode can then fill the remaining unit of mass. For $r=s$ the
+strict whitening gap suffices.
+\end{proof}
+
+\paragraph{Reduction to the Hessian boundary.}
+Fix $r>1/2$ and put $a=\rho_*(r)$. For each fixed encoder the gain
+$S(h)-r-s$ is convex in $s$ by the nonnegative Hermite expansion.
+Nonpositive gain at $a$ would imply the same throughout the gap by
+interpolation with $b(r)$. Conversely a strict improvement anywhere
+between them implies a strict improvement at $a$ by the same encoder.
+
+More precisely let $p_{k,l}=\|\E[h H_k(X)H_l(Y)]\|^2$,
+$M=\sum_{l\ge1,k+l\ge2}p_{k,l}$ and
+$L=1-\sum_{k\ge1}p_k/k$. For $a\le s\le b(r)$,
+\begin{align*}
+ S(h)-r-s
+ &\le \tfrac12(b(r)-s)p_2-(r-s)L-s(1-r)M\\
+ &\quad-\sum_{k\ge3}\left[(r-s)/k+s-r^k\right]p_k.
+\end{align*}
+Indeed the nonlinear modes containing $Y$ score at most $rs$.
+The bracket is positive: $2a-(3r^3-r)=3r^2(1-r)^2/(2-r)>0$,
+and for $k\ge3$ the induction step uses
+$(k+1)r^{k+1}\le r^2+(k-1)rs+r^3<r+ks$ because
+$a-(r^2+r^3-r)=r(1-r)^2(1+r)/(2-r)>0$.
+At $s=a$ one has $b(r)-a=a(1-r)$, so any strict counterexample
+must have $M<p_2/2$. At $(0.90,0.70)$ the bound limits the possible
+gain to $0.01$ since $p_2\le1$. This bound does not prove its sign. Proposition~\ref{prop:quartic} below disproves the boundary conjecture for a range of $r$.
+
+\paragraph{Local maximality without a smoothness assumption.}
+For fixed $a<s<b(r)$ the identity is a strict local maximum modulo
+orthogonal maps in $L^2$, even among measurable Gaussian-preserving
+encoders. Otherwise take nonorthogonal competitors converging to the
+identity with nonnegative gain. Rotate their outputs $(U,V)$ by angles
+tending to zero so $\E[XV]=0$ and $\E[XU]=\sqrt{p_1}$.
+Set $D=1-p_1>0$ (if zero, $X=U$ and only a linear $V$ can tie).
+Then $\|X-U\|_2^2=2(1-\sqrt{1-D})\sim D$.
+For $G=U,V$,
+\[
+ \sqrt{2}\E[G H_2(X)]=\E[(X-U)G(X+U)].
+\]
+All coordinates converge in $L^4$ by uniform Gaussian moment bounds.
+For $G=U$ the right side is $o(\sqrt D)$: replace $U(X+U)$
+by $\tfrac23(X^2+XU+U^2)$ with $o(1)$ error in $L^2$ and use
+$\E[X^3-U^3]=0$. For $G=V$ replace $V(X+U)$ by $2XY$
+with the same error. Thus $p_2=2(\E[U XY])^2+o(D)\le 2M+o(D)$.
+Substitution into the preceding score bound leaves a strictly
+negative coefficient $(b(r)-s-s(1-r))/2$ on $p_2$, up to $o(D)$.
+The other pure-mode brackets are bounded below by
+$2(s-a)/(3k)$ for $k\ge3$ by comparison with their values at $a$.
+Since $D=L+\sum_{k\ge2}p_k/k$, the gain is at most
+$-cD+o(D)$ for some fixed $c>0$, a contradiction.
+This excludes arbitrarily close improvements for each fixed interior
+point but gives no uniform neighborhood as $s$ approaches $a$.

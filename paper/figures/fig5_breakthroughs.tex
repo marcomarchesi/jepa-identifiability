@@ -1,0 +1,149 @@
+\documentclass[border=5pt]{standalone}
+\usepackage{amsmath,amssymb}
+\usepackage{lmodern}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+
+\definecolor{cVic}{RGB}{46, 139, 87}
+\definecolor{cSig}{RGB}{204, 51, 51}
+\definecolor{cHalf}{RGB}{100, 149, 237}
+\definecolor{cUnif}{RGB}{24, 78, 158}
+\definecolor{cHilb}{RGB}{128, 40, 145}
+\definecolor{cCK}{RGB}{15, 118, 110}
+
+\begin{document}
+\begin{tikzpicture}
+  % ---------------- PANEL (a): Global Phase Diagram & Exact Tricritical Point ----------------
+  \begin{axis}[
+    name=ax1,
+    width=7.5cm,
+    height=6.2cm,
+    xmin=0.50, xmax=1.00,
+    ymin=0.00, ymax=1.00,
+    xlabel={Slow persistence $\rho_1$},
+    ylabel={Fast persistence $\rho_2$},
+    title={\textbf{(a) Global phase diagram \& total collapse}},
+    title style={font=\small},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    grid=major,
+    grid style={dashed, gray!25},
+    legend pos=north west,
+    legend style={font=\scriptsize, fill=white, fill opacity=0.92, draw=gray!50, cells={anchor=west}},
+    samples=120,
+    domain=0.50:1.00,
+  ]
+    % Whitening boundary rho1^2
+    \addplot[cVic, thick, dashed] {x*x};
+    \addlegendentry{Whitening $\rho_1^2$}
+
+    % Half-space bound 2*rho1^2 - rho1
+    \addplot[cHalf, thick, dotted, name path=half] {2*x*x - x};
+    \addlegendentry{Half-space $2\rho_1^2-\rho_1$}
+
+    % Uniform analytic curve u(r) = (4/5)(2r^2-r) + (1/5) rho*(r)
+    \addplot[cUnif, very thick, name path=unif] {0.8*(2*x*x - x) + 0.2*(x*(2*x - 1)/(2 - x))};
+    \addlegendentry{Uniform $u(\rho_1)$ (new)}
+
+    % Hessian boundary rho*(r) = r(2r-1)/(2-r)
+    \addplot[cSig, very thick, name path=hess] {x*(2*x - 1)/(2 - x)};
+    \addlegendentry{Hessian $\rho_*(\rho_1)$}
+
+    % Shade improvement strip between 2r^2-r and u(r)
+    \addplot[cUnif!20, forget plot] fill between[of=half and unif];
+
+    % Certified Hilbert total-collapse region
+    \addplot[cHilb, thick, fill=cHilb!18, fill opacity=0.6] coordinates {
+      (0.90, 0.00) (0.90, 0.14) (0.93, 0.23) (0.95, 0.31) (0.97, 0.426) (0.99, 0.518) (1.00, 0.57) (1.00, 0.00)
+    } -- cycle;
+    \addlegendentry{Hilbert $I(h;z_2)=0$}
+
+    % Exact tricritical point star at (0.862541, 0.549834)
+    \addplot[only marks, mark=star, mark size=4.2pt, color=black, fill=yellow!90!orange, thick]
+      coordinates {(0.862541, 0.549834)};
+    \addlegendentry{Tricritical $r_{\mathrm{tri}}\approx0.8625$}
+
+    % Certified 2D Hilbert witness markers
+    \addplot[only marks, mark=diamond*, mark size=2.3pt, color=cHilb, forget plot]
+      coordinates {(0.97, 0.15) (0.97, 0.40) (0.99, 0.50)};
+
+    % Annotations with clean placement
+    \node[font=\scriptsize, text=cSig!85!black, rotate=46] at (axis cs:0.69, 0.16) {supercritical};
+    \node[font=\scriptsize, text=cSig!85!black, rotate=66] at (axis cs:0.935, 0.72) {subcrit.};
+    \node[font=\scriptsize, text=cHilb!85!black, align=center] (hlab) at (axis cs:0.805, 0.14) {$(0.97,0.15)$\\$S>1.396$};
+    \draw[->, cHilb!85!black, thick] (hlab.east) -- (axis cs:0.962, 0.15);
+  \end{axis}
+
+  % ---------------- PANEL (b): 5-Seed Held-Out CK-SIGReg Benchmark ----------------
+  \begin{axis}[
+    name=ax2,
+    at={(ax1.south east)},
+    xshift=1.95cm,
+    width=7.5cm,
+    height=6.2cm,
+    ybar=3pt,
+    bar width=11pt,
+    ymin=-0.06, ymax=1.22,
+    ytick={0, 0.25, 0.5, 0.75, 1.0},
+    ylabel={Held-out test $R^2(z_2)$ (5 seeds)},
+    title={\textbf{(b) Held-out recovery (median \& min--max)}},
+    title style={font=\small},
+    label style={font=\small},
+    tick label style={font=\footnotesize},
+    symbolic x coords={P2, P3m, P3e},
+    xticklabels={{Phase~II\\$(0.88,0.70)$}, {Phase~III\\$(0.93,0.45)$}, {Phase~III\\$(0.97,0.15)$}},
+    xtick=data,
+    x tick label style={align=center, font=\scriptsize},
+    enlarge x limits=0.25,
+    grid=major,
+    ymajorgrids=true,
+    xmajorgrids=false,
+    grid style={dashed, gray!25},
+    legend columns=3,
+    legend style={
+      at={(0.5, 0.98)},
+      anchor=north,
+      font=\scriptsize,
+      fill=white,
+      fill opacity=0.95,
+      draw=gray!50,
+      /tikz/every even column/.append style={column sep=4pt}
+    },
+    error bars/y dir=both,
+    error bars/y explicit,
+    error bars/error bar style={black, semithick},
+  ]
+    % VICReg: P2 0.9857 [0.0044, 0.9938], P3m 0.3679 [-0.0023, 0.7915], P3e -0.0016 [-0.0067, -0.0003]
+    \addplot[fill=cVic!75, draw=cVic!90!black] table[x=x, y=y, y error minus=ymin, y error plus=ymax] {
+      x    y       ymin    ymax
+      P2   0.9857  0.9813  0.0081
+      P3m  0.3679  0.3702  0.4236
+      P3e -0.0016  0.0051  0.0013
+    };
+    \addlegendentry{VICReg}
+
+    % SIGReg: P2 0.9961 [0.4283, 0.9980], P3m 0.8963 [0.2156, 0.9947], P3e 0.1719 [0.0466, 0.6795]
+    \addplot[fill=cSig!75, draw=cSig!90!black] table[x=x, y=y, y error minus=ymin, y error plus=ymax] {
+      x    y       ymin    ymax
+      P2   0.9961  0.5678  0.0019
+      P3m  0.8963  0.6807  0.0984
+      P3e  0.1719  0.1253  0.5076
+    };
+    \addlegendentry{SIGReg}
+
+    % CK-SIGReg: P2 0.9422 [0.5542, 0.9640], P3m 0.9668 [0.8994, 0.9868], P3e 0.9173 [0.7683, 0.9713]
+    \addplot[fill=cCK!85, draw=cCK!90!black] table[x=x, y=y, y error minus=ymin, y error plus=ymax] {
+      x    y       ymin    ymax
+      P2   0.9422  0.3880  0.0218
+      P3m  0.9668  0.0674  0.0200
+      P3e  0.9173  0.1490  0.0540
+    };
+    \addlegendentry{\textbf{CK-SIGReg}}
+
+    % Zero baseline
+    \draw[gray!60, thin] (axis cs:P2, 0) -- (axis cs:P3e, 0);
+  \end{axis}
+\end{tikzpicture}
+\end{document}

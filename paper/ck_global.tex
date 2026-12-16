@@ -1,0 +1,111 @@
+\subsection{Global passive identifiability without invertibility: CK-\SIGReg}
+\label{sec:ck_global}
+
+Theorem~\ref{thm:pair} (and Wang and Gao~\cite{wang2026ap}) leave two central limitations for passive dynamics: the conditional mean penalty requires estimating $\E[h(z')\mid h(z)]$ (intractable in general) and previously yielded only a \emph{local} second-variation guarantee under an \emph{invertibility} hypothesis. We now resolve both limitations simultaneously via a single observable two-step spectral identity.
+
+\begin{lemma}[Two-step Chapman--Kolmogorov identity]
+\label{lem:ck}
+Let $(z_0, z_\Delta, z_{2\Delta})$ be a stationary trajectory of any reversible Markov semigroup $T = T_\Delta$ (so $T_{2\Delta} = T^2$), and let $h : \Omega^n \to \R^m$ be \emph{any} measurable encoder (no smoothness or invertibility assumed) with $\E[h] = 0$ and $\Cov(h) = I_m$. Write $A_h := \E[h(z_\Delta) h(z_0)^\top]$. Define the observable \textbf{Chapman--Kolmogorov defect}
+\begin{equation}
+  \mathcal{R}_{\mathrm{CK}}(h)
+  \;:=\; \E\big[\langle h(z_0), h(z_{2\Delta})\rangle\big] - \big\|\E[h(z_\Delta) h(z_0)^\top]\big\|_F^2.
+  \label{eq:rck}
+\end{equation}
+Then identically:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item $\mathcal{R}_{\mathrm{CK}}(h) = \E\big\|(T h)(z_0) - A_h h(z_0)\big\|_2^2 \ge 0$, vanishing if and only if $T h = A_h h$ almost surely.
+  \item By Pythagoras, $\mathcal{R}_{\mathrm{CK}}(h) = \E\|\E[h(z_\Delta)\mid h(z_0)] - A_h h(z_0)\|_2^2 + \E\|Th - \E[h(z_\Delta)\mid h(z_0)]\|_2^2$, so $\mathcal{R}_{\mathrm{CK}}(h)$ strictly dominates the conditional mean residual penalty while penalizing non-invertible information loss directly.
+  \item Without assuming $\Cov(h) = I_m$, the variational form
+  \begin{align}
+    \mathcal{L}_{\mathrm{CK}}(h, A)
+    &\;:=\; \E\big[\langle h(z_0), h(z_{2\Delta})\rangle\big]
+           - 2\,\E\big[\langle h(z_\Delta), A h(z_0)\rangle\big]
+           + \E\big[\|A h(z_0)\|_2^2\big] \nonumber \\
+    &\;=\; \E\big\|(T h)(z_0) - A h(z_0)\big\|_2^2 \;\ge\; 0
+    \label{eq:lck_var}
+  \end{align}
+  attains $\min_A \mathcal{L}_{\mathrm{CK}}(h, A) = \mathcal{R}_{\mathrm{CK}}(h)$ on whitened encoders, with exact Envelope-Theorem gradient $\nabla_h \mathcal{L}_{\mathrm{CK}}(h, A^*)$ at $A^* = \E[h(z_\Delta) h(z_0)^\top]\Cov(h)^{-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Since $T$ is self-adjoint and $T_{2\Delta} = T^2$, we have $\E\|Th\|_2^2 = \langle Th, Th\rangle = \langle h, T^2 h\rangle = \E[\langle h(z_0), h(z_{2\Delta})\rangle]$, and $\E[\langle Th, A h\rangle] = \E[\langle h(z_\Delta), A h(z_0)\rangle]$. Expanding $\E\|Th - A h\|_2^2$ immediately proves~\eqref{eq:lck_var}. Setting $A = A_h$ with $\Cov(h) = I_m$ gives $\E[\langle Th, A_h h\rangle] = \E\|A_h h\|_2^2 = \|A_h\|_F^2$, yielding~(1). Decomposition~(2) holds because $\E[h(z_\Delta)\mid h(z_0)] - A_h h(z_0)$ is $\sigma(h(z_0))$-measurable while $Th - \E[h(z_\Delta)\mid h(z_0)] \perp \sigma(h(z_0))$. The spectral form of~(1) is formally verified in Lean~4 as \texttt{ck\_defect\_spectral\_identity}.
+\end{proof}
+
+\begin{lemma}[No nonlinear Gaussian polynomial]
+\label{lem:poly_gauss}
+If $P : \R^n \to \R$ is a polynomial of total degree $d \ge 2$ and $Z \sim \gamma_n$, then $P(Z)$ is not Gaussian.
+\end{lemma}
+\begin{proof}
+Write $P = P_d + R$ where $P_d \not\equiv 0$ is homogeneous of degree $d \ge 2$ and $\deg R < d$. Pick $u \in S^{n-1}$ with $|P_d(u)| = c > 0$. By continuity of $P_d$, there exists $\delta > 0$ such that $|P_d(u + w)| \ge c/2$ whenever $\|w\| \le \delta$. Decompose $Z = t u + W$ with $t \sim \mathcal{N}(0, 1)$ independent of $W \perp u$. For all sufficiently large $t > 0$ and $\|W\| \le 1$, we have $\|W/t\| \le \delta$ and $|R(t u + W)| \le \frac{c}{4} t^d$, whence $|P(t u + W)| \ge \frac{c}{4} t^d$. Thus
+\[
+  \Pr\!\Big(|P(Z)| \ge \tfrac{c}{4} t^d\Big)
+  \;\ge\; \Pr(\|W\| \le 1)\,\Pr(t \ge T)\Big|_{T=t}
+  \;\ge\; c_0\,e^{-t^2}
+\]
+for some $c_0 > 0$ and all large $t$. Yet any Gaussian random variable $G \sim \mathcal{N}(\mu, \sigma^2)$ satisfies $\Pr(|G| \ge \frac{c}{4} t^d) \le 2\exp(-c_1 t^{2d})$ for large $t$ and some $c_1 > 0$. Since $2d \ge 4 > 2$, letting $t \to \infty$ gives a contradiction.
+\end{proof}
+
+\begin{theorem}[Global passive identifiability of CK-\SIGReg without invertibility]
+\label{thm:ck_global}
+Consider the stationary $n$-dimensional anisotropic Gaussian OU world for \emph{any} dimension $n \ge 2$ and \emph{any} ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$. Let $h : \R^n \to \R^n$ range over \emph{all} measurable maps satisfying single-time Gaussian matching $h_\#\gamma_n = \gamma_n$ (with no smoothness, continuity, or invertibility assumption).
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Exact zero-defect rigidity:} If $\mathcal{R}_{\mathrm{CK}}(h) = 0$, then $h(z) = O z$ almost surely for some $O \in O(n)$.
+  \item \textbf{Finite-weight global recovery:} There exists a finite threshold $\beta_*(\rho) < \infty$ such that for every $\beta \ge \beta_*(\rho)$, the \emph{global} maximizers of the passive two-step objective
+  \begin{equation}
+    J_\beta(h) \;:=\; S_\Delta(h) - \beta\,\mathcal{R}_{\mathrm{CK}}(h)
+    \label{eq:jbeta}
+  \end{equation}
+  over all measurable $h_\#\gamma_n = \gamma_n$ are precisely the orthogonal linear maps $h(z) = O z$ almost surely ($O \in O(n)$).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+\textbf{(1)} By Lemma~\ref{lem:ck}(1), $\mathcal{R}_{\mathrm{CK}}(h) = 0$ implies $T h = A_h h$ a.s. Since $T$ is self-adjoint, $A_h = \E[(Th)h^\top]$ is symmetric, so $A_h = O \Lambda O^\top$ with $O \in O(n)$ and $\Lambda = \diag(\mu_1, \dots, \mu_n)$. Put $\tilde h = O^\top h$; then $\tilde h_\#\gamma_n = \gamma_n$ and $T \tilde h_i = \mu_i \tilde h_i$ a.s.\ for each $i$. Because $\tilde h_i$ is centered with unit variance and $T$ has positive eigenvalues $\lambda_\alpha = \prod_{j=1}^n \rho_j^{\alpha_j} \to 0$ as $|\alpha| \to \infty$, we have $\mu_i > 0$ and the eigenspace $\{f \in L^2(\gamma_n) : Tf = \mu_i f\}$ is finite-dimensional, spanned by finitely many Hermite polynomials. Thus each $\tilde h_i$ is a polynomial with law $\mathcal{N}(0, 1)$. Lemma~\ref{lem:poly_gauss} forces $\deg \tilde h_i = 1$ for all $i$, so $h(z) = M z$ a.s., and $\Cov(h) = I_n$ forces $M \in O(n)$.
+
+\textbf{(2)} Suppose for contradiction that for every $k \in \N$ there exists a non-orthogonal measurable $h_k$ with $h_{k\#}\gamma_n = \gamma_n$ and $J_k(h_k) \ge \sum_{i=1}^n \rho_i$. Let $d_k := \inf_{O \in O(n)} \|h_k - O z\|_{L^2(\gamma_n)} > 0$.
+
+\emph{Case 1: $\limsup_{k\to\infty} d_k > 0$.} Pass to a subsequence with $d_k \ge \epsilon > 0$. Since $S_\Delta(h_k) \le n$, we have $S_\Delta(h_k) \ge \sum_{i=1}^n \rho_i$ and $\mathcal{R}_{\mathrm{CK}}(h_k) \le n/k \to 0$. Diagonalize $A_{h_k} = O_k \Lambda_k O_k^\top$ and replace $h_k$ by $\tilde h_k = O_k^\top h_k$ (preserving $\tilde h_{k\#}\gamma_n = \gamma_n$ and $d_k \ge \epsilon$). Passing to a further subsequence, $\Lambda_k \to \diag(\mu_1, \dots, \mu_n)$ with $0 \le \mu_i \le \rho_1$ and $\tilde h_k \rightharpoonup h_\infty$ weakly in $L^2(\gamma_n)^n$. Because $T$ is compact on $L^2(\gamma_n)$ (as $\lambda_\alpha \to 0$), $T \tilde h_k \to T h_\infty$ strongly in $L^2(\gamma_n)^n$. From $\mathcal{R}_{\mathrm{CK}}(\tilde h_k) = \sum_{i=1}^n \|T \tilde h_{k,i} - \mu_{k,i} \tilde h_{k,i}\|_2^2 \to 0$, every coordinate $i$ with $\mu_i > 0$ satisfies $\tilde h_{k,i} \to \mu_i^{-1} T h_{\infty,i} = h_{\infty,i}$ \emph{strongly} in $L^2(\gamma_n)$. Hence for each $i \in I_+ := \{i : \mu_i > 0\}$, $h_{\infty, i} \sim \mathcal{N}(0, 1)$ satisfies $T h_{\infty, i} = \mu_i h_{\infty, i}$, so Lemma~\ref{lem:poly_gauss} implies $h_{\infty, i}(z) = u_i^\top z$ with $u_i \in S^{n-1}$ an eigenvector of $\diag(\rho_1, \dots, \rho_n)$ of eigenvalue $\mu_i$. Strong $L^2$ convergence preserves orthogonality $\langle u_i, u_j\rangle = \delta_{ij}$ for $i, j \in I_+$. Therefore the multiset $\{\mu_i : i \in I_+\}$ is a subset of $\{\rho_1, \dots, \rho_n\}$. Consequently
+\[
+  \sum_{i=1}^n \rho_i \;\le\; \lim_{k\to\infty} S_\Delta(\tilde h_k)
+  \;=\; \sum_{i \in I_+} \mu_i \;\le\; \sum_{i=1}^{|I_+|} \rho_i.
+\]
+Since every $\rho_j > 0$, this forces $|I_+| = n$: all $n$ coordinates converge strongly to an orthogonal linear map $U z$, contradicting $d_k \ge \epsilon$.
+
+\emph{Case 2: $d_k \to 0$.} Fix $\beta_0 := 1 / (\rho_n^2 (1 - \rho_1)^2)$. For all $k \ge \beta_0$, $\mathcal{R}_{\mathrm{CK}}(h_k) \ge 0$ implies $J_{\beta_0}(h_k) \ge J_k(h_k) \ge \sum_{i=1}^n \rho_i$. Rotate each $h_k$ by polar decomposition so that $\E[h_k z^\top] \succeq 0$ is symmetric (which attains $d_k$ up to a constant factor and eliminates all $\mathfrak{so}(n)$ rotations), and write $h_k = z + \Delta_k$ with $\epsilon_k := \|\Delta_k\|_{L^2} \to 0$, $v_k := \Delta_k / \epsilon_k$, $\|v_k\|_{L^2} = 1$. Expanding $\Cov(z + \Delta_k) = I_n$ with symmetric $\E[\Delta_k z^\top]$ gives $\E[\Delta_k z^\top] = -\frac{1}{2}\E[\Delta_k \Delta_k^\top] = O(\epsilon_k^2)$, so $\E[v_k z^\top] = O(\epsilon_k)$ and
+\[
+  A_{h_k} - \Lambda \;=\; \Lambda\E[z\Delta_k^\top] + \E[\Delta_k z^\top]\Lambda + \E[(T\Delta_k)\Delta_k^\top] \;=\; O(\epsilon_k^2).
+\]
+Thus $S_\Delta(h_k) - \sum_i \rho_i = \epsilon_k^2 \sum_i \langle v_{k,i}, (T - \rho_i I) v_{k,i}\rangle$ identically and $(T h_k - A_{h_k} h_k)/\epsilon_k = (T - \Lambda) v_k + O(\epsilon_k)$, yielding
+\[
+  \frac{J_{\beta_0}(h_k) - \sum_i \rho_i}{\epsilon_k^2}
+  \;=\; \sum_{i=1}^n \sum_{|\alpha| \ge 2} f_i(\lambda_\alpha)\,\hat v_{k,i,\alpha}^2 + o(1),
+  \qquad f_i(\lambda) := (\lambda - \rho_i) - \beta_0(\lambda - \rho_i)^2.
+\]
+Pass to a subsequence with $v_k \rightharpoonup v$ weakly in $L^2(\gamma_n)^n$. For every polynomial $P$ of degree $d$, Taylor's theorem and generalized H\"older with exponents $(4/3, 8, 8)$ using uniform Gaussian $L^p$ bounds ($\|h_k\|_p = \|z\|_p$) give
+\[
+  0 = \E[P(h_k) - P(z)] = \epsilon_k \E[\nabla P(z)\cdot v_k(z)] + O(\epsilon_k^{3/2}),
+\]
+so $\E[\nabla P(z)\cdot v(z)] = 0$ for all polynomials $P$, i.e., $\divg_{\gamma_n}(v) = 0$ weakly, and $\E[v z^\top] = 0$ (zero degree-$1$ modes). Choose $K_0$ such that $\rho_1^{K_0+1} \le \rho_n/2$; then $f_i(\lambda_\alpha) \le -\rho_n/2$ for all $|\alpha| > K_0$. Splitting the sum at any $K \ge K_0$, passing $k \to \infty$ on the finite block $2 \le |\alpha| \le K$ while bounding the tail by $-\frac{\rho_n}{2}(1 - \sum_{2 \le |\alpha| \le K}\sum_i \hat v_{k,i,\alpha}^2)$, and then letting $K \to \infty$ yields
+\[
+  0 \;\le\; \limsup_{k\to\infty} \frac{J_{\beta_0}(h_k) - \sum_i \rho_i}{\epsilon_k^2}
+    \;\le\; \sum_{|\beta| \ge 3} Q_\beta^{\mathrm{pair}}(y_\beta; \beta_0)
+            - \frac{\rho_n}{2}\big(1 - \|v\|_{L^2}^2\big),
+\]
+where $y_{i,\beta} = \sqrt{\beta_i}\,\hat v_{i,\beta-e_i}$ satisfies $\sum_{i:\beta_i\ge 1} y_{i,\beta} = 0$. By the strict finite-weight Hessian bound (proved over all dimensions $n \ge 2$ and all $|\beta| \ge 3$ in Lean~4 as \texttt{ck\_sigreg\_strict\_hessian}), every nonzero block satisfies $Q_\beta^{\mathrm{pair}}(y_\beta; \beta_0) < 0$ strictly. If $v = 0$, the right side equals $-\rho_n/2 < 0$; if $v \ne 0$, some $|\beta| \ge 3$ has $y_\beta \ne 0$ and the right side is again strictly negative. This contradiction completes the proof.
+\end{proof}
+
+\begin{corollary}[Coupled reversible Gaussian worlds under nonlinear observations]
+\label{cor:ck_coupled_nonlinear}
+Let $z_t \in \R^n$ follow any stationary coupled reversible Gaussian Ornstein--Uhlenbeck process $dz_t = -A z_t\,dt + \Sigma\,dW_t$ satisfying detailed balance $A \Sigma_\infty = \Sigma_\infty A^\top$ with nonsingular stationary covariance $\Sigma_\infty \succ 0$ and strictly contracting generator eigenvalues $0 < \lambda_1 \le \cdots \le \lambda_n$. Suppose the learner observes $x_t = g(z_t) \in \mathcal{X}$ through an arbitrary measurable bijection $g : \R^n \to \mathcal{X}$ (e.g., a smooth nonlinear diffeomorphism) and trains an encoder $\tilde h : \mathcal{X} \to \R^n$ satisfying single-time Gaussian matching $\tilde h_\# (g_\#\mathcal{N}(0,\Sigma_\infty)) = \gamma_n$.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item If $\mathcal{R}_{\mathrm{CK}}(\tilde h) = 0$, then $\tilde h(x) = O Q^\top \Sigma_\infty^{-1/2} z$ almost surely for some $O \in O(n)$ and fixed orthogonal eigenbasis $Q$; in particular $\tilde h(g(z))$ recovers the coupled physical state $z$ up to an invertible linear transformation.
+  \item For every $\beta \ge \beta_*(\rho)$ (with $\rho_i = e^{-\lambda_i \Delta} \in (0, 1)$), every global maximizer of $J_\beta(\tilde h) = S_\Delta(\tilde h) - \beta\,\mathcal{R}_{\mathrm{CK}}(\tilde h)$ recovers $z$ up to an invertible linear transformation almost surely.
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+By detailed balance, $\tilde A := \Sigma_\infty^{-1/2} A \Sigma_\infty^{1/2}$ is symmetric positive definite and admits an orthogonal eigendecomposition $\tilde A = Q \diag(\lambda_1, \dots, \lambda_n) Q^\top$ ($Q \in O(n)$). Under the invertible linear coordinate change $e_t := Q^\top \Sigma_\infty^{-1/2} z_t$, the process $e_t$ is a stationary product Gaussian OU process with invariant law $\gamma_n$ and ordered persistences $\rho_i = e^{-\lambda_i \Delta} \in (0, 1)$. Setting $h(e) := \tilde h(g(\Sigma_\infty^{1/2} Q e))$, the map $\tilde h \mapsto h$ is a bijection between measurable encoders of $x$ and measurable encoders of $e$ preserving $S_\Delta$, $\mathcal{R}_{\mathrm{CK}}$, and single-time Gaussianity. Theorem~\ref{thm:ck_global} yields $h(e) = O e$ a.s., i.e., $\tilde h(g(z)) = O Q^\top \Sigma_\infty^{-1/2} z$ a.s.
+\end{proof}
+
+\begin{remark}[Why Gaussian tails are essential]
+Both ingredients in Theorem~\ref{thm:ck_global} are necessary: under whitening alone, $h(z_1, z_2) = (z_1, H_2(z_1))$ has $\mathcal{R}_{\mathrm{CK}}(h) = 0$; under single-time \SIGReg alone, $h_{\mathrm{Hilb}}$ achieves total collapse (Theorem~\ref{thm:hilbert}). Moreover, the Gaussian marginal law itself plays an essential role: in the one-dimensional Arcsine/Chebyshev Pearson diffusion on $[-1, 1]$, the nonlinear quadratic eigenfunction $h(z) = T_2(z) = 2z^2 - 1$ simultaneously preserves the Arcsine measure ($h_\#\mu = \mu$) and satisfies $\mathcal{R}_{\mathrm{CK}}(h) = 0$ identically.
+\end{remark}

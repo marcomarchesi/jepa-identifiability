@@ -1,0 +1,71 @@
+\subsection{Retaining eight modes and resolving the fourth direction}
+
+\begin{proposition}\label{prop:extended}
+For $r=0.90$ and $0.667\le s\le r$ in two dimensions, only
+orthogonal maps maximize alignment under exact Gaussian matching,
+up to null sets.
+\end{proposition}
+\begin{proof}
+Use $s=0.667$ and the notation of Proposition~\ref{prop:matrix}.
+Again assume nonnegative gain and $q>0$. Here $c_3>0$,
+$c_k\ge km$ for $k\ge4$, and
+\[
+ N=M+\sum_{k\ge4}k w_k\le(0.72-s)q/m\le0.8q\le0.4.
+\]
+The last step uses Bessel's inequality, $2q=p_2\le1$.
+
+\paragraph{Choosing a common direction.}
+Let $A_j$ have columns $b_i\sqrt{(i+1)/i!}$ for $0\le i<j$.
+Choose a unit top left singular vector $u$ of $A_4$ and set
+$E_j=\|A_j^\top u\|^2$ for $j=3,4$. Testing perpendicular to
+$\E[Yh]$ gives $E_4\ge1-M-\sum_{k\ge5} k w_k$, so
+$E_3\ge E_4-4w_4\ge1-N$. We do not require $u$ to maximize the
+three-column test.
+Define $D_j=\operatorname{diag}_{0\le i<j}(i!/(i+1))$ and take
+$d_i=(i+1)u^\top b_i/i!$, allowing a common rescaling. Write $d^{(j)}$
+for the first $j$ entries. Then
+\[
+ E_j=\frac{(u^\top\sum_{i<j}d_i b_i)^2}
+ {(d^{(j)})^\top D_jd^{(j)}}\le
+ \frac{\|\sum_{i<j}d_i b_i\|^2}{(d^{(j)})^\top D_jd^{(j)}}=:\Lambda_j .
+\]
+Normalize the largest magnitude among the first three entries to one.
+As before $d_0,d_1$ may be taken nonnegative. The fourth entry
+lies in $[-1,1]$, since
+\[
+ \tfrac32 d_3^2
+ = (d^{(3)})^\top D_3d^{(3)}\,\frac{E_4-E_3}{E_3}
+ \le \frac{13}{6}\frac{0.4}{0.6}<\tfrac32 .
+\]
+Thus in every box one can use either
+$M\ge1-\Lambda_3-\sum_{k\ge4}kw_k$ or
+$M\ge1-\Lambda_4-\sum_{k\ge5}kw_k$ for this same direction.
+
+\paragraph{Near the first axis.}
+For $d_0=1$ and $|d_1|,|d_2|\le1/256$, put
+$\delta=1-1/((d^{(3)})^\top D_3d^{(3)})<0.00425^2$.
+Then $\alpha^2=(u^\top b_0)^2=E_3(1-\delta)\le1-q$.
+Hence $q\le5\delta$, $E_3>0.99$ and, choosing $\alpha\ge0$,
+$1-\alpha\le3\delta$. In the tail argument of
+Proposition~\ref{prop:matrix} we now have $\E Z^2\le6\delta$.
+The two moment bounds divided by $\sqrt\delta$ are at most
+$15(0.00425)+\sqrt{6(0.00002)}<0.10$ and
+$72(0.00425)+\sqrt{6(0.0004)}<0.45$.
+This again contradicts $2(u^\top b_1)^2+\tfrac32(u^\top b_2)^2=E_3\delta$.
+
+\paragraph{The remaining boxes.}
+For $j=3$ or $4$ repeat the weighted projection argument with
+$H=(\He_0,\ldots,\He_7)^\top$,
+$e=c_9-9m$, $a_k=c_k-kg\,\mathbf1_{\{k>j\}}$ for $1\le k\le8$.
+The cost $c_k-km$ increases for $k\ge9$. Use all eight diagonal
+entries in $K$ and test the first $j$ indices in
+$R_j=D_j-g(K^{-1})_{0:j-1,0:j-1}$.
+The certificate \texttt{results/matrix8.json} subdivides the same
+four faces as before. A three-coordinate test covers every fourth
+coordinate. Where necessary a nested binary tree bisects $[-1,1]$
+and supplies four-coordinate tests on the resulting boxes.
+The verifier bounds Gaussian moments through degree 14 and checks
+all pairs of corners by integer arithmetic after clearing denominators.
+It verifies 11,362 matrices covering 35,174 boxes in addition to the four
+near-axis boxes. Convexity extends the conclusion to larger $s$.
+\end{proof}

@@ -1,0 +1,188 @@
+\subsection{A fourth-order counterexample at and above the Hessian boundary}
+\label{sec:quartic}
+
+\begin{proposition}[Separation of the Hessian and global tests]\label{prop:quartic}
+Let $r_0=(62-\sqrt{460})/47\approx0.862817$. For every
+$r_0<r<1$, set $a=r(2r-1)/(2-r)$. At $s=a$ smooth Gaussian-preserving
+diffeomorphisms arbitrarily close to the identity in $L^2$ achieve
+$S>r+s$. For each such $r$ the strict gain persists for some interval
+$a<s<a+\delta(r)$. In particular the Hessian test is insufficient for
+global optimality. The example extends to any matched dimension by
+leaving intermediate coordinates unchanged.
+\end{proposition}
+\begin{proof}
+In the slow and fast coordinates $(x,y)$ use the vector fields
+\[
+ v=(xy,1-x^2),\qquad w=(x(y^2-1),y(1-x^2)).
+\]
+Both have $\nabla\cdot f=(x,y)\cdot f$ (respectively $y$ and $y^2-x^2$).
+Hence the rate of change of $1+x^2+y^2$ in either time direction
+is bounded in absolute value by twice this quantity. The flows
+$\Phi_v,\Phi_w$ are complete and preserve Gaussian measure by the
+Jacobian formula. Set $\kappa=-3/5$ and compose them in the order
+\[
+ h_t=\Phi_w^{\kappa t^2}\circ\Phi_v^t.
+\]
+For $D_f=f\cdot\nabla$, Taylor expansion gives
+\[
+ h_t=z+t v+t^2 b+t^3 c+O_{L^2}(t^4),\qquad
+ b=\tfrac12 D_v v+\kappa w,\quad
+ c=\tfrac16 D_v^2 v+\kappa D_v w .
+\]
+Indeed composition with either flow is an $L^2$ isometry. For any
+polynomial $p$ the integral remainder after degree $m$ in
+$p\circ\Phi_f^u$ has norm at most
+$|u|^{m+1}\|D_f^{m+1}p\|_2/(m+1)!$. Apply this first to the outer
+flow and then to each polynomial along the inner flow.
+
+Define $B(f,g)=\sum_{i=1}^2\langle f_i,(T-\rho_i I)g_i\rangle$.
+Preservation of each variance and $Tz_i=\rho_i z_i$ give the exact
+identity $S(h_t)-r-s=B(h_t-z,h_t-z)$. Now
+$B(v,v)=2r^2-r-(2-r)s$, and $B(v,b)=0$ by parity.
+At $s=a$ write $d=r^2-a$, so $ra-r=-2d$. In unnormalized Hermites
+$\He_2(u)=u^2-1$, $\He_3(u)=u^3-3u$,
+\[
+ b_1=-x/2-\He_3(x)/2-x\He_2(y)/10,\qquad
+ b_2=-y-2y\He_2(x)/5 .
+\]
+For clarity, direct differentiation gives
+\begin{align*}
+ c_1&=(xy^3+3xy-5x^3y)/6+\kappa(xy^3+xy-2x^3y),\\
+ c_2&=(-4x^2y^2-2x^2+2x^4)/6+\kappa((1-x^2)^2-2x^2y^2).
+\end{align*}
+Thus $\langle xy,c_1\rangle=-3/2-2\kappa$ and
+$\langle 1-x^2,c_2\rangle=-2-4\kappa$, giving $B(v,c)=d$.
+Orthogonality and $\|\He_j\|_2^2=j!$ yield
+\begin{align*}
+ S(h_t)-r-a&=C(r)t^4+O(t^5),\\
+ C(r)&=B(b,b)+2B(v,c)\\
+ &=2d-\tfrac32 r(1-r^2)-\tfrac1{50}r(1-a^2)-\tfrac8{25}a(1-r^2)\\
+ &=\frac{r(1-r^2)(-47r^2+124r-72)}{50(2-r)^2}.
+\end{align*}
+The last quadratic is positive on $(r_0,1)$. Fixing a sufficiently
+small nonzero $t$, continuity of the Hermite score in $s$ preserves
+strict gain just above $a$. The allowable neighborhood of the
+identity for local maximality at fixed $s>a$ can shrink as $s\downarrow a$.
+\end{proof}
+
+\paragraph{Optimizing the second flow.}
+Allowing $\kappa$ to vary improves the sufficient range for separation.
+In $b$ the two mixed coefficients become $1/2+\kappa$ and $-1-\kappa$,
+and $B(v,c)=d$ is unchanged. Put $P=2r(1-a^2)$ and $Q=2a(1-r^2)$.
+The quartic coefficient becomes
+\[
+ 2d-\tfrac32 r(1-r^2)-P(\kappa+1/2)^2-Q(\kappa+1)^2 .
+\]
+At $\kappa=-(P/2+Q)/(P+Q)$ the last two terms sum to $-PQ/[4(P+Q)]$.
+Substituting $a=r(2r-1)/(2-r)$ gives the maximum
+\[
+ \frac{r^2(1-r^2)(-2r^2+11r-8)}
+ {2(2-r)^2[2(1+a)+2r-1]} .
+\]
+Thus separation already holds for $r>(11-\sqrt{57})/4\approx0.862541$.
+This optimizes only the chosen two-flow family.
+
+\paragraph{Explicit witness above the boundary.}
+For $r=9/10$ we have $a=36/55$ and $C=26163/6050000$.
+Take $s=163637/250000=0.654548>a$ and $t=37/1000$.
+The following rational calculation certifies $S(h_t)-r-s>2\cdot10^{-10}$.
+Set $P_{ij}=D_v^i D_w^j z$ and
+\[
+ p=\sum_{1\le i+2j\le16}\frac{t^{i+2j}\kappa^j}{i!j!}P_{ij},
+ \qquad N_{ij}=1+\left\lfloor\sqrt{\E\|P_{ij}\|^2}\right\rfloor.
+\]
+By the two Taylor remainders above, with $i_j=17-2j$,
+\[
+ \|h_t-z-p\|_2\le E=
+ \frac{|\kappa t^2|^9}{9!}N_{0,9}
+ +\sum_{j=0}^8\frac{|t|^{17}|\kappa|^j}{i_j!j!}N_{i_j,j}.
+\]
+The script \texttt{scripts/check\_quartic.py} differentiates monomials and uses
+\[ x^n=\sum_{j=0}^{\lfloor n/2\rfloor}
+ n!\He_{n-2j}(x)/(2^j j!(n-2j)!) \]
+in each variable. It checks
+$E<10^{-13}$ and $B(p,p)>213\cdot10^{-12}$ with rational arithmetic.
+Since $\|h_t-z\|_2\le2\sqrt{2}<3$ and the operator of $B$ has norm
+at most one, the score gain is at least $B(p,p)-(6+E)E$.
+This certifies a strict separation, without estimating the full
+extent of the region of failure.
+
+\paragraph{Independent arithmetic audit.}
+The separate script \texttt{scripts/audit\_quartic.py} works directly in
+the Hermite basis by the raising and lowering recurrences. It expands
+the unshifted score including the constant-in-time term, verifies the
+quartic formula by polynomial interpolation after clearing denominators,
+and uses order 22 at the explicit witness. It bounds the gain strictly
+between $2.1358\cdot10^{-10}$ and $2.1360\cdot10^{-10}$.
+
+\paragraph{A stronger four-flow witness.}
+At $r=0.90$, $s=0.654562$ and $t=0.077$ use
+\[
+ h=\Phi_F^{-2t^3/5}\circ\Phi_G^{23t^3/50}\circ
+ \Phi_w^{-3t^2/5}\circ\Phi_v^t,
+\]
+\[
+ F=(y\He_3(x),-\He_4(x)),\quad
+ G=(x\He_3(y),-\He_2(x)\He_2(y)).
+\]
+The additional flows are defined almost everywhere. Indeed their
+fields are $e^{|z|^2/2}J\nabla(e^{-|z|^2/2}\psi)$ with clockwise
+$J$ and streams $-\He_3(x)$ and $-x\He_2(y)$, respectively.
+The weighted stream is constant along trajectories and tends to
+zero at infinity. Every nonzero level is compact, so trajectories
+there exist for all times. The excluded zero set is Gaussian null.
+The Jacobian argument on the invariant complement proves preservation,
+and arbitrary definitions on the exceptional sets suffice for measurability.
+
+For reproducibility, \texttt{scripts/check\_four\_flows.py} starts with
+each coordinate polynomial and treats the flows from outermost to
+innermost. At a stage $\Phi_f^{c t^m}$ replace each term $t^n P$
+by its Taylor terms $t^n(ct^m)^j D_f^j P/j!$ for $0\le j<J$,
+$J=1+\lfloor(30-n)/m\rfloor$. Add
+$t^n|ct^m|^J(1+\lfloor\|D_f^J P\|_2\rfloor)/J!$ to the error.
+Pullbacks preserve earlier error norms. Summing over both coordinates
+bounds the vector error. For the final polynomial displacement $p$
+and $\mathcal A=\operatorname{diag}(T-rI,T-sI)$ the rational checks give
+\[
+ \|h-z-p\|_2<67\cdot10^{-9},\qquad
+ \|\mathcal A p\|_2<0.03,\qquad B(p,p)>4.7\cdot10^{-9}.
+\]
+Subtracting twice the product of the two norm bounds and the squared
+error gives $S(h)-r-s>6\cdot10^{-10}$.
+
+Retuning the same four flows gives a further strict improvement at
+$s=0.654563$. Set $t=0.078$ and replace the three time multipliers
+$(-2/5,23/50,-3/5)$ for $(F,G,w)$ by $(-0.34,0.45,-0.592)$.
+The same order-30 calculation retains both norm bounds above and
+gives $B(p,p)>5.7\cdot10^{-9}$. Hence the gain exceeds
+$1.6\cdot10^{-9}$. The script checks both choices separately.
+
+\paragraph{A tighter error bound using inverse flows.}
+The script \texttt{scripts/check\_adjoint.py} checks $s=0.654566$
+at $r=0.90$, $t=0.092$ with multipliers $(-0.329,0.4515,-0.5905)$
+for $(F,G,w)$ and unchanged $v$. Form the displacement $p$ as above,
+now through order 24. For $e=h-z-p$ we bound the cross term
+$\langle\mathcal A p,e\rangle$ directly.
+
+Specifically, for each discarded integral remainder the polynomial
+$D_f^J P$ is transported first by a fraction of the stage time and then
+by all later pullbacks. Its total integration weight in absolute value
+is $t^n|ct^m|^J/J!$. Move those pullbacks onto the test $\mathcal A p$
+in reverse order with opposite times, by Gaussian invariance.
+For each coordinate discard Hermite degrees above six of the test
+and charge their norm to a running error $E$. Propagate the test
+through inverse stages with Taylor order ten, adding the same
+isometric remainder bounds to $E$. At the current stage the unknown
+time fraction is in $[0,1]$. If the retained terms at full inverse time
+are $P_j$, kept separately before summation, the absolute pairing with
+$D_f^J P$ is at most
+\[
+ E\|D_f^J P\|_2+\sum_j|\langle P_j,D_f^J P\rangle|.
+\]
+Indeed the time fraction only multiplies each term by a power of
+absolute value at most one. Multiply by the integration weight and
+sum over all remainders and coordinates. Rational arithmetic gives
+$B(p,p)>5\cdot10^{-10}$, $\|e\|_2<6.9\cdot10^{-6}$ and
+$|\langle\mathcal A p,e\rangle|<1.6\cdot10^{-10}$.
+Subtracting twice the last bound and the squared error gives
+$S(h)-r-s>1.3\cdot10^{-10}$.

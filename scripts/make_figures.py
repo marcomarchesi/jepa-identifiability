@@ -43,19 +43,23 @@ def fig1_phase_diagram():
 
     # --- Panel A: Gaussian OU Three-Phase Diagram (VICReg vs Full SIGReg) ---
     ax1.fill_between(r1, r_vic, r1, color="#d5f0e0", alpha=0.85, label=r"Phase I: Both succeed ($\rho_2 > \rho_1^2$)")
-    ax1.fill_between(r1, r_sig, r_vic, color="#fff2cc", alpha=0.90, label=r"Phase II: SIGReg-advantage ($\rho_*(\rho_1) < \rho_2 < \rho_1^2$)")
+    ax1.fill_between(r1, r_sig, r_vic, color="#fff2cc", alpha=0.90, label=r"Phase II: Hessian nonpositive ($\rho_*(\rho_1) < \rho_2 < \rho_1^2$)")
     ax1.fill_between(r1, 0.0, r_sig, color="#f9d6d5", alpha=0.90, label=r"Phase III: Both fail ($\rho_2 < \rho_*(\rho_1)$)")
     ax1.fill_between(r1, r1, 1.0, color="#f2f2f2", alpha=0.9)
 
     ax1.plot(r1, r1, color="#666666", lw=1.0, ls="--")
-    ax1.plot(r1, r_vic, color="#1f6f43", lw=2.2, label=r"VICReg boundary $\rho_2 = \rho_1^2$")
-    ax1.plot(r1, r_sig, color="#b82525", lw=2.2, label=r"Exact SIGReg boundary $\rho_2 = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$")
+    ax1.plot(r1, r_vic, color="#1f6f43", lw=2.2, label=r"Whitening boundary $\rho_2 = \rho_1^2$")
+    ax1.plot(r1, r_sig, color="#b82525", lw=2.2, label=r"Hessian boundary $\rho_2 = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$")
+
+    global_bound = np.maximum(0.0, 2*r_vic - r1)
+    ax1.fill_between(r1, global_bound, r_vic, color="#bcdcf7")
+    ax1.plot(r1, global_bound, color="#2167ac", lw=1.4, label="Global recovery on or above blue curve")
 
     # Overlay empirical MLP operating points from Exp 1!
     pts = [
         (0.90, 0.85, "P1", "#145a32", (-18, 6)),
-        (0.88, 0.70, "P2", "#b7791f", (-24, -14)),
-        (0.93, 0.45, "P3a", "#9b1c1c", (-26, 6)),
+        (0.88, 0.70, "P2", "#875716", (-12, -16)),
+        (0.93, 0.45, "P3a", "#9b1c1c", (-12, -15)),
         (0.97, 0.15, "P3b", "#9b1c1c", (-28, 6)),
     ]
     for x, y, lbl, col, offset in pts:
@@ -63,12 +67,12 @@ def fig1_phase_diagram():
         ax1.annotate(lbl, (x, y), xytext=offset, textcoords="offset points",
                      fontsize=8.5, fontweight="bold", color=col)
 
-    ax1.text(0.18, 0.44, r"$\rho_2 > \rho_1$" + "\n(symmetric)", color="#777777", fontsize=8.8, ha="center")
+    ax1.text(0.16, 0.39, r"$\rho_2 > \rho_1$" + "\n(symmetric)", color="#777777", fontsize=8.8, ha="center")
     ax1.set_xlim(0.0, 1.0)
     ax1.set_ylim(0.0, 1.0)
     ax1.set_xlabel(r"Slow-mode persistence $\rho_1$")
     ax1.set_ylabel(r"Fast-mode persistence $\rho_2$")
-    ax1.set_title(r"(a) Gaussian OU Phase Diagram: VICReg vs. Exact SIGReg")
+    ax1.set_title(r"(a) Gaussian OU: global and local tests")
     ax1.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.6)
     ax1.grid(alpha=0.22, lw=0.6)
 
@@ -100,7 +104,7 @@ def fig1_phase_diagram():
     ax2.legend(loc="upper left", frameon=True, framealpha=0.94, fontsize=7.6)
     ax2.grid(alpha=0.22, lw=0.6)
 
-    plt.tight_layout()
+
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG_DIR, f"fig1_phase_diagram.{ext}"), bbox_inches="tight")
     plt.close(fig)
@@ -141,9 +145,9 @@ def fig2_mlp_regimes():
     ]
     act_vals = [np.nan, np.nan, np.nan, e1["action_fix_extreme"]["r2_z2"]]
 
-    b1 = ax1.bar(x[:3] - w, vic_vals[:3], w, color="#c0392b", label="VICReg (2nd-order)")
-    b2 = ax1.bar(x[:3], sig_vals[:3], w, color="#e67e22", label="LeJEPA (Single SIGReg)")
-    b3 = ax1.bar(x[:3] + w, pair_vals[:3], w, color="#2980b9", label="Quad Pair-SIGReg")
+    b1 = ax1.bar(x[:3] - w, vic_vals[:3], w, color="#c0392b", label="Whitening")
+    b2 = ax1.bar(x[:3], sig_vals[:3], w, color="#e67e22", label="Gaussian penalty")
+    b3 = ax1.bar(x[:3] + w, pair_vals[:3], w, color="#2980b9", label="Quad residual")
     b4 = ax1.bar([x[3]], [act_vals[3]], 0.36, color="#1e8449", label="Action-JEPA (Fix A)")
 
     for bars in (b1, b2, b3, b4):
@@ -186,7 +190,7 @@ def fig2_mlp_regimes():
     ax2.legend(loc="upper center", frameon=True, fontsize=7.8, ncol=2)
     ax2.grid(axis="y", alpha=0.25, lw=0.6)
 
-    plt.tight_layout()
+
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG_DIR, f"fig2_mlp_regimes.{ext}"), bbox_inches="tight")
     plt.close(fig)
@@ -235,7 +239,7 @@ def fig3_pearson_jepa():
     ]
 
     b1 = ax2.bar(xx - w / 2, g_vals, w, color="#c0392b", alpha=0.9, label="Mismatched Gaussian-SIGReg")
-    b2 = ax2.bar(xx + w / 2, p_vals, w, color="#1e8449", alpha=0.92, label="Matched Pearson-SIGReg (Ours)")
+    b2 = ax2.bar(xx + w / 2, p_vals, w, color="#1e8449", alpha=0.92, label="Matched Pearson-SIGReg")
 
     # Plot exact analytical 1D transport upper bounds for Gaussian mismatch
     ax2.hlines(mm["uniform_r2"], -0.42, 0.02, colors="#7b241c", linestyles="--", lw=1.4, label=r"Exact 1D mismatch ceiling ($3/\pi$, $0.816$)")
@@ -251,11 +255,11 @@ def fig3_pearson_jepa():
     ax2.set_xticklabels(groups, fontsize=8.5)
     ax2.set_ylim(0.0, 1.34)
     ax2.set_ylabel("Score (1.000 = exact recovery)")
-    ax2.set_title("(b) Matched Pearson-SIGReg Enables Permutation Disentanglement")
+    ax2.set_title("(b) Linear recovery and coordinate alignment")
     ax2.legend(loc="upper center", frameon=True, framealpha=0.96, fontsize=7.4, ncol=1)
     ax2.grid(axis="y", alpha=0.25, lw=0.6)
 
-    plt.tight_layout()
+
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG_DIR, f"fig3_pearson_jepa.{ext}"), bbox_inches="tight")
     plt.close(fig)
@@ -298,8 +302,8 @@ def fig4_counterexample_geometry():
     p_h1 = float(stats.norm.ppf(2.0 * stats.norm.cdf(0.8) - 1.0))
     p_h2 = 1.8
     ax2.scatter([p_h1], [p_h2], s=110, marker="*", color="black", zorder=7)
-    ax2.annotate("Both states collapse\nto identical latent!", (p_h1, p_h2),
-                 xytext=(-108, 18), textcoords="offset points", fontsize=8.3, fontweight="bold",
+    ax2.annotate("Both states map\nto one point", (p_h1, p_h2),
+                 xytext=(-94, 10), textcoords="offset points", fontsize=8.3, fontweight="bold",
                  bbox=dict(boxstyle="round,pad=0.25", fc="white", ec="black", lw=0.7),
                  arrowprops=dict(arrowstyle="->", color="black", lw=1.0))
 
@@ -311,7 +315,7 @@ def fig4_counterexample_geometry():
     ax2.legend(loc="lower left", frameon=True, fontsize=8.0, markerscale=2.2)
     ax2.grid(alpha=0.22, lw=0.6)
 
-    plt.tight_layout()
+
     for ext in ("pdf", "png"):
         fig.savefig(os.path.join(FIG_DIR, f"fig4_counterexample_geometry.{ext}"), bbox_inches="tight")
     plt.close(fig)

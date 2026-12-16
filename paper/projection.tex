@@ -1,0 +1,104 @@
+\subsection{A one-dimensional certificate for recovery at 0.69}
+
+\begin{proposition}\label{prop:projection}
+For $n=2$, $r=0.90$ and $0.69\le s\le r$, all maximizers are
+orthogonal almost surely.
+\end{proposition}
+\begin{proof}
+As before, it suffices to check $s=0.69$. Suppose the gain is
+nonnegative. Retain $B,A,C,q,H,L,M$ from Proposition~\ref{prop:upper}.
+Write $w_k=p_k/k$ for $k\ge3$, $w=L+\sum_{k\ge3}w_k$,
+$N=M+H$, and $c=(r-s)/3+s-r^3=0.031$.
+The gain bound in Section~\ref{sec:halfspace} gives
+\[
+ (r-s)L+s(1-r)M+\sum_{k\ge3}(r-s+k(s-r^k))w_k\le0.03q.
+\]
+For $q=0$ this forces linearity. For $0<q\le1/2$ define
+\[
+ D_k=r-s+k(s-r^k)-3c(k-1)/2,\qquad
+ J=\sum_{k\ge4}D_k w_k,\qquad \ell=(0.03-J/q)/(3c).
+\]
+Here $D_3=0$ and $D_k$ increases for $k\ge3$ since
+$r^k((k+1)r-k)\le r^3(4r-3)$.
+Subtracting $J$ from the budget gives both
+$w\le\ell q$ and $N-w\le2\ell q$, since $s(1-r)>3c/2$.
+In particular $0\le\ell\le10/31$ and $N\le3\ell q$.
+
+\paragraph{Angle constraint.}
+The largest eigenvalue of $AA^\top+2CC^\top$ is at least $1-N$,
+by testing perpendicular to $\E[Yh]$ as in Proposition~\ref{prop:upper}.
+Its eigenvalues equal those of the Gram matrix of $A,\sqrt2 C$.
+Since $\|A\|^2=1-q-w$, taking the determinant after subtracting
+$(1-N)I$ when $1-N\ge2q$ yields
+\[
+ \|A\|^2\ge1-(1+\ell)q,\qquad
+ |A^\top C|^2\ge (1-2\ell)q\, [1-(2+3\ell)q]_+/2.
+\]
+Indeed $1-N-\|A\|^2=q+w-N\ge(1-2\ell)q$.
+The second bound is trivial when the positive part vanishes.
+
+For $0<q\le0.01$ take $e=A/\|A\|$. Then $|e^\top C|\ge0.41\sqrt q$
+by the angle bound. Since $e^\top B\le1$, the absolute correlation
+of $e^\top B$ with $\operatorname{sgn}X$ is at most $1-\|A\|$.
+Subtract the linear projection of the sign and use the odd Hermite
+terms of $B$ beyond degree one, whose squared norm is at most $J/D_4$.
+It follows that
+\[
+ \sqrt{2/\pi}\,0.41-\sqrt{(1-2/\pi)0.03/D_4}
+ \le (1-\|A\|)/\sqrt q .
+\]
+The left side exceeds $0.09$ whereas the right side is below $0.07$
+by the bound on $\|A\|$.
+
+\paragraph{Charging the higher modes.}
+For $x>0$ take $f(X)=\operatorname{sgn}(X)(|X|-x)_+$ and write
+$p=\phi(x)$, $T=\Pr(X>x)$. Its first and third normalized Hermite
+coefficients are $2T$ and $2xp/\sqrt6$ by integration by parts.
+Its absolute mean is $2(p-xT)$ and its second moment is
+$2((1+x^2)T-xp)$. Test $B$ along $C/\sqrt q$ against $f$.
+The result is at most $\E|f|$. Its linear contribution is $2T\sqrt q$.
+Since the degree $k-1$ coefficient of $B$ has squared norm $w_k$,
+weighted Cauchy--Schwarz on the remaining odd terms gives
+\[
+ \frac Jq\ge
+ \frac{[2T-2(p-xT)/\sqrt q]_+^2}
+ {(\E f^2-4T^2)/D_6+(2x^2p^2/3)(1/D_4-1/D_6)} .
+\]
+This bound increases with $q$ for each fixed $x$.
+
+\paragraph{Testing a whole interval.}
+For $q\in[q_0,q_1]$ use the preceding bound at $q_0$ to obtain an
+upper bound $l$ on $\ell$. A negative $l$ excludes the interval.
+Otherwise choose $t>0$ and $u\in[0,1]$, and put
+\[
+ a_0=1-(1+l)q_1,\quad
+ h_0=\min\left\{u\sqrt{a_0q_0},
+ \sqrt{(1-2l)q_0[1-(2+3l)q_1]_+/2}\right\}.
+\]
+A necessary condition is
+\begin{equation}\label{eq:direction}
+ a_0+t^2q_0+2t\left(uh_0+\sqrt{(1-u^2)(a_0q_0-h_0^2)}\right)
+ \le \left(\E\sqrt{1+2tuX+t^2X^2}\right)^2 .
+\end{equation}
+To see this, reflect $X$ if needed so $H_0=A^\top C\ge0$.
+For unit directions $e,f$ with $e^\top f=u$,
+$A^\top e+t C^\top f\le\E\|e+tXf\|$.
+If $H_0\le u\|A\|\sqrt q$, maximize the left side over simultaneous
+rotations, choosing the relative angle nearest that of $A,C$.
+Squaring gives the left expression in~\eqref{eq:direction} with
+$\|A\|^2,q,H_0$ in place of $a_0,q_0,h_0$. The cross term increases
+in $H_0$ up to $u\|A\|\sqrt q$, so first lower $H_0$ to $h_0$,
+then lower $\|A\|^2,q$. Otherwise align both directions with $A,C$.
+Their cosine exceeds $u$, decreasing the right side by averaging
+the two signs of $X$, while the aligned left side dominates the
+displayed one by Cauchy--Schwarz.
+
+The rational certificate \texttt{scripts/check\_projection.py} excludes
+all 490 intervals $[i,i+1]/1000$, $10\le i<500$. Its table supplies
+one triple $(x,t,u)$ per range. It rounds square roots outwards,
+integrates chords of the convex norm on $[-6,6]$ with mesh $1/32$,
+and bounds the tails by $1+t|X|$. Gaussian integrals are enclosed
+using the degree 94 and 95 Taylor polynomials in $-X^2/2$ for the
+exponential and a Machin formula enclosure for $\pi$. Every interval
+contradicts the necessary conditions, proving the claim.
+\end{proof}
