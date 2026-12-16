@@ -1,23 +1,12 @@
 #!/usr/bin/env python3
-"""Exact rational verification of the all-dimension Lyapunov-Schmidt tricritical theorem.
+"""Exact rational checks for the quartic reduction in paper/tricritical.tex.
 
-Verifies over exact rational arithmetic (fractions.Fraction):
-1. In the unnormalized 2D Hermite basis, for v = e_{2,1} = (xy, 1-x^2),
-   every divergence-free basis field e_{p,q} = (He_{p-1}(x) He_q(y), -He_p(x) He_{q-1}(y))
-   with p+q <= 7 has ZERO fourth-order coupling with v at s = rho_*(r),
-   EXCEPT the unique block (p, q) = (2, 2).
-   (Higher blocks p+q >= 8 have identically zero coupling by degree bounds:
-    D_v v has degree 3 and D_v increases total degree by at most 1 and decreases by at most 3,
-    so B(v, D_v e_{p,q}) = 0 whenever deg(e_{p,q}) > 5, i.e. p+q >= 7.)
-2. For all divergence-free fields W = e_{p,q}, the commutator [v, W] satisfies B(v, [v, W]) = 0
-   at s = rho_*(r) (since v lies in the kernel of B on divergence-free fields).
-3. Optimizing the unique active mode (2, 2) reproduces the exact rational formula
-      C_max(r) = r^2 (1 - r^2) (-2r^2 + 11r - 8) / (2 (2 - r)^2 (2(1 + a) + 2r - 1))
-   at six distinct rational values of r (certifying the rational-function identity by
-   clearing denominators and matching degree).
-4. Exact rational bracket for the tricritical root r_tri = (11 - sqrt(57))/4:
-      862541/1000000 < r_tri < 862542/1000000,
-   with C_max(r) < 0 below r_tri and C_max(r) > 0 above r_tri.
+For fixed W, L(W) only uses the eigenvalues on degrees at most three:
+the first argument of each B is v or D_v v. After multiplying by
+(2-r)^3, every r^i a^j with i+j <= 3 becomes a polynomial of degree
+i+2j+3-j <= 6. Seven distinct zeros prove each inactive coupling vanishes.
+The active block formula is derived analytically in paper/quartic.tex.
+The sampled optimum comparisons are regression checks for that formula.
 """
 from fractions import Fraction
 import math
@@ -104,6 +93,7 @@ def main():
         Fraction(19, 20),
     ]
 
+    assert len(set(test_rs)) >= 7
     for r in test_rs:
         a = r * (2 * r - 1) / (2 - r)
         assert inner_B(v, v, r, a) == 0, f"v not in kernel at r={r}"

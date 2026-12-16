@@ -13,7 +13,7 @@ import math
 from pathlib import Path
 import numpy as np
 
-from check_ck_sigreg import GeluMLP, whiten_loss_grad, gaussian_sigreg_grad, ck_loss_grad
+from check_ck_sigreg import GeluMLP, whiten_loss_grad, gaussian_sigreg_grad, ck_loss_grad, ck_diagnostic
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
@@ -127,7 +127,7 @@ def train_and_eval_4d(rhos, mode, seed=0, steps=1500, batch_size=1024, ck_weight
     tH0, _ = mlp.forward(tx0)
     tH1, _ = mlp.forward(tx1)
     tH2, _ = mlp.forward(tx2)
-    ck_val, _, _, _ = ck_loss_grad(tH0, tH1, tH2)
+    ck_val = ck_diagnostic(tH0, tH1, tH2)
     return dict(
         seed=seed,
         rhos=rhos,

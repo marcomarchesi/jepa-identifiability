@@ -104,17 +104,40 @@ def gaussian_sigreg_grad(H, dirs, t_grid, w_grid, tre):
     return dP @ dirs
 
 
-def ck_loss_grad(H0, H1, H2):
-    """Exact symmetrized Two-Step Chapman-Kolmogorov defect:
-       L_CK(h, A) = E[||Th - A h||^2] >= 0 with Envelope-Theorem ridge A.
-    """
+CK_RIDGE = 1e-4
+
+
+def _ck_fit(H0, H1, H2):
+    """Fit A to both directions and evaluate the empirical residual without ridge."""
     B, m = H0.shape
     H0c = H0 - np.mean(H0, axis=0, keepdims=True)
     H1c = H1 - np.mean(H1, axis=0, keepdims=True)
     H2c = H2 - np.mean(H2, axis=0, keepdims=True)
-    Sig = (H0c.T @ H0c + H2c.T @ H2c) / (2.0 * B) + 1e-4 * np.eye(m)
+    Sig = (H0c.T @ H0c + H2c.T @ H2c) / (2.0 * B) + CK_RIDGE * np.eye(m)
     C10 = (H1c.T @ H0c + H1c.T @ H2c) / (2.0 * B)
     A = np.linalg.solve(Sig, C10.T).T
+    loss = float(
+        np.mean(np.sum(H0c * H2c, axis=1))
+        - np.mean(np.sum(H1c * ((H0c + H2c) @ A.T), axis=1))
+        + 0.5 * np.mean(np.sum((H0c @ A.T) ** 2 + (H2c @ A.T) ** 2, axis=1))
+    )
+    return loss, A, H0c, H1c, H2c
+
+
+def ck_diagnostic(H0, H1, H2):
+    """Held-out statistic at the ridge fit, excluding the training penalty."""
+    return _ck_fit(H0, H1, H2)[0]
+
+
+def ck_loss_grad(H0, H1, H2):
+    """Minimized symmetrized empirical objective and its envelope gradient.
+
+    The ridge term makes A stationary for this objective. Finite batches can
+    yield negative values even when the population identity holds.
+    """
+    residual, A, H0c, H1c, H2c = _ck_fit(H0, H1, H2)
+    loss = residual + CK_RIDGE * float(np.sum(A * A))
+    B = len(H0)
     AtA = A.T @ A
     dH0c = (1.0 / B) * (H2c - H1c @ A + H0c @ AtA)
     dH2c = (1.0 / B) * (H0c - H1c @ A + H2c @ AtA)
@@ -122,11 +145,6 @@ def ck_loss_grad(H0, H1, H2):
     dH0 = dH0c - np.mean(dH0c, axis=0, keepdims=True)
     dH1 = dH1c - np.mean(dH1c, axis=0, keepdims=True)
     dH2 = dH2c - np.mean(dH2c, axis=0, keepdims=True)
-    loss = float(
-        np.mean(np.sum(H0c * H2c, axis=1))
-        - np.mean(np.sum(H1c * ((H0c + H2c) @ A.T), axis=1))
-        + 0.5 * np.mean(np.sum((H0c @ A.T) ** 2 + (H2c @ A.T) ** 2, axis=1))
-    )
     return loss, dH0, dH1, dH2
 
 
@@ -196,7 +214,7 @@ def train_and_eval(rhos, mode, seed=0, steps=1200, batch_size=1024, ck_weight=15
     tH0, _ = mlp.forward(tz0)
     tH1, _ = mlp.forward(tz1)
     tH2, _ = mlp.forward(tz2)
-    ck_val, _, _, _ = ck_loss_grad(tH0, tH1, tH2)
+    ck_val = ck_diagnostic(tH0, tH1, tH2)
     return dict(seed=seed, rhos=rhos, method=mode, r2=r2.tolist(), ck_defect=ck_val)
 
 

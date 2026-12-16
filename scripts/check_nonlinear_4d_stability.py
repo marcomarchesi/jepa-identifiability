@@ -1,16 +1,10 @@
 #!/usr/bin/env python3
-"""Reproducible 5-seed 4D online-batch & stability benchmark diagnosing the fixed-16k gap.
+"""Five-seed online comparison and supervised-initialization stability test.
 
-Tests why the fixed-16,384 multi-epoch 4D run in check_nonlinear_4d.py stalled at median
-fast R^2 = 0.5217 despite Corollary cor:ck_coupled_nonlinear predicting 100% population recovery:
-because the empirical two-step estimator L_hat_CK is an indefinite quadratic form in (H0, H1, H2),
-multi-epoch reuse of 16,384 triples allows a width-64 MLP to memorize sample triples and drive
-training L_hat_CK strictly negative while test L_CK stays ~0.05.
-
-When trained with fresh online batches (same width-64 MLP, same 32 S^3 slices, same 1,500 steps
-and hyperparameters—eliminating triple memorization without changing model capacity or slicing):
-  1. Random-init 5-seed benchmark (VICReg, SIGReg, CK-SIGReg)
-  2. True-solution stability 5-seed test (initializing near g^{-1} and releasing unsupervised)
+Fresh triples change data volume as well as reuse. This comparison cannot
+attribute the fixed-data gap to memorization alone. Random initialization
+uses 1,500 updates. Near-inverse initialization uses 1,200 unsupervised
+updates after supervised pretraining and a smaller learning rate.
 
 Writes results/ck_nonlinear_4d_online.json and paper/ck_nonlinear_4d_online.tex.
 """
@@ -19,7 +13,7 @@ import math
 from pathlib import Path
 import numpy as np
 
-from check_ck_sigreg import GeluMLP, whiten_loss_grad, gaussian_sigreg_grad, ck_loss_grad
+from check_ck_sigreg import GeluMLP, whiten_loss_grad, gaussian_sigreg_grad, ck_loss_grad, ck_diagnostic
 from check_nonlinear_4d import sample_coupled_4d_triples
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
@@ -42,7 +36,7 @@ def eval_4d_mlp(mlp, rhos, rng):
     tH0, _ = mlp.forward(tx0)
     tH1, _ = mlp.forward(tx1)
     tH2, _ = mlp.forward(tx2)
-    ck_val, _, _, _ = ck_loss_grad(tH0, tH1, tH2)
+    ck_val = ck_diagnostic(tH0, tH1, tH2)
     kurt = float(np.mean(np.mean(feat ** 4, axis=0) - 3.0))
     return dict(
         r2_eigen=r2_eigen.tolist(),

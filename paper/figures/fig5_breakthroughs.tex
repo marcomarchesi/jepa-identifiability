@@ -24,7 +24,7 @@
     ymin=0.00, ymax=1.00,
     xlabel={Slow persistence $\rho_1$},
     ylabel={Fast persistence $\rho_2$},
-    title={\textbf{(a) Global phase diagram \& total collapse}},
+    title={\textbf{(a) Recovery bounds and witnesses}},
     title style={font=\small},
     label style={font=\small},
     tick label style={font=\footnotesize},
@@ -54,11 +54,11 @@
     % Shade improvement strip between 2r^2-r and u(r)
     \addplot[cUnif!20, forget plot] fill between[of=half and unif];
 
-    % Certified Hilbert total-collapse region
+    % Rectangles from the two certified slow-only witnesses
     \addplot[cHilb, thick, fill=cHilb!18, fill opacity=0.6] coordinates {
-      (0.90, 0.00) (0.90, 0.14) (0.93, 0.23) (0.95, 0.31) (0.97, 0.426) (0.99, 0.518) (1.00, 0.57) (1.00, 0.00)
+      (0.97, 0) (0.97, 0.40) (0.99, 0.40) (0.99, 0.50) (1, 0.50) (1, 0)
     } -- cycle;
-    \addlegendentry{Hilbert $I(h;z_2)=0$}
+    \addlegendentry{Blind witness}
 
     % Exact tricritical point star at (0.862541, 0.549834)
     \addplot[only marks, mark=star, mark size=4.2pt, color=black, fill=yellow!90!orange, thick]
@@ -70,8 +70,6 @@
       coordinates {(0.97, 0.15) (0.97, 0.40) (0.99, 0.50)};
 
     % Annotations with clean placement
-    \node[font=\scriptsize, text=cSig!85!black, rotate=46] at (axis cs:0.69, 0.16) {supercritical};
-    \node[font=\scriptsize, text=cSig!85!black, rotate=66] at (axis cs:0.935, 0.72) {subcrit.};
     \node[font=\scriptsize, text=cHilb!85!black, align=center] (hlab) at (axis cs:0.805, 0.14) {$(0.97,0.15)$\\$S>1.396$};
     \draw[->, cHilb!85!black, thick] (hlab.east) -- (axis cs:0.962, 0.15);
   \end{axis}

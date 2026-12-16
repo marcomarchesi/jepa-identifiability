@@ -41,7 +41,7 @@ Let $n \ge 2$ and let $H^{(n)} : [0,1] \to [0,1]^n$ be the $n$-dimensional Hilbe
   \;:=\; \Big(\Phi^{-1}\!\big(H^{(n)}_1(\Phi(z_1))\big), \dots, \Phi^{-1}\!\big(H^{(n)}_n(\Phi(z_1))\big)\Big).
   \label{eq:hhilb}
 \end{equation}
-Then:
+Redefine the output as zero on the null set where any quantile is infinite. Then
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
   \item \textbf{Zero population \SIGReg loss:} $(h_{\mathrm{Hilb}})_\# \gamma_n = \gamma_n$ identically.
   \item \textbf{Total nonlinear collapse:} $h_{\mathrm{Hilb}}(Z)$ is independent of $(Z_2, \dots, Z_n)$, so the mutual information vanishes identically: $I\big(h_{\mathrm{Hilb}}(Z);\, (Z_2, \dots, Z_n)\big) = 0$. Every pair of world states $(z_1, z_{2:n})$ and $(z_1, z'_{2:n})$ collides to zero latent distance (Lean: \texttt{hilbert\_total\_collapse\_blindness}).
@@ -53,6 +53,13 @@ Then:
   \end{itemize}
 \end{enumerate}
 \end{theorem}
+
+In two dimensions the finite witnesses certify both shaded rectangles in
+Figure~\ref{fig:breakthroughs}. For each fixed slow-only witness,
+$S(r)/r=\sum_{k\ge1}p_k r^{k-1}$ is nondecreasing. Thus $S(r_0)>r_0+s_0$
+implies $S(r)>r+s$ whenever $r\ge r_0$ and $s\le s_0$.
+Use $(r_0,s_0)=(0.97,0.40)$ and $(0.99,0.50)$.
+These are sufficient regions for existence, not optimality claims.
 \begin{proof}
 (1) Since $\Phi(z_1) \sim \mathrm{Unif}[0,1]$ and $H^{(n)}$ pushes $\mathrm{Leb}_1$ to $\mathrm{Leb}_n$, applying $\Phi^{-1}$ coordinatewise pushes $\mathrm{Leb}_n$ to $\gamma_n$, so $(h_{\mathrm{Hilb}})_\# \gamma_n = \gamma_n$.
 (2) Immediate because~\eqref{eq:hhilb} depends only on $z_1$, which is independent of $(z_2,\dots,z_n)$ under $\gamma_n$.

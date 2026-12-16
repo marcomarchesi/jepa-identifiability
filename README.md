@@ -20,13 +20,15 @@ Self-supervised world models like **JEPA** and **LeJEPA** learn representations 
 
 ## Key Results at a Glance
 
+**Open question.** The exact single-time global threshold remains unknown. At $r=0.90$, $s=0.660$ remains unresolved and $s=0.680$ guarantees linear recovery. The two-step CK result concerns a different objective.
+
 | Result | Summary | Where to Verify |
 |---|---|---|
-| **Exact Failure Boundaries** | Whitening fails below $\rho_n < \rho_1^2$; exact single-time SIGReg admits a smooth Gaussian-preserving flow with positive second variation in every dimension iff $\rho_n < \rho_*(\rho_1) = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$. | [Paper §3–4](paper/jepa_identifiability.tex) · [Lean](lean/JepaIdentifiability.lean) |
-| **Exact Tricritical Point** | $r_{\mathrm{tri}} = (11-\sqrt{57})/4 \approx 0.8625$ is the exact 4th-order threshold across all smooth $\gamma_n$-preserving flows in $\mathbb{R}^n$: supercritical below, subcritical above (beating linear alignment past $\rho_*$). | [tricritical.tex](paper/tricritical.tex) · [check_tricritical.py](scripts/check_tricritical.py) |
+| **Whitening and Hessian boundaries** | Whitening fails below $\rho_n < \rho_1^2$; exact single-time SIGReg admits a smooth Gaussian-preserving flow with positive second variation in every dimension iff $\rho_n < \rho_*(\rho_1) = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$. | [Paper §3–4](paper/jepa_identifiability.tex) · [Lean](lean/JepaIdentifiability.lean) |
+| **Exact Tricritical Point** | $r_{\mathrm{tri}} = (11-\sqrt{57})/4 \approx 0.8625$ marks the sign change of the optimal fourth-order coefficient on the Hessian boundary for simple extreme persistences and Gaussian-preserving paths with a third-order $L^2$ expansion along the normalized critical tangent. | [tricritical.tex](paper/tricritical.tex) · [check_tricritical.py](scripts/check_tricritical.py) |
 | **Uniform Analytic Global Curve** | In 2D, exact single-time SIGReg globally recovers the linear state above $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1)+\frac{1}{5}\rho_*(\rho_1)$ across all $\rho_1 \in (\frac{1}{2}, 1)$. At $\rho_1=0.90$, $0.654566 < \theta(0.90) \le 0.667$. | [uniform_curve.tex](paper/uniform_curve.tex) · [check_uniform_curve.py](scripts/check_uniform_curve.py) |
 | **Total Collapse Under Zero SIGReg** | Using the $n$D Hilbert space-filling curve, $h_{\mathrm{Hilb}}(z) = \Phi^{-1}(H^{(n)}(\Phi(z_1)))$ has **zero SIGReg loss** and **zero mutual information** $I(h; Z_{2:n})=0$, yet beats linear alignment in 2D & 3D (approaching $n$ as $\rho_1 \to 1$). | [hilbert.tex](paper/hilbert.tex) · [check_hilbert.py](scripts/check_hilbert.py) |
-| **Passive Fix: `CK-SIGReg`** | Combining single-time SIGReg with the observable two-step Chapman–Kolmogorov / Koopman subspace-closure defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h_0, h_2\rangle] - \|\mathbb{E}[h_1 h_0^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$ gives population global linear recovery in every $n \ge 2$ without actions or encoder-invertibility assumptions (for either identity or learned linear predictors), extending to coupled reversible worlds observed through an invertible nonlinear map $x = g(z)$. | [ck_global.tex](paper/ck_global.tex) · [check_ck_sigreg.py](scripts/check_ck_sigreg.py) |
+| **Passive Fix: `CK-SIGReg`** | Combining single-time SIGReg with the observable two-step Chapman–Kolmogorov / Koopman subspace-closure defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h_0, h_2\rangle] - \|\mathbb{E}[h_1 h_0^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$ at zero defect or with sufficiently large penalty gives global recovery in reversible Gaussian OU models in every $n \ge 2$ without actions or encoder-invertibility assumptions (for either identity or learned linear predictors), extending to coupled reversible worlds observed through an invertible nonlinear map $x = g(z)$. | [ck_global.tex](paper/ck_global.tex) · [check_ck_sigreg.py](scripts/check_ck_sigreg.py) |
 | **Non-Gaussian Pearson Worlds** | Bounded Uniform/Legendre diffusions widen linear stability from $\rho_1^2$ to the cubic band $\rho_1^3$; matched non-Gaussian marginals restrict rotational ambiguity to permutations. | [Paper §5](paper/jepa_identifiability.tex) · [Lean](lean/JepaIdentifiability.lean) |
 
 **Relation to SFA / TICA / VAMP / Koopman literature:** Classical transfer-operator methods (SFA, TICA, VAMP/VAMPnets) and Koopman-invariant subspace penalties ($\mathcal{R}_{\mathrm{CK}} = 0$) *alone* still select nonlinear slow harmonics like $(z_1, H_2(z_1))$, which form an exact Koopman-invariant subspace. Conversely, single-time Gaussian matching (`SIGReg`) *alone* allows non-invariant folds and Hilbert space-filling collapse. `CK-SIGReg` shows that combining Koopman subspace closure with Gaussian marginal tails eliminates both failure modes simultaneously—and at zero defect does not depend on fixing the predictor to the identity.
@@ -49,10 +51,11 @@ Both the fold $h_{\mathrm{fold}}$ (above) and the $n$-dimensional Hilbert space-
 
 | Benchmark | Whitening (`VICReg`) | Single-Time `SIGReg` | **`CK-SIGReg` (ours)** | Data |
 |---|---:|---:|---:|---|
+| 2D Phase II $(0.88, 0.70)$ — median $R^2(z_2)$ | 0.9857 | **0.9961** | 0.9422 | [ck_heldout.json](results/ck_heldout.json) |
 | 2D Phase III $(0.93, 0.45)$ — median $R^2(z_2)$ | `0.3679` | `0.8963` (min `0.22`) | **`0.9668`** (min `0.90`) | [ck_heldout.json](results/ck_heldout.json) |
 | 2D Extreme Phase III $(0.97, 0.15)$ — median $R^2(z_2)$ | `-0.0016` | `0.1719` | **`0.9173`** (max `0.97`) | [ck_heldout.json](results/ck_heldout.json) |
 | 4D Coupled + Nonlinear Obs $x = g(z)$ (fixed 16k, 94 epochs) — median fast $R^2$ | `0.0004` | `0.1604` | **`0.5217`** (max `0.78`) | [ck_nonlinear_4d.json](results/ck_nonlinear_4d.json) |
-| 4D Coupled + Nonlinear Obs $x = g(z)$ (fresh online batches) — median fast $R^2$ | `0.0001` | `0.2084` | **`0.9788`** (4/5 seeds `0.97–0.98`) | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
+| 4D Coupled + Nonlinear Obs $x = g(z)$ (fresh online batches) — median fast $R^2$ | `0.0001` | `0.2084` | **`0.9788`** (four seeds 0.969–0.984, one 0.490) | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
 | 4D True-Inverse Stability (initialized at $g^{-1}$, online) — median fast $R^2$ | `0.9452` | `0.9804` | **`0.9939`** (all 5: `0.993–0.995`) | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
 
 ---
@@ -60,7 +63,8 @@ Both the fold $h_{\mathrm{fold}}$ (above) and the $n$-dimensional Hilbert space-
 ## Scope, Limitations, and What Lean Verifies
 
 - **Theoretical setting:** Population-level reversible Gaussian and Pearson diffusions with matched latent dimension. The single-time SIGReg phase diagram uses a fixed identity predictor; zero-defect `CK-SIGReg` holds equally for identity or learned linear predictors, while learned *nonlinear* predictors and non-reversible dynamics remain open.
-- **Empirical scope & finite-sample CK indefiniteness:** All experiments are controlled synthetic 2D/4D MLP benchmarks (not real video or robotics datasets). In 4D nonlinear observations, comparing fixed-16k multi-epoch training (`0.5217` median fast $R^2$) against fresh online batches (`0.9788` median fast $R^2$, and `0.9939` stability from the true inverse with the exact same width-64 MLP and 32 $S^3$ slices) confirms Corollary 12 while revealing an important practical caveat: because the empirical two-step estimator $\hat{\mathcal{L}}_{\mathrm{CK}}$ is an indefinite quadratic form on a small fixed dataset, multi-epoch reuse can overfit training triples to negative $\hat{\mathcal{L}}_{\mathrm{CK}}$.
+- **Empirical scope.** These are synthetic 2D and 4D experiments. In the weakest online 4D run the two fast modes scored 0.9172 and 0.0620. The near-inverse stability experiment uses supervised initialization. Changing from a fixed dataset to fresh batches also increases data volume.
+- **Estimator.** The centered two-direction training objective includes a ridge charge of $10^{-4}\|A\|_F^2$. The held-out CK diagnostic excludes this charge at a fresh ridge fit. Either can be negative on finite batches. See [gradient checks](scripts/check_ck_gradient.py).
 - **Exact scope of Lean 4.37 (`lean/JepaIdentifiability.lean`):** The standalone, **Mathlib-free** Lean file checks **31 ordered-field algebraic declarations** (eigenvalue inequalities, quartic/tricritical polynomial factorizations, uniform-curve budget ratios, and spectral-defect identities; zero `sorry`, standard axioms only). It does **not** formalize measure theory, Gaussian integrals, mutual information, or infinite-dimensional optimization—those analytic arguments are proved in the PDF and complemented by exact rational interval scripts in `scripts/`.
 
 ---
@@ -72,6 +76,7 @@ Tested with Python 3.12, Lean 4.37.0 (via Elan), and TeX Live (`latexmk` + `pgfp
 ```sh
 python3 -m venv .venv && source .venv/bin/activate
 python -m pip install -r requirements.txt
+node scripts/check_phase.cjs  # Optional website regression checks
 make check       # Runs Lean 4.37 algebraic audit + exact rational certificates
 make paper       # Rebuilds figures and paper/jepa_identifiability.pdf
 make reproduce   # Retrains all MLP benchmarks, regenerates tables/figures/PDF

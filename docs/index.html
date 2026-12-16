@@ -324,7 +324,7 @@
     .tag-purple { background: #f3e8ff; color: #7e22ce; }
     .tag-blue { background: #dbeafe; color: #1d4ed8; }
 
-    /* Code box for 3-line CK-SIGReg */
+    /* Code box for CK-SIGReg */
     .code-card {
       background: #111827;
       color: #e5e7eb;
@@ -499,7 +499,7 @@
     <div class="container">
       <h1 class="publication-title">When Does LeJEPA Lose Fast Variables?</h1>
       <p class="tldr-lead">
-        Self-supervised world models trained to predict the future can hit <strong>zero collapse loss</strong> while silently <strong>deleting fast-moving variables</strong>. In multi-timescale Markov worlds, we map exactly when this happens—and combine single-time Gaussianity with a <strong>two-step Koopman / Chapman–Kolmogorov check (CK-SIGReg)</strong> to restore fast variables.
+        Self-supervised world models trained to predict the future can hit <strong>zero collapse loss</strong> while silently <strong>deleting fast-moving variables</strong>. In multi-timescale Markov worlds, we identify conditions for failure and recovery—and combine single-time Gaussianity with a <strong>two-step Koopman / Chapman–Kolmogorov check (CK-SIGReg)</strong> to restore fast variables.
       </p>
 
       <div class="publication-authors">
@@ -554,20 +554,20 @@
           <div class="trio-card bad" id="cardStd">
             <div class="trio-card-top">
               <span>2. Standard LeJEPA (SIGReg)</span>
-              <span class="tag tag-red" id="tagStd">WRIST BLIND</span>
+              <span class="tag tag-red" id="tagStd">WEAK TRACKING</span>
             </div>
-            <p id="descStd">Hits <strong>zero Gaussian loss</strong>, yet trades the fast wrist for a nonlinear echo of the slow cart. The wrist goes invisible!</p>
+            <p id="descStd">The illustrated signal mainly echoes the slow cart and tracks little of the fast wrist motion.</p>
           </div>
           <div class="trio-card good">
             <div class="trio-card-top">
               <span>3. CK-SIGReg (Our Fix)</span>
-              <span class="tag tag-teal">FULL RECOVERY</span>
+              <span class="tag tag-teal">STRONG TRACKING</span>
             </div>
-            <p>Checks a single <strong>2-step jump</strong> (<span class="mono">t → t+2</span>). Both the slow cart and fast wrist lock onto reality.</p>
+            <p>Checks a single <strong>2-step jump</strong> (<span class="mono">t → t+2</span>). In this illustration, both signals track the motion.</p>
           </div>
         </div>
         <p class="caption">
-          <strong>Conceptual analogy:</strong> The robot cart and wrist illustrate a two-timescale system (slow base $z_1$ + fast angle $z_2$). All theory and experiments in the paper evaluate controlled synthetic Gaussian/Pearson diffusions and 2D/4D MLP benchmarks rather than physical robotics data.
+          <strong>Conceptual analogy:</strong> The traces are scripted. Scores come from separate synthetic 2D experiments (five-seed medians). The cart and wrist illustrate a two-timescale system (slow base $z_1$ + fast angle $z_2$). All theory and experiments in the paper evaluate controlled synthetic Gaussian/Pearson diffusions and 2D/4D MLP benchmarks rather than physical robotics data.
         </p>
       </div>
 
@@ -579,10 +579,10 @@
         </div>
         <div class="stat-card">
           <div class="stat-num" style="color:var(--ck-dark);">97.9%</div>
-          <div class="stat-lbl">4D nonlinear fast-mode $R^2$ with online batches (<span class="mono">0.98</span> vs <span class="mono">0.21</span>)</div>
+          <div class="stat-lbl">Median 4D nonlinear fast-mode $R^2$ with online batches (<span class="mono">0.98</span> vs <span class="mono">0.21</span>)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num" style="color:var(--unif);">3 Lines</div>
+          <div class="stat-num" style="color:var(--unif);">3 Frames</div>
           <div class="stat-lbl">Observable two-step Koopman / CK defect—no actions or density model</div>
         </div>
         <div class="stat-card">
@@ -598,7 +598,7 @@
     <div class="container">
       <h2>Why This Paper Matters</h2>
       <p class="section-lead">
-        Joint-Embedding Predictive Architectures (JEPAs) learn representations by making consecutive moments in time look similar. That simple objective hides a subtle shortcut—and our paper solves it.
+        Joint-Embedding Predictive Architectures (JEPAs) learn representations by making consecutive moments in time look similar. In reversible Gaussian models, an additional two-step check can prevent a shortcut that discards fast variables.
       </p>
 
       <div class="benefit-grid">
@@ -620,9 +620,9 @@
 
         <div class="benefit-card">
           <div class="benefit-icon" style="background:#dbeafe;color:#1d4ed8;">★</div>
-          <h3>Exact Phase Map + Reproducible Checks</h3>
+          <h3>Recovery Bounds and Reproducible Checks</h3>
           <p>
-            We derive exact phase boundaries, the fourth-order tricritical point, and a space-filling "total blindness" trap—backed by analytic proofs in the PDF, exact rational certificates in Python, and <strong>31 Lean 4.37 algebraic kernel checks</strong>.
+            We derive exact whitening and Hessian boundaries, the fourth-order tricritical point, and a space-filling "total blindness" trap—backed by analytic proofs in the PDF, exact rational certificates in Python, and <strong>31 Lean 4.37 algebraic kernel checks</strong>.
           </p>
         </div>
       </div>
@@ -687,10 +687,10 @@
     </div>
   </section>
 
-  <!-- 5. THE 3-LINE FIX: CK-SIGREG -->
+  <!-- 5. CK-SIGREG -->
   <section class="section section-alt" id="fix">
     <div class="container">
-      <h2>The 3-Line Fix: CK-SIGReg</h2>
+      <h2>CK-SIGReg from Three Frames</h2>
       <p class="section-lead">
         How do you catch a clever fake without knowing the ground truth? Watch <strong>three consecutive frames</strong> ($t, t+1, t+2$). Real linear dynamics obey the same transition rule over 1 step and 2 steps—folded fakes don't.
       </p>
@@ -739,16 +739,19 @@
 
         <div>
           <div class="code-card">
-<span class="cm"># Drop-in CK-SIGReg penalty on any batch (h0, h1, h2)</span>
-<span class="cm"># h0, h1, h2: [batch, dim] whitened embeddings at t, t+1, t+2</span>
-<span class="kw">A</span>  = (h1.T @ h0) / batch_size       <span class="cm"># 1-step cross-covariance</span>
-<span class="kw">S2</span> = (h0 * h2).sum(dim=-1).mean()   <span class="cm"># 2-step alignment</span>
-<span class="hi">ck_defect</span> = S2 - (A ** 2).sum()     <span class="cm"># Exact E‖Th − Ah‖² ≥ 0</span>
-
-loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
+<span class="cm"># NumPy benchmark, centered B × d batches</span>
+x, y, z = [h - h.mean(0) for h in (h0, h1, h2)]
+B, d = x.shape
+G = (x.T @ x + z.T @ z) / (2 * B)
+C = y.T @ (x + z) / (2 * B)
+A = np.linalg.solve(G + 1e-4 * np.eye(d), C.T).T
+<span class="hi">ck_loss</span> = (x * z).sum() / B - (A * C).sum()
+<span class="cm"># Minimized ridge objective. Can be negative.</span>
           </div>
           <p style="font-size:0.9rem;color:var(--muted);margin-top:12px;margin-bottom:0;">
-            <strong>Population Theorem (Reversible Gaussian Worlds):</strong> In every dimension $n \ge 2$ and for any persistence gap, combining single-time SIGReg with the Koopman / Chapman–Kolmogorov defect <span class="mono">ck_defect</span> identifies the linear state up to rotation—<strong>without assuming encoder invertibility</strong>, for either an identity or learned linear predictor, and extending to coupled worlds under an invertible nonlinear observation map $x = g(z)$.
+            This NumPy example evaluates the minimized batch objective. The <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/scripts/check_ck_sigreg.py">training code</a> differentiates the full ridge objective and excludes the ridge charge from the held-out statistic. Nonnegativity holds in the population identity under reversibility.
+          </p>
+          <p><strong>Population guarantee.</strong> In reversible Gaussian OU worlds with matched dimension and exact Gaussian matching, zero CK defect forces linear recovery up to rotation or reflection. A sufficiently large finite penalty ensures the same global optimum for identity and learned linear predictors. The proof gives no universal training weight.
           </p>
         </div>
       </div>
@@ -830,8 +833,7 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
       </div>
 
       <div style="margin-top:16px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:0.88rem;color:var(--muted);">
-        <strong style="color:#111827;">Scope &amp; Fixed-Dataset Caveat:</strong>
-        Our theory establishes <em>population</em> identifiability for reversible Gaussian/Pearson diffusions with matched latent dimension (without assuming encoder invertibility; Corollary 13 proves CK-SIGReg holds for both fixed-identity and learned linear predictors, while learned nonlinear predictors and real video/robotics datasets remain open). On a small fixed 4D training set (16,384 triples reused for ~94 epochs), empirical $\hat{\mathcal{L}}_{\mathrm{CK}}$ is an indefinite quadratic form that a width-64 MLP can overfit to negative training values, dropping median fast $R^2$ to <span class="mono">52.2%</span> (still 3.3× above SIGReg's <span class="mono">16.0%</span>). Switching to fresh online batches with identical capacity and slicing eliminates triple memorization and lifts median 4D fast-mode recovery to <strong style="color:#111827;">97.9%</strong> (4/5 seeds <span class="mono">96.9%–98.4%</span>; true-inverse stability <span class="mono">99.4%</span> across all 5 seeds).
+        <strong>What varies across runs.</strong> At $(0.88,0.70)$ in 2D the median fast $R^2$ was 94.2% for CK-SIGReg and 99.6% for single-time SIGReg. In 4D, CK-SIGReg reached median fast $R^2$ of 52.2% on 16,384 reused triples and 97.9% with fresh batches. Four online runs scored 96.9%–98.4%. The fifth scored <strong>49.0%</strong>, averaging 91.7% and 6.2% on the two fast modes. A separate stability test with supervised near-inverse initialization reached a median of 99.4%. Fresh sampling also changes data volume. The experiments do not isolate memorization as the cause. Learned nonlinear predictors and real video or robotics data remain open.
       </div>
     </div>
   </section>
@@ -846,10 +848,15 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
 
       <!-- Interactive Phase Diagram Explorer -->
       <details class="deep-dive" open>
-        <summary>Interactive Exact Phase Diagram &amp; Tricritical Point ($r_{\mathrm{tri}} \approx 0.8625$)</summary>
+        <summary>Interactive Recovery Bounds &amp; Tricritical Point ($r_{\mathrm{tri}} \approx 0.8625$)</summary>
         <div class="deep-body">
           <p style="font-size:0.92rem;color:var(--muted);margin-bottom:14px;">
-            Hover or click anywhere in the $(\rho_1, \rho_2)$ phase plane to inspect the exact thresholds for whitening ($\rho_1^2$), our uniform analytic global recovery curve $u(\rho_1)$, the all-dimension Hessian boundary $\rho_*(\rho_1)$, the fourth-order tricritical star $r_{\mathrm{tri}} = (11-\sqrt{57})/4$, and the certified Hilbert total-collapse zone.
+            Hover or click to explore single-time Gaussian matching in 2D. Blue and green indicate sufficient recovery regions. Red shows a strict improvement over linear alignment. Purple marks certified examples that can discard the fast coordinate completely. Between the Hessian and sufficient recovery curves, global optimality is generally unresolved. The star marks a fourth-order sign change on the Hessian curve.
+          </p>
+          <p>At $\rho_1=0.90$, the certified bracket is $0.654566 &lt; \theta(0.90)\le 0.667$. Inspect
+            <button type="button" data-phase="0.654566">0.654566</button>
+            <button type="button" data-phase="0.660">0.660</button>
+            <button type="button" data-phase="0.680">0.680</button>
           </p>
           <div class="two-col">
             <div>
@@ -881,7 +888,7 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
         <summary>Full Academic Abstract</summary>
         <div class="deep-body">
           <p style="text-align:justify;font-size:0.96rem;color:#2b2b2b;margin:0;">
-            Two encoders can agree up to rotation while both discard a physical variable. We study this failure in population temporal alignment with a fixed identity predictor. In an anisotropic $n$-dimensional Gaussian Ornstein–Uhlenbeck world with ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$, second-order whitening recovers the linear state precisely when $\rho_n > \rho_1^2$. Under exact single-time Gaussian matching (<strong>SIGReg</strong>), the identity admits a smooth Gaussian-preserving flow with positive second variation if and only if $\rho_n < \rho_*(\rho_1) := \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$ in every dimension $n \ge 2$. Yet the Hessian boundary is not the global boundary: by exact Lyapunov–Schmidt reduction across all smooth $\gamma_n$-preserving flows, we prove that $r_{\mathrm{tri}} = (11 - \sqrt{57})/4 \approx 0.862541$ is the exact fourth-order tricritical point separating supercritical ($\rho_1 < r_{\mathrm{tri}}$) from subcritical ($\rho_1 > r_{\mathrm{tri}}$) bifurcation. We derive a uniform closed-form analytic global recovery curve $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1) + \frac{1}{5}\rho_*(\rho_1)$ closing 20% of the gap to $\rho_*(\rho_1)$ for all $\rho_1 \in (\frac{1}{2}, 1)$, establish Strassen/Brenier optimal-transport duality for global maximizers, and prove that exact zero-loss single-time SIGReg still permits <em>total nonlinear information collapse</em> ($I(h; Z_{2:n}) = 0$) via $n$-dimensional Hilbert space-filling curves. To resolve passive identifiability globally without actions or encoder-invertibility assumptions, we introduce <strong>CK-SIGReg</strong>, combining single-time SIGReg with the observable two-step Chapman–Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta)h(z_0)^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$, and prove global linear recovery in every dimension $n \ge 2$ (for both fixed-identity and learned linear predictors) as well as for coupled reversible worlds observed through an invertible nonlinear map $x = g(z)$. Thirty-one Lean 4.37 declarations audit the algebraic core, and held-out multi-seed MLP experiments confirm that CK-SIGReg recovers fast variables where whitening, single-time SIGReg, and prior surrogates collapse.
+            Two encoders can agree up to rotation while both discard a physical variable. We study this failure in population temporal alignment with a fixed identity predictor. In an anisotropic $n$-dimensional Gaussian Ornstein–Uhlenbeck world with ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$, second-order whitening recovers the linear state precisely when $\rho_n > \rho_1^2$. Under exact single-time Gaussian matching (<strong>SIGReg</strong>), the identity admits a smooth Gaussian-preserving flow with positive second variation if and only if $\rho_n < \rho_*(\rho_1) := \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$ in every dimension $n \ge 2$. For simple extreme persistences and paths with a third-order $L^2$ expansion along the normalized critical tangent, the optimal fourth-order coefficient changes sign at $r_{\mathrm{tri}}=(11-\sqrt{57})/4$. For larger slow persistences, strict improvement persists just above the Hessian boundary. We derive a uniform closed-form analytic global recovery curve $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1) + \frac{1}{5}\rho_*(\rho_1)$ closing 20% of the gap to $\rho_*(\rho_1)$ for all $\rho_1 \in (\frac{1}{2}, 1)$, derive a convex-order reformulation and a necessary transport condition, and prove that exact zero-loss single-time SIGReg still permits <em>total nonlinear information collapse</em> ($I(h; Z_{2:n}) = 0$) via $n$-dimensional Hilbert space-filling curves. To resolve passive identifiability globally without actions or encoder-invertibility assumptions, we introduce <strong>CK-SIGReg</strong>, combining single-time SIGReg with the observable two-step Chapman–Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta)h(z_0)^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$, and prove global linear recovery at zero defect or sufficiently large penalty in every matched dimension $n \ge 2$ (for both fixed-identity and learned linear predictors) as well as for coupled reversible worlds observed through an invertible nonlinear map $x = g(z)$. Thirty-one Lean 4.37 declarations audit the algebraic core, and held-out multi-seed MLP experiments confirm that CK-SIGReg recovers fast variables where whitening, single-time SIGReg, and prior surrogates collapse.
           </p>
         </div>
       </details>
@@ -1002,8 +1009,9 @@ function rhoStar(r) { return r * (2 * r - 1) / (2 - r); }
 function halfspace(r) { return 2 * r * r - r; }
 function uniformCurve(r) { return 0.8 * halfspace(r) + 0.2 * rhoStar(r); }
 function cMax4(r) {
-  const f = 1 / (2 - r);
-  return (1 / 12) * r * (1 - r) * (r * r - 1) * (f * f) * (2 * r * r - 11 * r + 8) / (2 - r * r * (1 + r * r) * f);
+  const a = rhoStar(r);
+  return r*r*(1-r*r)*(-2*r*r+11*r-8) /
+    (2*(2-r)**2*(2*(1+a)+2*r-1));
 }
 const R_TRI = (11 - Math.sqrt(57)) / 4;
 
@@ -1143,7 +1151,7 @@ function drawRobotPanel(ctx, x0, y0, w, h, title, badgeText, badgeBg, badgeFg, c
   ctx.fillStyle = '#475569';
   ctx.fillText('Slow base (tracked)', waveX + 8, waveTop + 14);
   ctx.fillStyle = wristColor;
-  ctx.fillText(isBlind ? 'Fast wrist (LOST — echoes base!)' : 'Fast wrist (tracked)', waveX + 8, waveTop + 56);
+  ctx.fillText(isBlind ? 'Fast wrist (weak signal)' : 'Fast wrist (tracked)', waveX + 8, waveTop + 56);
 
   // Plot trails
   if (trail.length > 1) {
@@ -1213,12 +1221,12 @@ function stepRobotSim() {
     curTrue.s, curTrue.f * 1.25, trailTrue, '#ea580c', false);
 
   drawRobotPanel(rCtx, pad + pw + gap, pad, pw, ph,
-    'Standard LeJEPA', isExtreme ? 'R² = 0.17 (BLIND)' : 'R² = 0.99 (OK)',
+    'Standard LeJEPA', isExtreme ? 'R² = 0.17' : 'R² = 0.996',
     isExtreme ? '#fee2e2' : '#dcfce7', isExtreme ? '#b91c1c' : '#15803d',
     curStd.s, curStd.f * 1.25, trailStd, isExtreme ? '#dc2626' : '#16a34a', isExtreme);
 
   drawRobotPanel(rCtx, pad + 2 * (pw + gap), pad, pw, ph,
-    'CK-SIGReg (Ours)', isExtreme ? 'R² = 0.92 (FIXED)' : 'R² = 0.99 (OK)',
+    'CK-SIGReg (Ours)', isExtreme ? 'R² = 0.92' : 'R² = 0.94',
     '#ccfbf1', '#0f766e',
     curCk.s, curCk.f * 1.25, trailCk, '#0d9488', false);
 
@@ -1244,9 +1252,9 @@ document.querySelectorAll('[data-sim]').forEach(btn => {
     const isExt = simMode === 'extreme';
     document.getElementById('cardStd').className = isExt ? 'trio-card bad' : 'trio-card good';
     document.getElementById('tagStd').className = isExt ? 'tag tag-red' : 'tag tag-green';
-    document.getElementById('tagStd').textContent = isExt ? 'WRIST BLIND' : 'SAFE REGIME';
+    document.getElementById('tagStd').textContent = isExt ? 'WEAK TRACKING' : 'SAFE REGIME';
     document.getElementById('descStd').innerHTML = isExt
-      ? 'Hits <strong>zero Gaussian loss</strong>, yet trades the fast wrist for a nonlinear echo of the slow cart. The wrist goes invisible!'
+      ? 'The illustrated signal mainly echoes the slow cart and tracks little of the fast wrist motion.'
       : 'When slow and fast speeds are close, standard LeJEPA works cleanly and tracks both variables.';
   });
 });
@@ -1302,13 +1310,13 @@ const morphMeta = {
   fold: {
     title: '2. Exact-SIGReg Fold (Zero Gaussian Loss!)',
     desc: 'Single-frame SIGReg forces a perfect 2D Gaussian bell curve—so the encoder cheats by folding the positive and negative wrist angles together. Zero SIGReg loss, yet opposite states collide!',
-    law: ['PASSES (0.00 SIGReg LOSS)', 'tag-green'],
+    law: ['GAUSSIAN BY CONSTRUCTION', 'tag-green'],
     info: ['SIGN ERASED (COLLISION)', 'tag-red']
   },
   hilb: {
     title: '3. Hilbert Space-Filling Trap (Total Blindness)',
-    desc: 'Our strongest counterexample: a space-filling curve maps ONLY the slow variable across the entire 2D Gaussian plane. Zero SIGReg loss in every dimension, yet 100% of fast variables vanish.',
-    law: ['PASSES (0.00 SIGReg LOSS)', 'tag-purple'],
+    desc: 'The exact space-filling construction produces Gaussian outputs using only the slow coordinate. This 64-cell illustration approximates the curve.',
+    law: ['GAUSSIAN IN THE EXACT LIMIT', 'tag-purple'],
     info: ['100% ERASED (I = 0)', 'tag-red']
   }
 };
@@ -1375,6 +1383,14 @@ function drawMorph() {
   document.getElementById('morphTitle').textContent = meta.title;
   document.getElementById('morphDesc').textContent = meta.desc;
   const lawEl = document.getElementById('morphLaw');
+  if (morphT < 1) {
+    lawEl.textContent = morphT === 0 ? 'GAUSSIAN INPUT' : 'INTERPOLATION';
+    lawEl.className = 'tag tag-blue';
+    const info = document.getElementById('morphInfo');
+    info.textContent = morphT === 0 ? 'ORIGINAL STATE' : 'SEE ENDPOINT';
+    info.className = 'tag tag-blue';
+    return;
+  }
   lawEl.textContent = meta.law[0]; lawEl.className = 'tag ' + meta.law[1];
   const infoEl = document.getElementById('morphInfo');
   infoEl.textContent = meta.info[0]; infoEl.className = 'tag ' + meta.info[1];
@@ -1409,17 +1425,27 @@ const phaseCanvas = document.getElementById('phaseCanvas');
 const pCtx = phaseCanvas.getContext('2d');
 let selR1 = 0.90, selR2 = 0.66;
 
-const hilbCurvePts = [
-  [0.94, 0.00], [0.95, 0.14], [0.96, 0.28], [0.97, 0.42], [0.98, 0.56], [0.99, 0.72], [0.995, 0.80]
-];
-function hilbThresh(r1) {
-  if (r1 < 0.94) return -1;
-  for (let i = 0; i < hilbCurvePts.length - 1; i++) {
-    const [x0, y0] = hilbCurvePts[i], [x1, y1] = hilbCurvePts[i + 1];
-    if (r1 >= x0 && r1 <= x1) return y0 + (y1 - y0) * (r1 - x0) / (x1 - x0);
-  }
-  return 0.80;
+// Each anchor certifies r >= r0, s <= s0 because S(r)/r is nondecreasing.
+const blindAnchors = [[0.97, 0.40], [0.99, 0.50]];
+function phaseAt(r, s) {
+  if (!(0.5 < r && r < 1 && 0 < s && s <= r)) return 'outside';
+  if (s > r*r) return 'both';
+  if (s >= uniformCurve(r) || (r === 0.90 && s >= 0.667)) return 'linear';
+  if (blindAnchors.some(([x, y]) => r >= x && s <= y)) return 'blind';
+  if (s < rhoStar(r)) return 'unstable';
+  if ((r === 0.90 && s <= 0.654566) || (r > R_TRI && s === rhoStar(r))) return 'gain';
+  return 'open';
 }
+
+const phaseText = {
+  outside: 'Select 0.5 < ρ₁ < 1 and 0 < ρ₂ ≤ ρ₁.',
+  both: 'Global recovery. Whitening and exact Gaussian matching both recover the linear state.',
+  linear: 'Global recovery under exact Gaussian matching. Whitening alone does not ensure unique linear recovery.',
+  blind: 'Certified total information loss is possible. An encoder using only the slow variable beats every linear map. Its global optimality is unknown.',
+  unstable: 'Linear alignment is suboptimal. An invertible flow improves the score while retaining all information.',
+  gain: 'Certified gain. A Gaussian-preserving flow beats linear alignment even though the Hessian is nonpositive.',
+  open: 'Global optimum unresolved. The Hessian is nonpositive here. The quartic coefficient describes behavior on the Hessian boundary only.'
+};
 
 function drawPhaseDiagram() {
   const W = phaseCanvas.width, H = phaseCanvas.height;
@@ -1463,9 +1489,15 @@ function drawPhaseDiagram() {
   pCtx.lineTo(xOf(1), yOf(0)); pCtx.closePath(); pCtx.fill();
 
   pCtx.fillStyle = 'rgba(124,58,237,0.16)';
-  pCtx.beginPath(); pCtx.moveTo(xOf(0.94), yOf(0));
-  hilbCurvePts.forEach(([x, y]) => pCtx.lineTo(xOf(x), yOf(y)));
-  pCtx.lineTo(xOf(1), yOf(0.84)); pCtx.lineTo(xOf(1), yOf(0)); pCtx.closePath(); pCtx.fill();
+  let floor = 0;
+  for (const [r, s] of blindAnchors) {
+    pCtx.fillRect(xOf(r), yOf(s), xOf(1)-xOf(r), yOf(floor)-yOf(s));
+    floor = s;
+  }
+  // The stronger matrix certificate is specific to r = 0.90.
+  pCtx.strokeStyle = '#1d4ed8'; pCtx.lineWidth = 2;
+  pCtx.beginPath(); pCtx.moveTo(xOf(0.90), yOf(0.667));
+  pCtx.lineTo(xOf(0.90), yOf(uniformCurve(0.90))); pCtx.stroke();
 
   // Curves
   pCtx.strokeStyle = '#94a3b8'; pCtx.lineWidth = 1; pCtx.setLineDash([3, 3]);
@@ -1521,9 +1553,9 @@ function drawPhaseDiagram() {
   pCtx.fillText('Fast persistence ρ₂', 0, 0); pCtx.restore();
 
   pCtx.font = '600 11px Inter, sans-serif';
-  pCtx.fillStyle = '#15803d'; pCtx.fillText('Phase I: Safe', xOf(0.62), yOf(0.59));
-  pCtx.fillStyle = '#1d4ed8'; pCtx.fillText('Uniform global recovery u(ρ₁)', xOf(0.55), yOf(0.27));
-  pCtx.fillStyle = '#b91c1c'; pCtx.fillText('Phase III: Collapse', xOf(0.73), yOf(0.14));
+  pCtx.fillStyle = '#15803d'; pCtx.fillText('Linear recovery', xOf(0.62), yOf(0.59));
+  pCtx.fillStyle = '#1d4ed8'; pCtx.fillText('Sufficient bound u(ρ₁)', xOf(0.55), yOf(0.27));
+  pCtx.fillStyle = '#b91c1c'; pCtx.fillText('Linear suboptimal', xOf(0.73), yOf(0.14));
   pCtx.fillStyle = '#c2410c'; pCtx.fillText('Tricritical r_tri ≈ 0.863', tx - 145, ty + 24);
 
   // Selected crosshair
@@ -1536,7 +1568,7 @@ function drawPhaseDiagram() {
 
   // Inspector update
   const vic = selR1 * selR1, hs = halfspace(selR1), un = uniformCurve(selR1), rs = rhoStar(selR1), cm = cMax4(selR1);
-  document.getElementById('pdCoord').textContent = `(ρ₁ = ${selR1.toFixed(3)}, ρ₂ = ${selR2.toFixed(3)})`;
+  document.getElementById('pdCoord').textContent = `(ρ₁ = ${selR1.toFixed(3)}, ρ₂ = ${selR2.toFixed(selR2 === 0.654566 ? 6 : 3)})`;
   document.getElementById('pdVic').textContent = vic.toFixed(4);
   document.getElementById('pdHalf').textContent = hs.toFixed(4);
   document.getElementById('pdUnif').textContent = un.toFixed(4);
@@ -1546,23 +1578,16 @@ function drawPhaseDiagram() {
   cEl.style.color = cm > 0 ? '#b91c1c' : '#15803d';
 
   const box = document.getElementById('pdPhaseBox');
-  if (selR2 > selR1) {
-    box.innerHTML = '<strong>Unordered region</strong> (&rho;<sub>2</sub> &gt; &rho;<sub>1</sub>). Move below the diagonal.';
-  } else if (selR2 > vic) {
-    box.innerHTML = '<span class="tag tag-green">PHASE I</span><br/>Both whitening and SIGReg recover the linear state.';
-  } else if (selR2 >= un) {
-    box.innerHTML = '<span class="tag tag-blue">UNIFORM GLOBAL RECOVERY</span><br/>Whitening fails, but single-time SIGReg still recovers globally above <i>u</i>(&rho;<sub>1</sub>).';
-  } else if (selR2 >= rs) {
-    const sub = selR1 > R_TRI;
-    box.innerHTML = sub
-      ? '<span class="tag tag-red">SUBCRITICAL BAND (&rho;<sub>1</sub> &gt; r<sub>tri</sub>)</span><br/>Hessian is nonpositive, yet 4th-order flows beat linear alignment above &rho;<sub>*</sub>(&rho;<sub>1</sub>). <strong>CK-SIGReg restores global recovery.</strong>'
-      : '<span class="tag tag-blue">SUPERCRITICAL BAND (&rho;<sub>1</sub> &le; r<sub>tri</sub>)</span><br/>Local bifurcation is supercritical (<i>C</i><sub>max</sub> &le; 0).';
-  } else if (selR2 <= hilbThresh(selR1)) {
-    box.innerHTML = '<span class="tag tag-purple">HILBERT TOTAL COLLAPSE</span><br/>Zero-loss SIGReg admits an encoder with <strong>zero mutual information</strong> about <i>z</i><sub>2</sub>. <strong>CK-SIGReg fixes it globally.</strong>';
-  } else {
-    box.innerHTML = '<span class="tag tag-red">PHASE III: SIGReg COLLAPSE</span><br/>Smooth Gaussian-preserving flows strictly beat linear alignment. <strong>CK-SIGReg restores global recovery.</strong>';
-  }
+  box.textContent = phaseText[phaseAt(selR1, selR2)];
 }
+
+document.querySelectorAll('[data-phase]').forEach(button => {
+  button.addEventListener('click', () => {
+    selR1 = 0.90;
+    selR2 = Number(button.dataset.phase);
+    drawPhaseDiagram();
+  });
+});
 
 function handlePhasePointer(e) {
   const rect = phaseCanvas.getBoundingClientRect();
@@ -1572,7 +1597,7 @@ function handlePhasePointer(e) {
   const r1 = 0.50 + ((x - m.l) / (phaseCanvas.width - m.l - m.r)) * 0.50;
   const r2 = 1 - (y - m.t) / (phaseCanvas.height - m.t - m.b);
   if (r1 >= 0.505 && r1 <= 0.995 && r2 >= 0.005 && r2 <= 0.995) {
-    selR1 = r1; selR2 = Math.min(r2, r1);
+    selR1 = Number(r1.toFixed(3)); selR2 = Number(r2.toFixed(3));
     drawPhaseDiagram();
   }
 }

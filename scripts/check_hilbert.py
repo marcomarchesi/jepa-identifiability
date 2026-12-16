@@ -220,7 +220,8 @@ def hilbert_3d_order2():
 
 def certify_dimension(dim: int, n_side: int, mapping, max_k: int, test_cases):
     N = n_side ** dim
-    assert len(mapping) == N
+    assert len(mapping) == len(set(map(tuple, mapping))) == N
+    assert all(len(row) == dim and all(0 <= x < n_side for x in row) for row in mapping)
     # 1. Enclose target 1D centroids mu_u = n_side * (phi(b_u) - phi(b_{u+1}))
     b_bounds = [None] + [enclose_quantile(F(u, n_side), tol_bits=28) for u in range(1, n_side)] + [None]
     phi_b = [(F(0), F(0))]
@@ -263,6 +264,13 @@ def certify_dimension(dim: int, n_side: int, mapping, max_k: int, test_cases):
     print(f"  Certified p_1..p_6 lower bounds: {[round(float(pk_lo[j]), 5) for j in range(1, 7)]}")
     for r, other_rhos, label in test_cases:
         s_lo = sum(pk_lo[j] * (r ** j) for j in range(1, max_k + 1))
+        # Rounded-down bounds printed in the paper. For n=2, S(r)/r
+        # increases with r, so the two anchors certify whole rectangles.
+        floors = {(2, F(97,100)): F(13963,10000),
+                  (2, F(99,100)): F(15080,10000),
+                  (3, F(98,100)): F(14169,10000),
+                  (3, F(99,100)): F(15038,10000)}
+        assert s_lo > floors[dim, r]
         lin = r + sum(other_rhos)
         assert s_lo > lin, f"Failed {label}: {float(s_lo)} <= {float(lin)}"
         print(f"  [{label}] r={float(r):.3f}, fast={[float(x) for x in other_rhos]}: "
