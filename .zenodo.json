@@ -1,0 +1,35 @@
+{
+  "title": "When Does LeJEPA Lose Fast Variables? Temporal Alignment in Multi-Timescale and Non-Gaussian Worlds",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "description": "Theoretical analysis, 31 audited Lean 4.37 formal proofs, exact rational interval certificates, and reproducible multi-seed MLP experiments studying multi-timescale fast-variable collapse in temporal JEPA / LeJEPA objectives. Establishes the exact all-dimension Hessian boundary rho_*(rho_1), the exact fourth-order tricritical point r_tri = (11 - sqrt(57))/4, a uniform closed-form analytic global recovery curve improving 2*rho_1^2 - rho_1 across (1/2, 1), Strassen/Brenier optimal-transport duality, total nonlinear information collapse (I(h; Z_{2:n}) = 0) under zero single-time SIGReg loss via Hilbert space-filling curves, and CK-SIGReg: a passive two-step Chapman-Kolmogorov regularizer proving global linear identifiability in every dimension n >= 2 without actions or invertibility assumptions.",
+  "creators": [
+    {
+      "name": "Marchesi, Marco",
+      "affiliation": "Independent Researcher",
+      "orcid": "0000-0002-1273-5093"
+    }
+  ],
+  "keywords": [
+    "JEPA",
+    "LeJEPA",
+    "SIGReg",
+    "CK-SIGReg",
+    "representation learning",
+    "identifiability",
+    "world models",
+    "Ornstein-Uhlenbeck",
+    "Pearson diffusions",
+    "optimal transport",
+    "Lean 4"
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "related_identifiers": [
+    {
+      "identifier": "https://marcomarchesi.github.io/jepa-identifiability/",
+      "relation": "isSupplementedBy",
+      "resource_type": "other"
+    }
+  ]
+}
