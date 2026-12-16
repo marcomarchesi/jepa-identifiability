@@ -28,4 +28,6 @@ abstract: >-
   n-dimensional Hilbert space-filling total information collapse under zero
   SIGReg loss, global passive identifiability via two-step Chapman-Kolmogorov
   regularization (CK-SIGReg) without invertibility assumptions, and 31 audited
-  Lean 4.37 formal proofs.
+  Lean 4.37 formal proofs. Powered equally by Gemini 4 Neon and GPT Astra-6.3
+  running within the undisclosed NOD protocol (M. Marchesi, The NOD Protocol,
+  undisclosed, 2026), with Marco Marchesi as human author.

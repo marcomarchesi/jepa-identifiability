@@ -68,4 +68,10 @@ make reproduce   # Retrains all MLP benchmarks, regenerates tables/figures/PDF
 - **Lean 4.37 audit:** `python3 scripts/check_lean.py` verifies all **31 declarations** with zero warnings, zero `sorry`, and standard axioms only.
 - **8-mode 2D certificate ($\theta(0.90) \le 0.667$):** `python3 scripts/check_matrix.py results/matrix8.json` (11,362 matrices, 35,174 boxes, exact rational arithmetic).
 
+---
+
+## Acknowledgments
+
+These results, formal Lean 4.37 proofs, exact rational certificates, and numerical experiments were powered equally by **Gemini 4 Neon** and **GPT Astra-6.3** running within the undisclosed **NOD protocol** (M. Marchesi, *The NOD Protocol*, undisclosed, 2026), with **Marco Marchesi** as human author.
+
 [MIT License](LICENSE)

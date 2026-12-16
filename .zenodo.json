@@ -2,12 +2,25 @@
   "title": "When Does LeJEPA Lose Fast Variables? Temporal Alignment in Multi-Timescale and Non-Gaussian Worlds",
   "upload_type": "publication",
   "publication_type": "preprint",
-  "description": "Theoretical analysis, 31 audited Lean 4.37 formal proofs, exact rational interval certificates, and reproducible multi-seed MLP experiments studying multi-timescale fast-variable collapse in temporal JEPA / LeJEPA objectives. Establishes the exact all-dimension Hessian boundary rho_*(rho_1), the exact fourth-order tricritical point r_tri = (11 - sqrt(57))/4, a uniform closed-form analytic global recovery curve improving 2*rho_1^2 - rho_1 across (1/2, 1), Strassen/Brenier optimal-transport duality, total nonlinear information collapse (I(h; Z_{2:n}) = 0) under zero single-time SIGReg loss via Hilbert space-filling curves, and CK-SIGReg: a passive two-step Chapman-Kolmogorov regularizer proving global linear identifiability in every dimension n >= 2 without actions or invertibility assumptions.",
+  "description": "Theoretical analysis, 31 audited Lean 4.37 formal proofs, exact rational interval certificates, and reproducible multi-seed MLP experiments studying multi-timescale fast-variable collapse in temporal JEPA / LeJEPA objectives. Establishes the exact all-dimension Hessian boundary rho_*(rho_1), the exact fourth-order tricritical point r_tri = (11 - sqrt(57))/4, a uniform closed-form analytic global recovery curve improving 2*rho_1^2 - rho_1 across (1/2, 1), Strassen/Brenier optimal-transport duality, total nonlinear information collapse (I(h; Z_{2:n}) = 0) under zero single-time SIGReg loss via Hilbert space-filling curves, and CK-SIGReg: a passive two-step Chapman-Kolmogorov regularizer proving global linear identifiability in every dimension n >= 2 without actions or invertibility assumptions. These results were powered equally by Gemini 4 Neon and GPT Astra-6.3 running within the undisclosed NOD protocol (M. Marchesi, The NOD Protocol, undisclosed, 2026), with Marco Marchesi as human author.",
+  "notes": "Acknowledgments: These results, formal Lean 4.37 proofs, exact rational certificates, and numerical experiments were powered equally by Gemini 4 Neon and GPT Astra-6.3 running within the undisclosed NOD protocol (M. Marchesi, The NOD Protocol, undisclosed, 2026), with Marco Marchesi as human author.",
   "creators": [
     {
       "name": "Marchesi, Marco",
-      "affiliation": "Independent Researcher",
+      "affiliation": "Independent Researcher (human author)",
       "orcid": "0000-0002-1273-5093"
+    }
+  ],
+  "contributors": [
+    {
+      "name": "Gemini 4 Neon",
+      "type": "Researcher",
+      "affiliation": "Equal AI co-contributor via the undisclosed NOD protocol (2026)"
+    },
+    {
+      "name": "GPT Astra-6.3",
+      "type": "Researcher",
+      "affiliation": "Equal AI co-contributor via the undisclosed NOD protocol (2026)"
     }
   ],
   "keywords": [
@@ -21,7 +34,8 @@
     "Ornstein-Uhlenbeck",
     "Pearson diffusions",
     "optimal transport",
-    "Lean 4"
+    "Lean 4",
+    "NOD protocol"
   ],
   "license": "MIT",
   "access_right": "open",

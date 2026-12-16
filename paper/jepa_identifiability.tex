@@ -466,10 +466,10 @@ Whitening loses both fast modes completely (median fast $R^2 = 0.0004$), and sin
 Our results complete a sharp picture of passive temporal alignment under distributional regularization. The Hessian boundary $\rho_*(\rho_1)$ is sharp for positive second variation in every dimension, yet Theorem~\ref{thm:tricritical} proves that $r_{\mathrm{tri}} = (11-\sqrt{57})/4$ is an exact all-dimension tricritical point above which fourth-order perturbations beat linear alignment strictly past $\rho_*(\rho_1)$. Worse, Theorem~\ref{thm:hilbert} proves that exact zero-loss single-time \SIGReg cannot even guarantee nonlinear information preservation: in every dimension $n \ge 2$, a space-filling Gaussian encoder erases all $n-1$ fast coordinates ($I(h; Z_{2:n}) = 0$) while approaching the maximal score $n$. Conversely, Theorem~\ref{thm:ck_global} resolves passive identifiability globally---without actions, joint two-time density estimation, or invertibility assumptions---by combining single-time \SIGReg with the observable two-step Chapman--Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h)$. Matched non-Gaussian marginals restrict rotations once the linear subspace is recovered; our Arcsine Chebyshev counterexample shows that Gaussian tail geometry is genuinely needed for zero-defect rigidity.
 
 \paragraph{Limitations and Open Questions.}
-Open directions include (i)~solving the Brenier Euler--Lagrange equation~\eqref{eq:brenier_el} analytically to determine the exact global threshold $\theta(r)$ above $r_{\mathrm{tri}}$ and whether $\theta(r) = \rho_*(r)$ for $r \le r_{\mathrm{tri}}$; (ii)~extending CK-\SIGReg from reversible Gaussian diffusions to non-reversible and coupled nonlinear observation maps $x = g(z)$; and (iii)~deriving explicit non-asymptotic bounds on the finite global weight $\beta_*(\rho)$ and sample complexity of CK-\SIGReg.
+Open directions include (i)~solving the Brenier Euler--Lagrange equation~\eqref{eq:brenier_el} analytically to determine the exact global threshold $\theta(r)$ above $r_{\mathrm{tri}}$ and whether $\theta(r) = \rho_*(r)$ for $r \le r_{\mathrm{tri}}$; (ii)~extending CK-\SIGReg from reversible Gaussian diffusions to non-reversible dynamics and non-invertible observation maps; and (iii)~deriving explicit non-asymptotic bounds on the finite global weight $\beta_*(\rho)$ and sample complexity of CK-\SIGReg.
 
 \section*{Acknowledgments}
-The author used Gemini~4 Neon within the NOD protocol for derivation, Lean formalization and numerical work. OpenAI Codex assisted with manuscript revision, literature comparison, code and reproducibility checks.
+These results, formal Lean~4.37 proofs, exact rational certificates, and numerical experiments were powered equally by Gemini~4 Neon and GPT~Astra-6.3 running within the undisclosed NOD protocol~\cite{nod2026}, with Marco Marchesi as human author.
 
 \begin{thebibliography}{10}
 
@@ -529,6 +529,9 @@ J.~Sun, H.~Zhao, and G.~Zhang, \emph{INTACT: Isomorphic Intent-to-Action Learnin
 J.~Li and Z.~Song, \emph{Invariance Is Not Enough: Action-Grounding for Distractor-Robust Planning with JEPA World Models}, arXiv:2612.07779 (2026).
 \bibitem{oved2026hops}
 T.~Oved and L.~Wolf, \emph{Short Hops, Long Plans: Training-Free Long-Horizon Planning with JEPA World Models}, arXiv:2612.11606 (2026).
+
+\bibitem{nod2026}
+M.~Marchesi, \emph{The NOD Protocol}, undisclosed (2026).
 \end{thebibliography}
 
 \appendix
