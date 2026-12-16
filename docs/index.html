@@ -499,7 +499,7 @@
     <div class="container">
       <h1 class="publication-title">When Does LeJEPA Lose Fast Variables?</h1>
       <p class="tldr-lead">
-        Self-supervised world models trained to predict the future can hit <strong>zero collapse loss</strong> while silently <strong>deleting fast-moving parts of the world</strong>. We prove exactly when this happens—and introduce a <strong>3-line two-step fix (CK-SIGReg)</strong> that restores fast variables globally.
+        Self-supervised world models trained to predict the future can hit <strong>zero collapse loss</strong> while silently <strong>deleting fast-moving variables</strong>. In multi-timescale Markov worlds, we map exactly when this happens—and combine single-time Gaussianity with a <strong>two-step Koopman / Chapman–Kolmogorov check (CK-SIGReg)</strong> to restore fast variables.
       </p>
 
       <div class="publication-authors">
@@ -518,7 +518,7 @@
         </a>
         <a class="link-btn" href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean" target="_blank" rel="noopener">
           <svg viewBox="0 0 24 24"><path d="M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
-          31 Lean 4 Proofs
+          Lean 4 Algebraic Audit (31)
         </a>
         <a class="link-btn" href="#bibtex">
           <svg viewBox="0 0 24 24"><path d="M6 17h3l2-4V7H5v6h3zm8 0h3l2-4V7h-6v6h3z"/></svg>
@@ -566,25 +566,28 @@
             <p>Checks a single <strong>2-step jump</strong> (<span class="mono">t → t+2</span>). Both the slow cart and fast wrist lock onto reality.</p>
           </div>
         </div>
+        <p class="caption">
+          <strong>Conceptual analogy:</strong> The robot cart and wrist illustrate a two-timescale system (slow base $z_1$ + fast angle $z_2$). All theory and experiments in the paper evaluate controlled synthetic Gaussian/Pearson diffusions and 2D/4D MLP benchmarks rather than physical robotics data.
+        </p>
       </div>
 
       <!-- 4-number impact strip -->
       <div class="stats-row">
         <div class="stat-card">
           <div class="stat-num" style="color:var(--ck-dark);">5.3×</div>
-          <div class="stat-lbl">Higher fast-variable recovery in 2D (<span class="mono">0.92</span> vs <span class="mono">0.17</span> $R^2$)</div>
+          <div class="stat-lbl">Higher fast-variable $R^2$ in synthetic 2D (<span class="mono">0.92</span> vs <span class="mono">0.17</span>)</div>
         </div>
         <div class="stat-card">
           <div class="stat-num" style="color:var(--ck-dark);">3.3×</div>
-          <div class="stat-lbl">Higher recovery in 4D nonlinear camera-warped worlds</div>
+          <div class="stat-lbl">Higher fast-mode $R^2$ in 4D nonlinear synthetic worlds (<span class="mono">0.52</span> vs <span class="mono">0.16</span>)</div>
         </div>
         <div class="stat-card">
           <div class="stat-num" style="color:var(--unif);">3 Lines</div>
-          <div class="stat-lbl">Extra loss code—no actions, no neural predictor, no density model</div>
+          <div class="stat-lbl">Observable two-step Koopman / CK defect—no actions or density model</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num" style="color:#111827;">31 / 31</div>
-          <div class="stat-lbl">Core algebraic theorems machine-verified in Lean 4.37</div>
+          <div class="stat-num" style="color:#111827;">31 Checks</div>
+          <div class="stat-lbl">Lean 4.37 algebraic core (Mathlib-free; analytic proofs in PDF)</div>
         </div>
       </div>
     </div>
@@ -609,17 +612,17 @@
 
         <div class="benefit-card">
           <div class="benefit-icon" style="background:#ccfbf1;color:#0f766e;">✓</div>
-          <h3>Drop-In Passive Fix (CK-SIGReg)</h3>
+          <h3>Bridges Koopman / TICA with SIGReg</h3>
           <p>
-            You don't need action labels, extra predictor networks, or invertible architectures. Comparing a <strong>two-step transition</strong> against two one-step transitions eliminates every fake shortcut—provably, in any dimension.
+            Whitened alignment is classical <strong>SFA / TICA / VAMP</strong>, and our two-step check penalizes failure to span a <strong>Koopman-invariant subspace</strong>. Neither Koopman closure nor Gaussian SIGReg stops collapse alone—together they rule out both nonlinear harmonics and folds.
           </p>
         </div>
 
         <div class="benefit-card">
           <div class="benefit-icon" style="background:#dbeafe;color:#1d4ed8;">★</div>
-          <h3>Exact Map + Machine-Checked Proofs</h3>
+          <h3>Exact Phase Map + Reproducible Checks</h3>
           <p>
-            We pinpoint the exact phase boundaries where standard JEPA breaks, prove a space-filling "total blindness" trap, and back the math with <strong>31 zero-sorry Lean 4.37 theorems</strong> and multi-seed benchmarks.
+            We derive exact phase boundaries, the fourth-order tricritical point, and a space-filling "total blindness" trap—backed by analytic proofs in the PDF, exact rational certificates in Python, and <strong>31 Lean 4.37 algebraic kernel checks</strong>.
           </p>
         </div>
       </div>
@@ -745,7 +748,7 @@
 loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
           </div>
           <p style="font-size:0.9rem;color:var(--muted);margin-top:12px;margin-bottom:0;">
-            <strong>Theorem (Global Passive Recovery):</strong> In every dimension $n \ge 2$ and for <em>any</em> speed gap, minimizing alignment + single-time SIGReg + <span class="mono">ck_defect</span> recovers the true linear state up to rotation—even through unknown nonlinear camera warps $x = g(z)$.
+            <strong>Population Theorem (Reversible Gaussian Worlds):</strong> In every dimension $n \ge 2$ and for any persistence gap, combining single-time SIGReg with the Koopman / Chapman–Kolmogorov defect <span class="mono">ck_defect</span> identifies the linear state up to rotation—even through invertible nonlinear observations $x = g(z)$, and at zero defect independently of fixing the alignment predictor to the identity.
           </p>
         </div>
       </div>
@@ -755,9 +758,9 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
   <!-- 6. HEADLINE BENCHMARKS (SIMPLE VISUAL BARS) -->
   <section class="section" id="results">
     <div class="container">
-      <h2>Does It Actually Work?</h2>
+      <h2>Synthetic Multi-Seed Benchmarks</h2>
       <p class="section-lead">
-        Held-out linear-probe recovery ($R^2$, higher is better) of the <strong>fast physical variables</strong> across 5 independent random seeds on strictly unseen test data.
+        Held-out linear-probe recovery ($R^2$, higher is better) of the <strong>fast variables</strong> using small NumPy MLPs on synthetic 2D and 4D dynamical systems across 5 paired seeds on strictly unseen test data.
       </p>
 
       <div class="bench-card">
@@ -825,6 +828,11 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
           <span class="bar-val" style="color:var(--ck-dark);">52.2%</span>
         </div>
       </div>
+
+      <div style="margin-top:16px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:0.88rem;color:var(--muted);">
+        <strong style="color:#111827;">Scope &amp; 4D Optimization Gap:</strong>
+        Our theory establishes <em>population</em> identifiability for reversible Gaussian/Pearson diffusions (with matched latent dimension; the single-time phase diagram assumes a fixed identity predictor, whereas zero-defect CK-SIGReg holds for identity or learned linear predictors). On the 4D nonlinear benchmark, CK-SIGReg improves median fast-mode recovery 3.3× over SIGReg (range <span class="mono">35.3%–78.4%</span>), but does not yet reach the 100% population ceiling—reflecting finite-sample, finite-direction sliced Gaussian matching on $S^3$ and small-MLP optimization rather than a failure of identifiability. Testing on real high-dimensional video/robotics data and learned nonlinear predictors remains open future work.
+      </div>
     </div>
   </section>
 
@@ -880,10 +888,10 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
 
       <!-- Lean 4 Verification Table -->
       <details class="deep-dive">
-        <summary>Formal Verification in Lean 4.37 (31 Audited Declarations)</summary>
+        <summary>Lean 4.37 Algebraic Core Audit (31 Declarations, No Mathlib)</summary>
         <div class="deep-body">
           <p style="font-size:0.92rem;color:var(--muted);">
-            The file <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean" target="_blank" rel="noopener"><span class="mono">lean/JepaIdentifiability.lean</span></a> compiles with exit code 0, zero warnings, zero <span class="mono">sorry</span>, zero <span class="mono">native_decide</span>, and standard Lean axioms only.
+            The standalone, <strong>Mathlib-free</strong> file <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean" target="_blank" rel="noopener"><span class="mono">lean/JepaIdentifiability.lean</span></a> audits <strong>31 ordered-field algebraic declarations</strong> (exit code 0, zero warnings, zero <span class="mono">sorry</span>, standard Lean axioms only). It checks eigenvalue inequalities, polynomial factorizations, uniform-curve ratios, and spectral-defect identities; <strong>it does not formalize measure theory, Gaussian integrals, mutual information, or function-space optimization</strong>—those analytic arguments are proved in the PDF and complemented by exact rational interval scripts in <span class="mono">scripts/</span>.
           </p>
           <table class="acad">
             <thead>
@@ -920,9 +928,9 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
                 <td>$\forall K, n \ge 2, |\beta| \ge 3, y \ne 0$: $Q_\beta^{\mathrm{pair}} < 0$</td>
               </tr>
               <tr>
-                <td>Action JEPA &amp; Total Planning Blindness</td>
+                <td>Action JEPA &amp; Projection Blindness</td>
                 <td><span class="mono">action_jepa_global_identifiability</span>, <span class="mono">hilbert_total_collapse_blindness</span></td>
-                <td>$\forall n \ge 1$, zero latent distance across $z_{2:n}$</td>
+                <td>Algebraic action bound &amp; zero-distance coordinate identities (analytic Hilbert map in PDF)</td>
               </tr>
             </tbody>
           </table>

@@ -75,6 +75,9 @@ Balestriero and LeCun~\cite{balestriero2026platonic} study agreement of populati
 \paragraph{Closest results and scope.}
 Klindt et al.~\cite{klindt2026lejepa} establish linear recovery in the isotropic Gaussian setting. Wang and Gao~\cite{wang2026ap} already analyze slow harmonics, the Gaussian whitening boundary (Proposition~2), and the weighted Hermite second variation (Appendix~B.5). Their anisotropic predictor also addresses basis selection. We specialize to equal weights and derive a closed form for the worst mode across all degrees and dimensions. Higher modes can bind for their unequal weights. Their PairSIGReg theorem uses joint Gaussian matching and information preservation. We analyze a finite penalty on the conditional mean residual. These guarantees have different hypotheses.
 
+\paragraph{Connections to Slow Feature Analysis, TICA, VAMP, and Koopman subspaces.}
+Maximizing one-step temporal alignment under second-order whitening is the population objective of Slow Feature Analysis (SFA)~\cite{wiskott2002sfa} and Time-lagged Independent Component Analysis (TICA)~\cite{molgedey1994tica,perez2013tica}, and is closely tied to variational Markov-process methods (VAMP and VAMPnets)~\cite{mardt2018vampnets,wu2020vamp} that extract leading eigenfunctions of reversible transfer operators. Likewise, our two-step Chapman--Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \E\|Th - A_h h\|_2^2$ directly penalizes failure of $\mathrm{span}(h_1,\dots,h_m)$ to form a Koopman-invariant subspace~\cite{koopman1931,mezic2005spectral,takeishi2017koopman,lusch2018deep}. Crucially, classical SFA/TICA/VAMP and Koopman subspace closure \emph{intentionally} recover the slowest eigenfunctions of $T$, which in multi-timescale worlds include nonlinear slow harmonics such as $H_2(z_1)$ whenever $\rho_n < \rho_1^2$; thus $\mathcal{R}_{\mathrm{CK}}(h)=0$ alone does not protect fast linear variables. Our contribution characterizes the exact interaction between this transfer-operator structure and single-time Gaussian regularization (\SIGReg): neither Koopman subspace closure nor single-time Gaussianity suffices alone, whereas together they yield global linear identifiability (Section~\ref{sec:ck_global}).
+
 \paragraph{Other forms of collapse.}
 SADL~\cite{sun2026sadl} studies loss of variation upstream of a projector. Our counterexamples already have identity covariance at the encoder. INTACT~\cite{sun2026intact} learns to infer actions from desired changes. Our action result instead asks when a linear forward predictor selects the whole state. Li and Song~\cite{li2026cali} find that state decodability alone can miss plan-ranking errors under distractors. Oved and Wolf~\cite{oved2026hops} test degradation with planning horizon. Our collision result concerns distinguishability using latent distance alone. The experiments measure state recovery without evaluating a policy.
 
@@ -349,9 +352,9 @@ Under \VICReg harmonic collapse $h_{\mathrm{VIC}}(z_1, z_2) = (z_1, H_2(z_1))$ a
 \begin{proof}
 Both 2D maps are even in $z_2$, and $h_{\mathrm{Hilb}}$ is independent of $z_{2:n}$ (see Lean declaration \texttt{hilbert\_total\_collapse\_blindness}). Subtraction gives the claimed distances. For the fold, $|z_2|$ remains observable; for $h_{\mathrm{Hilb}}$, all information about $z_{2:n}$ is lost.
 \end{proof}
-\section{Lean~4 Formal Verification}
+\section{Lean~4 Algebraic Core Verification}
 \label{sec:lean}
-The Lean~4.37 file (\href{https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean}{\texttt{lean/JepaIdentifiability.lean}} in the companion repository \url{https://github.com/marcomarchesi/jepa-identifiability}) checks the ordered-field calculations listed in Table~\ref{tab:lean}. The audit reports only standard Lean axioms. The Gaussian eigenvalue comparisons do not formalize the full Pearson product spectrum. The per-coordinate action comparison includes zero persistence. The optimization over function spaces, Gaussian integration, existence of the flow, and distributional claims rely on the analytic arguments in this paper.
+The standalone Lean~4.37 file (\href{https://github.com/marcomarchesi/jepa-identifiability/blob/main/lean/JepaIdentifiability.lean}{\texttt{lean/JepaIdentifiability.lean}} in the companion repository \url{https://github.com/marcomarchesi/jepa-identifiability}) uses no external library (\texttt{Mathlib}-free) and formally checks the ordered-field algebraic inequalities, polynomial factorizations, and spectral-defect identities listed in Table~\ref{tab:lean}. The audit reports only standard Lean axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}). Crucially, this file does \emph{not} formalize measure theory, Gaussian integration, mutual information, existence of flows, or infinite-dimensional optimization; those analytic steps---along with the distributional claims and Pearson product spectra---rely on the mathematical proofs in this paper and the exact rational interval scripts in \texttt{scripts/}.
 
 \begin{table}[t]
 \centering
@@ -380,7 +383,7 @@ Thm~\ref{thm:pearson} (Sturm--Liouville) & \texttt{hermite\_sturm\_liouville}, \
 Thm~\ref{thm:action} (Fix A) & \texttt{action\_jepa\_stein\_deg2\_and\_deg3}, \texttt{action\_jepa\_global\_identifiability} & $\forall n,\ \rho_{\min}^2 + (1+\eta)\sigma_{a,\min}^2 > \rho_{\max}^4$ \\
 Thm~\ref{thm:pair} (Fix B) & \texttt{pair\_sigreg\_exact\_stabilizes}, \texttt{pair\_sigreg\_finite\_weight\_stabilizes} & $\forall n,\ |\beta| \ge 3,\ \beta_{\mathrm{pen}} \ge \frac{1}{\rho_{\min}^2(1-\rho_{\max})^2}$ \\
 Lem.~\ref{lem:ck} \& Thm~\ref{thm:ck_global} & \texttt{ck\_defect\_spectral\_identity}, \texttt{ck\_sigreg\_strict\_hessian} & $\forall K, n, |\beta| \ge 3,\ y \neq 0$: strict negativity \\
-Thm~\ref{thm:hilbert} \& Thm~\ref{thm:planning} & \texttt{vicreg\_collapse\_blind\_to\_fast\_mode}, \texttt{sigreg\_fold\_blind\_to\_fast\_sign}, \texttt{hilbert\_total\_collapse\_blindness} & $\forall n \ge 1,\ \forall z, z' \in R^n$ sharing $z_1$ \\
+Thm~\ref{thm:planning} (Projection blindness) & \texttt{vicreg\_collapse\_blind\_to\_fast\_mode}, \texttt{sigreg\_fold\_blind\_to\_fast\_sign}, \texttt{hilbert\_total\_collapse\_blindness} & Algebraic zero-distance identities (analytic curves in PDF) \\
 Thm~\ref{thm:action} (Per-mode gap) & \texttt{action\_mode\_gap} & $0\le\rho_i\le r\le 1$, each score above $r^4$ \\
 Concrete $\Q$ check & \texttt{rat\_instance\_smoke} & Instantiated on \texttt{Rat} \\
 \bottomrule
@@ -462,7 +465,7 @@ Method & Median Slow $R^2$ & Median Fast $R^2$ & Min Fast & Max Fast & All-4 Phy
 \input{ck_nonlinear_4d.tex}
 \end{tabular}}
 \end{table}
-Whitening loses both fast modes completely (median fast $R^2 = 0.0004$), and single-time \SIGReg reaches only $0.1604$ with large defect $\mathcal{R}_{\mathrm{CK}} = 0.1419$. CK-\SIGReg raises median fast-mode recovery more than threefold to $0.5217$ (range $0.3528$--$0.7837$, overall 4D physical $R^2 = 0.6410$) while cutting $\mathcal{R}_{\mathrm{CK}}$ nearly threefold to $0.0536$. The remaining gap to unit recovery in 4D highlights finite-direction sliced-Gaussian approximation error on $S^3$ as a practical scaling lever.
+Whitening loses both fast modes completely (median fast $R^2 = 0.0004$), and single-time \SIGReg reaches only $0.1604$ with large defect $\mathcal{R}_{\mathrm{CK}} = 0.1419$. CK-\SIGReg raises median fast-mode recovery more than threefold to $0.5217$ (range $0.3528$--$0.7837$, overall 4D physical $R^2 = 0.6410$) while cutting $\mathcal{R}_{\mathrm{CK}}$ nearly threefold to $0.0536$. Reconciling this empirical median with the $100\%$ population guarantee of Corollary~\ref{cor:ck_coupled_nonlinear} points directly to a finite-slice optimization gap rather than a failure of identifiability: in 4D, three quadratic slow eigenfunctions ($H_2(e_1)$, $e_1 e_2$, $H_2(e_2)$) all satisfy $\mathcal{R}_{\mathrm{CK}} = 0$, so unless Gaussianity is enforced tightly across all directions on $S^3$, stochastic optimization can stall in a non-Gaussian near-Koopman basin with nonzero excess kurtosis and residual $\mathcal{R}_{\mathrm{CK}} \approx 0.05$--$0.07$. Consistent with this mechanism, increasing the sliced-\SIGReg weight on seed~0 from $40$ to $150$ reduces excess kurtosis from $+0.58$ to $+0.21$ and raises fast-mode $R^2$ from $0.33$ to $0.45$, whereas increasing the CK weight too aggressively relative to sliced \SIGReg re-inflates kurtosis ($+1.00$) and degrades recovery. Scaling multivariate Gaussianity enforcement beyond 1D random slicing is therefore an important practical bottleneck for higher-dimensional CK-\SIGReg.
 
 \section{Discussion and Limitations}
 \label{sec:discussion}
@@ -470,7 +473,7 @@ Whitening loses both fast modes completely (median fast $R^2 = 0.0004$), and sin
 Our results complete a sharp picture of passive temporal alignment under distributional regularization. The Hessian boundary $\rho_*(\rho_1)$ is sharp for positive second variation in every dimension, yet Theorem~\ref{thm:tricritical} proves that $r_{\mathrm{tri}} = (11-\sqrt{57})/4$ is an exact all-dimension tricritical point above which fourth-order perturbations beat linear alignment strictly past $\rho_*(\rho_1)$. Worse, Theorem~\ref{thm:hilbert} proves that exact zero-loss single-time \SIGReg cannot even guarantee nonlinear information preservation: in every dimension $n \ge 2$, a space-filling Gaussian encoder erases all $n-1$ fast coordinates ($I(h; Z_{2:n}) = 0$) while approaching the maximal score $n$. Conversely, Theorem~\ref{thm:ck_global} resolves passive identifiability globally---without actions, joint two-time density estimation, or invertibility assumptions---by combining single-time \SIGReg with the observable two-step Chapman--Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h)$. Matched non-Gaussian marginals restrict rotations once the linear subspace is recovered; our Arcsine Chebyshev counterexample shows that Gaussian tail geometry is genuinely needed for zero-defect rigidity.
 
 \paragraph{Limitations and Open Questions.}
-Open directions include (i)~solving the Brenier Euler--Lagrange equation~\eqref{eq:brenier_el} analytically to determine the exact global threshold $\theta(r)$ above $r_{\mathrm{tri}}$ and whether $\theta(r) = \rho_*(r)$ for $r \le r_{\mathrm{tri}}$; (ii)~extending CK-\SIGReg from reversible Gaussian diffusions to non-reversible dynamics and non-invertible observation maps; and (iii)~deriving explicit non-asymptotic bounds on the finite global weight $\beta_*(\rho)$ and sample complexity of CK-\SIGReg.
+Our analysis works in a clean, idealized theoretical setting: population-level reversible Gaussian and Pearson diffusions with matched latent dimension, and synthetic 2D/4D MLP benchmarks rather than high-dimensional video or real robotic control. Furthermore, the single-time \SIGReg phase diagram assumes a fixed identity predictor (whereas practical JEPAs often learn a nonlinear predictor; Remark~\ref{rem:ck_koopman} notes that zero-defect CK-\SIGReg is already invariant to using an identity versus learned linear predictor). Empirically, our 4D nonlinear experiment highlights an important gap between population identifiability (Corollary~\ref{cor:ck_coupled_nonlinear}) and finite-sample, finite-slice optimization with stochastic sliced Gaussian matching on $S^{n-1}$. Open directions include (i)~solving the Brenier Euler--Lagrange equation~\eqref{eq:brenier_el} analytically to determine the exact global threshold $\theta(r)$ above $r_{\mathrm{tri}}$ and whether $\theta(r) = \rho_*(r)$ for $r \le r_{\mathrm{tri}}$; (ii)~extending CK-\SIGReg to learned nonlinear predictors, non-reversible dynamics, and non-invertible observations; (iii)~deriving explicit non-asymptotic bounds on $\beta_*(\rho)$ and scaling sliced \SIGReg + CK-\SIGReg to high-dimensional real multi-timescale datasets.
 
 \section*{Acknowledgments}
 These results, formal Lean~4.37 proofs, exact rational certificates, and numerical experiments were powered equally by Gemini~4 Neon and GPT~Astra-6.3 running within the undisclosed NOD protocol~\cite{nod2026}, with Marco Marchesi as human author.
@@ -521,6 +524,51 @@ Springer (2014).
 A.~Hyv\"arinen and H.~Morioka,
 \emph{Nonlinear ICA of Temporally Dependent Stationary Sources},
 AISTATS (2017).
+
+\bibitem{wiskott2002sfa}
+L.~Wiskott and T.~J.~Sejnowski,
+\emph{Slow Feature Analysis: Unsupervised Learning of Invariances},
+Neural Computation \textbf{14}(4), 715--770 (2002).
+
+\bibitem{molgedey1994tica}
+L.~Molgedey and H.~G.~Schuster,
+\emph{Separation of a Mixture of Independent Signals Using Time Delayed Correlations},
+Physical Review Letters \textbf{72}(23), 3634--3637 (1994).
+
+\bibitem{perez2013tica}
+G.~P\'erez-Hern\'andez, F.~Paul, T.~Giorgino, G.~De~Fabritiis, and F.~No\'e,
+\emph{Identification of Slow Molecular Order Parameters for Markov Model Construction},
+Journal of Chemical Physics \textbf{139}(1), 015102 (2013).
+
+\bibitem{mardt2018vampnets}
+A.~Mardt, L.~Pasquali, H.~Wu, and F.~No\'e,
+\emph{VAMPnets for Deep Learning of Molecular Kinetics},
+Nature Communications \textbf{9}, 5 (2018).
+
+\bibitem{wu2020vamp}
+H.~Wu and F.~No\'e,
+\emph{Variational Approach for Learning Markov Processes from Time Series Data},
+Journal of Nonlinear Science \textbf{30}, 23--66 (2020).
+
+\bibitem{koopman1931}
+B.~O.~Koopman,
+\emph{Hamiltonian Systems and Transformation in Hilbert Space},
+Proceedings of the National Academy of Sciences \textbf{17}(5), 315--318 (1931).
+
+\bibitem{mezic2005spectral}
+I.~Mezi\'c,
+\emph{Spectral Properties of Dynamical Systems, Model Reduction and Decompositions},
+Nonlinear Dynamics \textbf{41}, 309--325 (2005).
+
+\bibitem{takeishi2017koopman}
+N.~Takeishi, Y.~Kawahara, and T.~Yairi,
+\emph{Learning Koopman Invariant Subspaces for Dynamic Mode Decomposition},
+NeurIPS (2017).
+
+\bibitem{lusch2018deep}
+B.~Lusch, J.~N.~Kutz, and S.~L.~Brunton,
+\emph{Deep Learning for Universal Linear Embeddings of Nonlinear Dynamics},
+Nature Communications \textbf{9}, 4950 (2018).
 
 \bibitem{wang2026ap}
 C.~Wang and X.~Gao, \emph{Resolving Rotational Ambiguity in JEPA World Models with Anisotropic Predictors}, arXiv:2612.24874 (2026).
