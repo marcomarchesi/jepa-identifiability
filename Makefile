@@ -26,4 +26,5 @@ reproduce: check
 	$(PYTHON) scripts/check_seeds.py
 	$(PYTHON) scripts/check_ck_sigreg.py
 	$(PYTHON) scripts/check_nonlinear_4d.py
+	$(PYTHON) scripts/check_nonlinear_4d_stability.py
 	$(MAKE) paper

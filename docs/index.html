@@ -578,8 +578,8 @@
           <div class="stat-lbl">Higher fast-variable $R^2$ in synthetic 2D (<span class="mono">0.92</span> vs <span class="mono">0.17</span>)</div>
         </div>
         <div class="stat-card">
-          <div class="stat-num" style="color:var(--ck-dark);">3.3×</div>
-          <div class="stat-lbl">Higher fast-mode $R^2$ in 4D nonlinear synthetic worlds (<span class="mono">0.52</span> vs <span class="mono">0.16</span>)</div>
+          <div class="stat-num" style="color:var(--ck-dark);">97.9%</div>
+          <div class="stat-lbl">4D nonlinear fast-mode $R^2$ with online batches (<span class="mono">0.98</span> vs <span class="mono">0.21</span>)</div>
         </div>
         <div class="stat-card">
           <div class="stat-num" style="color:var(--unif);">3 Lines</div>
@@ -748,7 +748,7 @@
 loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
           </div>
           <p style="font-size:0.9rem;color:var(--muted);margin-top:12px;margin-bottom:0;">
-            <strong>Population Theorem (Reversible Gaussian Worlds):</strong> In every dimension $n \ge 2$ and for any persistence gap, combining single-time SIGReg with the Koopman / Chapman–Kolmogorov defect <span class="mono">ck_defect</span> identifies the linear state up to rotation—even through invertible nonlinear observations $x = g(z)$, and at zero defect independently of fixing the alignment predictor to the identity.
+            <strong>Population Theorem (Reversible Gaussian Worlds):</strong> In every dimension $n \ge 2$ and for any persistence gap, combining single-time SIGReg with the Koopman / Chapman–Kolmogorov defect <span class="mono">ck_defect</span> identifies the linear state up to rotation—<strong>without assuming encoder invertibility</strong>, for either an identity or learned linear predictor, and extending to coupled worlds under an invertible nonlinear observation map $x = g(z)$.
           </p>
         </div>
       </div>
@@ -809,8 +809,8 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
 
       <div class="bench-card">
         <div class="bench-title">
-          <strong>4D Coupled World + Nonlinear Distortion $x = g(z)$</strong>
-          <span>Two fast modes hidden behind coupled nonlinear observations · 5 seeds</span>
+          <strong>4D Coupled World + Nonlinear Distortion $x = g(z)$ (Online Fresh Batches)</strong>
+          <span>Two fast modes hidden behind coupled nonlinear observations · 5 paired seeds (same width-64 MLP &amp; 32 slices)</span>
         </div>
         <div class="bar-row">
           <span>Whitening (VICReg)</span>
@@ -819,19 +819,19 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
         </div>
         <div class="bar-row">
           <span>Standard SIGReg</span>
-          <div class="bar-track"><div class="bar-fill" style="width:16.0%;background:var(--sig);"></div></div>
-          <span class="bar-val" style="color:var(--sig);">16.0%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:20.8%;background:var(--sig);"></div></div>
+          <span class="bar-val" style="color:var(--sig);">20.8%</span>
         </div>
         <div class="bar-row">
           <strong style="color:var(--ck-dark);">CK-SIGReg (Ours)</strong>
-          <div class="bar-track"><div class="bar-fill" style="width:52.2%;background:var(--ck);"></div></div>
-          <span class="bar-val" style="color:var(--ck-dark);">52.2%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:97.9%;background:var(--ck);"></div></div>
+          <span class="bar-val" style="color:var(--ck-dark);">97.9%</span>
         </div>
       </div>
 
       <div style="margin-top:16px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:0.88rem;color:var(--muted);">
-        <strong style="color:#111827;">Scope &amp; 4D Optimization Gap:</strong>
-        Our theory establishes <em>population</em> identifiability for reversible Gaussian/Pearson diffusions (with matched latent dimension; the single-time phase diagram assumes a fixed identity predictor, whereas zero-defect CK-SIGReg holds for identity or learned linear predictors). On the 4D nonlinear benchmark, CK-SIGReg improves median fast-mode recovery 3.3× over SIGReg (range <span class="mono">35.3%–78.4%</span>), but does not yet reach the 100% population ceiling—reflecting finite-sample, finite-direction sliced Gaussian matching on $S^3$ and small-MLP optimization rather than a failure of identifiability. Testing on real high-dimensional video/robotics data and learned nonlinear predictors remains open future work.
+        <strong style="color:#111827;">Scope &amp; Fixed-Dataset Caveat:</strong>
+        Our theory establishes <em>population</em> identifiability for reversible Gaussian/Pearson diffusions with matched latent dimension (without assuming encoder invertibility; Corollary 13 proves CK-SIGReg holds for both fixed-identity and learned linear predictors, while learned nonlinear predictors and real video/robotics datasets remain open). On a small fixed 4D training set (16,384 triples reused for ~94 epochs), empirical $\hat{\mathcal{L}}_{\mathrm{CK}}$ is an indefinite quadratic form that a width-64 MLP can overfit to negative training values, dropping median fast $R^2$ to <span class="mono">52.2%</span> (still 3.3× above SIGReg's <span class="mono">16.0%</span>). Switching to fresh online batches with identical capacity and slicing eliminates triple memorization and lifts median 4D fast-mode recovery to <strong style="color:#111827;">97.9%</strong> (4/5 seeds <span class="mono">96.9%–98.4%</span>; true-inverse stability <span class="mono">99.4%</span> across all 5 seeds).
       </div>
     </div>
   </section>
@@ -881,7 +881,7 @@ loss = align_loss + λ * sigreg_loss + β * <span class="hi">ck_defect</span>
         <summary>Full Academic Abstract</summary>
         <div class="deep-body">
           <p style="text-align:justify;font-size:0.96rem;color:#2b2b2b;margin:0;">
-            Two encoders can agree up to rotation while both discard a physical variable. We study this failure in population temporal alignment with a fixed identity predictor. In an anisotropic $n$-dimensional Gaussian Ornstein–Uhlenbeck world with ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$, second-order whitening recovers the linear state precisely when $\rho_n > \rho_1^2$. Under exact single-time Gaussian matching (<strong>SIGReg</strong>), the identity admits a smooth Gaussian-preserving flow with positive second variation if and only if $\rho_n < \rho_*(\rho_1) := \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$ in every dimension $n \ge 2$. Yet the Hessian boundary is not the global boundary: by exact Lyapunov–Schmidt reduction across all smooth $\gamma_n$-preserving flows, we prove that $r_{\mathrm{tri}} = (11 - \sqrt{57})/4 \approx 0.862541$ is the exact fourth-order tricritical point separating supercritical ($\rho_1 < r_{\mathrm{tri}}$) from subcritical ($\rho_1 > r_{\mathrm{tri}}$) bifurcation. We derive a uniform closed-form analytic global recovery curve $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1) + \frac{1}{5}\rho_*(\rho_1)$ closing 20% of the gap to $\rho_*(\rho_1)$ for all $\rho_1 \in (\frac{1}{2}, 1)$, establish Strassen/Brenier optimal-transport duality for global maximizers, and prove that exact zero-loss single-time SIGReg still permits <em>total nonlinear information collapse</em> ($I(h; Z_{2:n}) = 0$) via $n$-dimensional Hilbert space-filling curves. To resolve passive identifiability globally without actions or invertibility assumptions, we introduce <strong>CK-SIGReg</strong>, combining single-time SIGReg with the observable two-step Chapman–Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta)h(z_0)^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$, and prove global linear recovery in every dimension $n \ge 2$ and for coupled reversible worlds observed through invertible nonlinear maps $x = g(z)$. Thirty-one Lean 4.37 declarations audit the algebraic core, and held-out multi-seed MLP experiments confirm that CK-SIGReg recovers fast variables where whitening, single-time SIGReg, and prior surrogates collapse.
+            Two encoders can agree up to rotation while both discard a physical variable. We study this failure in population temporal alignment with a fixed identity predictor. In an anisotropic $n$-dimensional Gaussian Ornstein–Uhlenbeck world with ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$, second-order whitening recovers the linear state precisely when $\rho_n > \rho_1^2$. Under exact single-time Gaussian matching (<strong>SIGReg</strong>), the identity admits a smooth Gaussian-preserving flow with positive second variation if and only if $\rho_n < \rho_*(\rho_1) := \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$ in every dimension $n \ge 2$. Yet the Hessian boundary is not the global boundary: by exact Lyapunov–Schmidt reduction across all smooth $\gamma_n$-preserving flows, we prove that $r_{\mathrm{tri}} = (11 - \sqrt{57})/4 \approx 0.862541$ is the exact fourth-order tricritical point separating supercritical ($\rho_1 < r_{\mathrm{tri}}$) from subcritical ($\rho_1 > r_{\mathrm{tri}}$) bifurcation. We derive a uniform closed-form analytic global recovery curve $u(\rho_1) = \frac{4}{5}(2\rho_1^2-\rho_1) + \frac{1}{5}\rho_*(\rho_1)$ closing 20% of the gap to $\rho_*(\rho_1)$ for all $\rho_1 \in (\frac{1}{2}, 1)$, establish Strassen/Brenier optimal-transport duality for global maximizers, and prove that exact zero-loss single-time SIGReg still permits <em>total nonlinear information collapse</em> ($I(h; Z_{2:n}) = 0$) via $n$-dimensional Hilbert space-filling curves. To resolve passive identifiability globally without actions or encoder-invertibility assumptions, we introduce <strong>CK-SIGReg</strong>, combining single-time SIGReg with the observable two-step Chapman–Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \mathbb{E}[\langle h(z_0), h(z_{2\Delta})\rangle] - \|\mathbb{E}[h(z_\Delta)h(z_0)^\top]\|_F^2 = \mathbb{E}\|Th - A_h h\|_2^2$, and prove global linear recovery in every dimension $n \ge 2$ (for both fixed-identity and learned linear predictors) as well as for coupled reversible worlds observed through an invertible nonlinear map $x = g(z)$. Thirty-one Lean 4.37 declarations audit the algebraic core, and held-out multi-seed MLP experiments confirm that CK-SIGReg recovers fast variables where whitening, single-time SIGReg, and prior surrogates collapse.
           </p>
         </div>
       </details>

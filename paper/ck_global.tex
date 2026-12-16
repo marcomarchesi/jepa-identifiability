@@ -1,7 +1,7 @@
-\subsection{Global passive identifiability without invertibility: CK-\SIGReg}
+\subsection{Global passive identifiability without encoder invertibility: CK-\SIGReg}
 \label{sec:ck_global}
 
-Theorem~\ref{thm:pair} (and Wang and Gao~\cite{wang2026ap}) leave two central limitations for passive dynamics: the conditional mean penalty requires estimating $\E[h(z')\mid h(z)]$ (intractable in general) and previously yielded only a \emph{local} second-variation guarantee under an \emph{invertibility} hypothesis. We now resolve both limitations simultaneously via a single observable two-step spectral identity.
+Theorem~\ref{thm:pair} (and Wang and Gao~\cite{wang2026ap}) leave two central limitations for passive dynamics: the conditional mean penalty requires estimating $\E[h(z')\mid h(z)]$ (intractable in general) and previously yielded only a \emph{local} second-variation guarantee under an \emph{encoder invertibility} hypothesis. We now resolve both limitations simultaneously via a single observable two-step spectral identity.
 
 \begin{lemma}[Two-step Chapman--Kolmogorov identity]
 \label{lem:ck}
@@ -45,7 +45,7 @@ Write $P = P_d + R$ where $P_d \not\equiv 0$ is homogeneous of degree $d \ge 2$ 
 for some $c_0 > 0$ and all large $t$. Yet any Gaussian random variable $G \sim \mathcal{N}(\mu, \sigma^2)$ satisfies $\Pr(|G| \ge \frac{c}{4} t^d) \le 2\exp(-c_1 t^{2d})$ for large $t$ and some $c_1 > 0$. Since $2d \ge 4 > 2$, letting $t \to \infty$ gives a contradiction.
 \end{proof}
 
-\begin{theorem}[Global passive identifiability of CK-\SIGReg without invertibility]
+\begin{theorem}[Global passive identifiability of CK-\SIGReg without encoder invertibility]
 \label{thm:ck_global}
 Consider the stationary $n$-dimensional anisotropic Gaussian OU world for \emph{any} dimension $n \ge 2$ and \emph{any} ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$. Let $h : \R^n \to \R^n$ range over \emph{all} measurable maps satisfying single-time Gaussian matching $h_\#\gamma_n = \gamma_n$ (with no smoothness, continuity, or invertibility assumption).
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
@@ -106,7 +106,35 @@ Let $z_t \in \R^n$ follow any stationary coupled reversible Gaussian Ornstein--U
 By detailed balance, $\tilde A := \Sigma_\infty^{-1/2} A \Sigma_\infty^{1/2}$ is symmetric positive definite and admits an orthogonal eigendecomposition $\tilde A = Q \diag(\lambda_1, \dots, \lambda_n) Q^\top$ ($Q \in O(n)$). Under the invertible linear coordinate change $e_t := Q^\top \Sigma_\infty^{-1/2} z_t$, the process $e_t$ is a stationary product Gaussian OU process with invariant law $\gamma_n$ and ordered persistences $\rho_i = e^{-\lambda_i \Delta} \in (0, 1)$. Setting $h(e) := \tilde h(g(\Sigma_\infty^{1/2} Q e))$, the map $\tilde h \mapsto h$ is a bijection between measurable encoders of $x$ and measurable encoders of $e$ preserving $S_\Delta$, $\mathcal{R}_{\mathrm{CK}}$, and single-time Gaussianity. Theorem~\ref{thm:ck_global} yields $h(e) = O e$ a.s., i.e., $\tilde h(g(z)) = O Q^\top \Sigma_\infty^{-1/2} z$ a.s.
 \end{proof}
 
-\begin{remark}[Connection to Koopman invariant subspaces, VAMP, and predictor independence]
+\begin{corollary}[Global recovery with a learned linear predictor / VAMP-2 objective]
+\label{cor:ck_linear_predictor}
+Under the hypotheses of Theorem~\ref{thm:ck_global}, let $W \in \R^{n\times n}$ be a learned linear predictor trained to minimize one-step prediction error $\E\|h(z_\Delta) - W h(z_0)\|_2^2$, whose optimal score on whitened encoders is $\max_W (n - \E\|h(z_\Delta) - W h(z_0)\|_2^2) = \|A_h\|_F^2$ (the VAMP-2 score~\cite{wu2020vamp}).
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Zero-defect predictor invariance:} For \emph{any} $O(n)$-invariant alignment objective $\mathcal{F}(h)$ (identity predictor, learned linear predictor, or otherwise), every feasible encoder in $\mathcal{H}_0 := \{h : h_\#\gamma_n = \gamma_n,\ \mathcal{R}_{\mathrm{CK}}(h) = 0\}$---and hence every maximizer of $\mathcal{F}$ over $\mathcal{H}_0$---satisfies $h(z) = O z$ almost surely for some $O \in O(n)$.
+  \item \textbf{Finite-weight learned-predictor recovery:} There exists $\beta_*^{\mathrm{lin}}(\rho) < \infty$ such that for every $\beta \ge \beta_*^{\mathrm{lin}}(\rho)$, the global maximizers of
+  \[
+    J_\beta^{\mathrm{lin}}(h) \;:=\; \|A_h\|_F^2 - \beta\,\mathcal{R}_{\mathrm{CK}}(h)
+  \]
+  over all measurable $h_\#\gamma_n = \gamma_n$ (with no encoder invertibility assumed) are precisely the orthogonal linear maps $h(z) = O z$ almost surely ($O \in O(n)$).
+\end{enumerate}
+\end{corollary}
+\begin{proof}
+Part~(1) is immediate from Theorem~\ref{thm:ck_global}(1): the proof of $\mathcal{H}_0 = \{z \mapsto O z : O \in O(n)\}$ never uses the alignment objective $S_\Delta$. For part~(2), observe first that for whitened $h$, $\E\|h(z_\Delta) - W h(z_0)\|_2^2 = n - \|A_h\|_F^2 + \|W - A_h\|_F^2$, attaining $n - \|A_h\|_F^2$ at $W = A_h$. Follow the contradiction structure of Theorem~\ref{thm:ck_global}(2) with $J_k^{\mathrm{lin}}(h_k) \ge \sum_{i=1}^n \rho_i^2$. In Case~1 ($\limsup d_k > 0$), $\mathcal{R}_{\mathrm{CK}}(h_k) \le n/k \to 0$ and the identical compactness and Lemma~\ref{lem:poly_gauss} argument yields $\sum_{i=1}^n \rho_i^2 \le \lim_{k\to\infty} \|A_{\tilde h_k}\|_F^2 = \sum_{i \in I_+} \mu_i^2 \le \sum_{i=1}^{|I_+|} \rho_i^2$, forcing $|I_+| = n$ and contradicting $d_k \ge \epsilon$. In Case~2 ($d_k \to 0$), fix $\beta_0^{\mathrm{lin}} := 2 / (\rho_n^3 (1 - \rho_1)^2)$. Expanding $A_{h_k} = \Lambda + \delta A_k$ with $\delta A_k = O(\epsilon_k^2)$ and $\E[z \Delta_k^\top] = \E[\Delta_k z^\top] = -\frac{1}{2}\E[\Delta_k \Delta_k^\top]$ gives
+\[
+  \|A_{h_k}\|_F^2 - \sum_{i=1}^n \rho_i^2
+  \;=\; 2\tr(\Lambda\,\delta A_k) + O(\epsilon_k^4)
+  \;=\; 2\epsilon_k^2 \sum_{i=1}^n \rho_i \langle v_{k,i}, (T - \rho_i I) v_{k,i}\rangle + O(\epsilon_k^4).
+\]
+Hence the block quadratic form for $|\beta| \ge 3$ and nonzero divergence-free $y_\beta$ ($\sum_i y_{i,\beta} = 0$) is $Q_\beta^{\mathrm{lin}}(y_\beta) := \sum_{i:\beta_i\ge 1} \beta_i^{-1} (2\rho_i c_i - \beta_0^{\mathrm{lin}} c_i^2) y_{i,\beta}^2$, where $c_i := \lambda_\beta/\rho_i - \rho_i$. If every $c_i \le 0$, then at least two active coordinates have $y_{i,\beta} \neq 0$ and cannot both satisfy $c_i = 0$ (since $\rho_{i_1} = \rho_{i_2}$ implies $\lambda_\beta \le \rho_{i_1}\rho_{i_2}\rho_1 < \rho_{i_1}^2$), so $Q_\beta^{\mathrm{lin}}(y_\beta) < 0$. Otherwise a unique coordinate $j$ has $c_j > 0$ (with $\beta_j = 1$ and $m := |\beta|-1 \ge 2$). If $\beta_0^{\mathrm{lin}} c_j \ge 2\rho_j$, every term is nonpositive and some $i \neq j$ with $y_{i,\beta}\neq 0$ has $c_i < 0$, so $Q_\beta^{\mathrm{lin}}(y_\beta) < 0$. If instead $\beta_0^{\mathrm{lin}} c_j < 2\rho_j$, then $2\rho_j c_j < 4\rho_j^2 / \beta_0^{\mathrm{lin}} < 2\rho_n^3(1-\rho_1)^2$. Meanwhile $\rho_n \le \rho_j < \lambda_\beta/\rho_j \le \rho_1^m < (m(1-\rho_1))^{-1}$ (by Bernoulli's inequality $\rho_1^{-m} = (1 + (1-\rho_1)/\rho_1)^m > m(1-\rho_1)$), so $m\rho_n(1-\rho_1) < 1$; and for every $i \neq j$ with $\beta_i \ge 1$, $\rho_j < \rho_i$ gives $c_i \le -\rho_i(1-\rho_1) \le -\rho_n(1-\rho_1)$ and $2\rho_i c_i \le -2\rho_n^2(1-\rho_1)$. By Cauchy--Schwarz,
+\[
+  \sum_{i\neq j} \frac{2\rho_i c_i}{\beta_i} y_{i,\beta}^2
+  \;\le\; -\frac{2\rho_n^2(1-\rho_1)}{m} y_{j,\beta}^2
+  \;<\; -2\rho_n^3(1-\rho_1)^2 y_{j,\beta}^2,
+\]
+so $Q_\beta^{\mathrm{lin}}(y_\beta) < 0$ strictly even before subtracting the positive penalty terms. Passing to the tail cutoff $K \ge K_0$ exactly as in Theorem~\ref{thm:ck_global}(2) gives the contradiction.
+\end{proof}
+
+\begin{remark}[Connection to Koopman invariant subspaces, VAMP, and Gaussian tails]
 \label{rem:ck_koopman}
-The defect $\mathcal{R}_{\mathrm{CK}}(h) = \E\|Th - A_h h\|_2^2$ measures failure of $\mathrm{span}(h_1,\dots,h_m)$ to form a Koopman-invariant subspace of the transfer operator $T$~\cite{koopman1931,mezic2005spectral,takeishi2017koopman,lusch2018deep}, and is closely related to variational Markov-process scores (TICA/VAMP/VAMPnets~\cite{molgedey1994tica,perez2013tica,wu2020vamp,mardt2018vampnets}). Crucially, neither Koopman subspace closure nor single-time Gaussianity suffices alone: under whitening, $(z_1, H_2(z_1))$ is an exact Koopman-invariant subspace with $\mathcal{R}_{\mathrm{CK}} = 0$, whereas under single-time \SIGReg alone, $h_{\mathrm{Hilb}}$ achieves total collapse (Theorem~\ref{thm:hilbert}). Their combination excludes all degree-$\ge 2$ polynomial eigenfunctions via Gaussian tail geometry (Lemma~\ref{lem:poly_gauss}). Moreover, note that Theorem~\ref{thm:ck_global}(1) \emph{does not depend on the fixed identity predictor}: the alignment score $S_\Delta$ does not enter part~(1), and the optimal linear predictor $A_h$ is learned from the representations, so zero-defect CK-\SIGReg identifies the linear state equally under an identity predictor or a learned linear predictor (such as VAMP-2 maximization of $\|A_h\|_F^2$). Finally, Gaussian tails are genuinely required: in the 1D Arcsine/Chebyshev Pearson diffusion on $[-1, 1]$, the quadratic eigenfunction $h(z) = T_2(z) = 2z^2 - 1$ preserves the Arcsine law ($h_\#\mu = \mu$) while achieving $\mathcal{R}_{\mathrm{CK}}(h) = 0$ identically.
+The defect $\mathcal{R}_{\mathrm{CK}}(h) = \E\|Th - A_h h\|_2^2$ measures failure of $\mathrm{span}(h_1,\dots,h_m)$ to form a Koopman-invariant subspace of the transfer operator $T$~\cite{koopman1931,mezic2005spectral,takeishi2017koopman,lusch2018deep}, and is closely related to variational Markov-process scores (TICA/VAMP/VAMPnets~\cite{molgedey1994tica,perez2013tica,wu2020vamp,mardt2018vampnets}). Crucially, neither Koopman subspace closure nor single-time Gaussianity suffices alone: under whitening, $(z_1, H_2(z_1))$ is an exact Koopman-invariant subspace with $\mathcal{R}_{\mathrm{CK}} = 0$, whereas under single-time \SIGReg alone, $h_{\mathrm{Hilb}}$ achieves total collapse (Theorem~\ref{thm:hilbert}). Their combination excludes all degree-$\ge 2$ polynomial eigenfunctions via Gaussian tail geometry (Lemma~\ref{lem:poly_gauss}), both for an identity predictor (Theorem~\ref{thm:ck_global}) and for a learned linear predictor (Corollary~\ref{cor:ck_linear_predictor}). Finally, Gaussian tails are genuinely required: in the 1D Arcsine/Chebyshev Pearson diffusion on $[-1, 1]$, the quadratic eigenfunction $h(z) = T_2(z) = 2z^2 - 1$ preserves the Arcsine law ($h_\#\mu = \mu$) while achieving $\mathcal{R}_{\mathrm{CK}}(h) = 0$ identically.
 \end{remark}
