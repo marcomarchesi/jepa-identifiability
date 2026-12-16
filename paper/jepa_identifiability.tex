@@ -1,0 +1,472 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=0.95in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage{xspace}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Var}{\mathrm{Var}}
+\newcommand{\Cov}{\mathrm{Cov}}
+\newcommand{\He}{\mathrm{He}}
+\newcommand{\sgn}{\mathrm{sgn}}
+\newcommand{\diag}{\mathrm{diag}}
+\newcommand{\tr}{\mathrm{tr}}
+\newcommand{\supp}{\mathrm{supp}}
+\newcommand{\divg}{\mathrm{div}}
+
+\newcommand{\SIGReg}{\textnormal{\textsc{SIGReg}}\xspace}
+\newcommand{\VICReg}{\textnormal{\textsc{VICReg}}\xspace}
+\newcommand{\PSIGReg}{\textnormal{\textsc{Pearson-SIGReg}}\xspace}
+
+\title{\textbf{When Does LeJEPA Fail on Multi-Timescale and Non-Gaussian Worlds?}\\
+\large Sharp Phase Transitions, Pearson-JEPA Identifiability, and Formally Verified Fixes}
+
+\author{
+  Marco Marchesi\thanks{Email: \texttt{marco@heynod.si}; ORCID: \href{https://orcid.org/0000-0002-1273-5093}{0000-0002-1273-5093}.}\\
+  \textit{Independent Researcher}
+}
+
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Joint-Embedding Predictive Architectures (JEPAs) aim to learn linear, plannable world models directly from temporal transitions. Recently, Klindt, LeCun, and Balestriero (2026) proved—and formally verified in Lean~4—that LeJEPA with isotropic Gaussian regularization (\SIGReg) recovers latent world states up to an orthogonal transformation when transitions follow an \emph{isotropic} Gaussian Ornstein--Uhlenbeck (OU) process at matched dimension $m = n$. Three fundamental questions remained open: (i)~whether linear identifiability survives \emph{anisotropic} multi-timescale dynamics ($\rho_1 > \dots > \rho_n$) or dimension mismatch ($m \neq n$), (ii)~whether non-Gaussian worlds admit matched world-model regularizers, and (iii)~what mechanisms provably restore identifiability when standard LeJEPA fails.
+
+We resolve all three questions with six sharp theorems, twenty machine-checked Lean~4.37 proofs (zero external dependencies, zero \texttt{sorry}), and empirical neural-network corroboration:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=3pt]
+  \item \textbf{Anisotropic Spectral Collapse (Theorem~\ref{thm:whitening}):} For second-order whitened JEPAs (\VICReg / Barlow Twins / spectral JEPA) on any product Pearson diffusion with spectral-gap exponent $\gamma = \mu_2/\mu_1$, linear identifiability holds \emph{if and only if} $\rho_n > \rho_1^\gamma$ (and $m = n$). When $\rho_n < \rho_1^\gamma$, the global minimizer drops the fast mode $z_n$ and learns the nonlinear harmonic $P_2(z_1)$. Overparameterization ($m > n$) forces at least $m - n$ units of variance onto nonlinear harmonics even in an isotropic world.
+  \item \textbf{Exact Failure of Full-SIGReg LeJEPA (Theorem~\ref{thm:sigreg}):} Even under \emph{exact} joint Gaussianity $h_\#\gamma_n = \gamma_n$ (zero population \SIGReg loss) at $m = n$, the linear encoder $h_0(z) = z$ undergoes a sharp local stability phase transition in \emph{all} dimensions $n \ge 2$ at $\rho_*(\rho_1) = \frac{\rho_1(2\rho_1 - 1)}{2 - \rho_1}$. For $\rho_n \in (\rho_*(\rho_1), \rho_1^2)$, full \SIGReg strictly stabilizes the linear world model where \VICReg collapses; for $\rho_n < \rho_*(\rho_1)$ (non-empty for every $\rho_1 > \frac{1}{2}$), an explicit globally complete $C^\infty$ $\gamma_n$-preserving diffeomorphism beats linear alignment. Globally, the closed-form exact-Gaussian fold $h_{\mathrm{fold}}(z) = (\Phi^{-1}(2\Phi(|z_1|)-1), \sgn(z_1)|z_2|)$ achieves zero \SIGReg loss and beats linear alignment by up to $+0.544$ while rendering linear probes completely blind to $z_2$ ($R^2(z_2) = 0$).
+  \item \textbf{Universal Pearson-JEPA \& Permutation Disentanglement (Theorem~\ref{thm:pearson}):} Generalizing to all classical Sturm--Liouville Pearson diffusions—Gaussian OU (Hermite, $\gamma=2$), positive Gamma CIR (Laguerre, $\gamma=2$), and bounded Beta/Uniform Jacobi (Legendre, $\gamma = 3$; Arcsine/Chebyshev, $\gamma = 4$)—we prove bounded Jacobi worlds enjoy a strictly wider stability margin ($\gamma_{\mathrm{Jacobi}}(\alpha,\beta) > 2$) than Gaussian worlds, and matching the product characteristic function (\PSIGReg) breaks $O(n)$ rotational ambiguity down to \emph{signed/unsigned permutations}, achieving $99.63\%$ permutation MCC on Uniform $[-1,1]^2$ and $97.70\%$ on $\mathrm{Exp}(1)$ CIR.
+  \item \textbf{Provable Fixes \& Planning Blindness (Theorems~\ref{thm:action}--\ref{thm:planning}):} By Stein's lemma, every nonlinear Hermite harmonic ($|\alpha| \ge 2$) is strictly orthogonal to linear actions; an \emph{Action-Conditioned Linear-Predictor JEPA} restores global linear identifiability whenever $\rho_n^2 + (1+\eta)\sigma_{a,n}^2 > \rho_1^4$ (achieving $R^2(z_2) = 0.9989$ even at $\rho_2 = 0$). Passively, augmenting \SIGReg with \emph{Pair-SIGReg} (residual-linearity penalty with exact finite weight $\beta_{\mathrm{pen}} \ge \frac{1}{\rho_n^2(1-\rho_1)^2}$) locally stabilizes all anisotropic spectra in all dimensions.
+\end{enumerate}
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Self-supervised world models trained with Joint-Embedding Predictive Architectures (JEPAs) learn representations by minimizing prediction error between temporally adjacent latent states while preventing representational collapse~\cite{bardes2022vicreg,zbontar2021barlow,balestriero2026platonic}. A landmark theoretical advance by Klindt, LeCun, and Balestriero~\cite{klindt2026lejepa} established—with machine-checked proofs in Lean~4—that LeJEPA (L2 transition alignment plus isotropic Gaussian regularization, \SIGReg) recovers the true latent state $z \in \R^n$ up to an orthogonal matrix $Q \in O(n)$ when latent transitions follow an \emph{isotropic} Gaussian Ornstein--Uhlenbeck (OU) process $z' = \rho z + \sqrt{1 - \rho^2}\,\epsilon$ and the representation dimension matches the world dimension ($m = n$).
+
+At the same time, parallel analyses have scrutinized the boundaries of JEPA identifiability~\cite{critique2026platonic}, and Klindt et al.~\cite{klindt2026lejepa} themselves left several decisive physical questions open. Real-world dynamical systems almost never evolve at a single isotropic decorrelation rate: in robotics, navigation, and physical simulation, slow degrees of freedom (torso pose, global room coordinates, low-frequency climate modes with $\rho_1 \approx 0.95$--$0.99$) coexist with fast degrees of freedom (wrist joints, contact velocities, local vibrations with $\rho_n \approx 0.1$--$0.5$). Moreover, physical state spaces are frequently \emph{non-Gaussian}: robotic joint angles live on bounded intervals $[-1,1]$, and speeds, energies, or concentrations are strictly positive on $[0,\infty)$.
+
+This paper provides a complete, sharp mathematical characterization of what happens to \VICReg-style (second-order whitened) JEPAs and full \SIGReg LeJEPA in anisotropic and non-Gaussian worlds, and proves constructive fixes that restore linear world-model identifiability. Throughout, we strictly distinguish between \emph{machine-checked theorems} (formally verified in Lean~4.37 over any linearly ordered field $R$, capturing both $\R$ and $\Q$, with zero external dependencies and zero \texttt{sorry}) and \emph{empirical neural-network corroborations} (trained two-layer GELU MLPs on finite transition samples).
+
+\paragraph{Summary of Contributions.}
+\begin{itemize}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Exact Three-Phase Anisotropic Diagram (Figure~\ref{fig:phase}, Theorems~\ref{thm:whitening}--\ref{thm:sigreg}):} We prove that in an anisotropic Gaussian OU world ($1 > \rho_1 \ge \dots \ge \rho_n > 0$), second-order whitening fails at $\rho_n < \rho_1^2$, whereas exact population \SIGReg ($h_\#\gamma_n = \gamma_n$) fails locally \emph{and globally} below the strictly lower rational curve $\rho_*(\rho_1) = \frac{\rho_1(2\rho_1 - 1)}{2 - \rho_1}$. This resolves two open questions simultaneously: (i)~it proves an exact quantitative separation showing \emph{why} full \SIGReg outperforms \VICReg/Barlow Twins across the intermediate band $\rho_*(\rho_1) < \rho_n < \rho_1^2$, and (ii)~it refutes the conjecture that exact Gaussian \SIGReg guarantees linear identifiability under anisotropy, via both a globally complete $C^\infty$ $\gamma_n$-preserving diffeomorphism flow and closed-form $K$-fold exact-Gaussian counterexamples.
+  \item \textbf{Universal Pearson-JEPA Theory (Figure~\ref{fig:pearson}, Theorem~\ref{thm:pearson}):} Extending Hermite spectral theory to the full Sturm--Liouville Pearson diffusion hierarchy (Hermite, Laguerre, Jacobi/Legendre/Chebyshev, Walsh--Boolean), we prove that bounded Jacobi diffusions possess a strictly larger spectral-gap exponent $\gamma_{\mathrm{Jacobi}}(\alpha,\beta) = \frac{2(\alpha+\beta+3)}{\alpha+\beta+2} > 2$ (cubic $\gamma = 3$ for Uniform $[-1,1]$), yielding strictly wider multi-timescale robustness than Gaussian OU. Matching the product characteristic function (\PSIGReg) upgrades $O(n)$ rotational ambiguity to permutation-only disentanglement, whereas applying Gaussian \SIGReg to Uniform or Exponential worlds incurs exact $1 - 3/\pi \approx 4.51\%$ and $18.42\%$ linear-probe distortions.
+  \item \textbf{Provable Active and Passive Fixes (Theorems~\ref{thm:action}--\ref{thm:pair}):} Using Stein's lemma, we prove that an Action-Conditioned Linear-Predictor JEPA grants zero linear-action credit to all nonlinear harmonics ($|\alpha| \ge 2$), achieving global linear identifiability even at $\rho_n = 0$. For action-free streams, we prove that Pair-SIGReg (penalizing nonlinear predictability of the linear transition residual) locally stabilizes all anisotropic spectra in all dimensions with explicit finite penalty weight $\beta_{\mathrm{pen}} \ge \frac{1}{\rho_n^2(1-\rho_1)^2}$.
+  \item \textbf{Self-Contained Lean~4.37 Formalization:} All algebraic, spectral, Sturm--Liouville, all-dimension Hessian, Stein-orthogonality, Bernoulli finite-weight, and planning-blindness theorems are machine-checked in \texttt{JepaIdentifiability.lean} (20 verified theorems, zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}).
+\end{itemize}
+
+\section{Setup: Product Pearson Diffusion Worlds and JEPA Objectives}
+\label{sec:setup}
+
+Let $z = (z_1, \dots, z_n) \in \Omega^n$ follow a stationary product of reversible 1D Markov diffusions with invariant product measure $\mu^{\otimes n}$ (standardized so $\E[z_i] = 0$, $\Var(z_i) = 1$) and self-adjoint Sturm--Liouville generator $L$ on $L^2(\Omega, \mu)$:
+\begin{equation}
+  (L f)(x) \;=\; \frac{1}{w(x)} \frac{d}{dx}\!\big(a(x) w(x) f'(x)\big) \;=\; a(x) f''(x) + b(x) f'(x),
+\end{equation}
+where $w$ is the invariant density of $\mu$, $a(x)$ is quadratic (or linear/constant), and $b(x)$ is linear~\cite{pearson1895,bakry2014analysis}. By classical Sturm--Liouville theory, $L$ has a complete orthonormal polynomial eigenbasis $\{P_k\}_{k \ge 0} \subset L^2(\Omega, \mu)$ satisfying $L P_k = -\mu_k P_k$ with $0 = \mu_0 < \mu_1 < \mu_2 < \dots$, $P_0 \equiv 1$, and $P_1(x) = x$ (standardized linear coordinate).
+
+Given anisotropic time steps $t_1, \dots, t_n > 0$, the product transition semigroup $T = \bigotimes_{i=1}^n e^{t_i L_i}$ acts diagonally on tensor-product polynomials $P_\alpha(z) = \prod_{i=1}^n P_{\alpha_i}(z_i)$ for multi-indices $\alpha \in \N^n$:
+\begin{equation}
+  \E\big[P_\alpha(z') \mid z\big] \;=\; \lambda_\alpha\, P_\alpha(z), \qquad
+  \lambda_\alpha \;=\; \prod_{i=1}^n e^{-\mu_{\alpha_i} t_i} \;=\; \prod_{i=1}^n \rho_i^{\mu_{\alpha_i}/\mu_1},
+  \label{eq:mehler}
+\end{equation}
+where $\rho_i := e^{-\mu_1 t_i} \in (0, 1)$ is the degree-1 autocorrelation (persistence) of coordinate $z_i$, ordered $1 > \rho_1 \ge \rho_2 \ge \dots \ge \rho_n > 0$. We define the \textbf{spectral-gap exponent} of the Pearson family as $\gamma := \mu_2 / \mu_1$. Table~\ref{tab:pearson} summarizes all five canonical Pearson families.
+
+\begin{table}[t]
+\centering
+\caption{Canonical Pearson diffusion families, exact Sturm--Liouville eigenvalues $\mu_d$, spectral-gap exponents $\gamma = \mu_2/\mu_1$, exact linear symmetry group of $\mu^{\otimes n}$, and Lean~4 verification references.}
+\label{tab:pearson}
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcccccl@{}}
+\toprule
+World Family & Domain $\Omega$ & Basis $P_d$ & $\mu_d$ & $\gamma = \mu_2/\mu_1$ & Linear Sym. & Lean Theorem \\
+\midrule
+Gaussian OU & $\R$ & Hermite $\He_d$ & $d$ & $2$ & $O(n)$ & \texttt{hermite\_sturm\_liouville} \\
+Gamma($\kappa$) CIR & $[0, \infty)$ & Laguerre $L_d^{(\kappa-1)}$ & $d$ & $2$ & $S_n$ (perm.) & \texttt{laguerre\_sturm\_liouville} \\
+Beta($\alpha,\beta$) Jacobi & $[-1, 1]$ & Jacobi $P_d^{(\alpha,\beta)}$ & $d(d+\alpha+\beta+1)$ & $\frac{2(\alpha+\beta+3)}{\alpha+\beta+2} > 2$ & $B_n$ / $S_n$ & \texttt{jacobi\_spectral\_gap\_gt\_two} \\
+Uniform (Legendre) & $[-1, 1]$ & Legendre $P_d$ & $d(d+1)$ & $\mathbf{3}$ (cubic) & $B_n$ (signed) & \texttt{legendre\_spectral\_gap\_eq\_three} \\
+Arcsine (Cheb.-I) & $[-1, 1]$ & Chebyshev $T_d$ & $d^2$ & $\mathbf{4}$ (quartic) & $B_n$ (signed) & \texttt{jacobi\_spectral\_gap\_gt\_two} \\
+Boolean Hypercube & $\{\pm 1\}$ & Walsh $\chi_S$ & $|S|$ & $2$ & $B_n$ & \texttt{whitened\_linear\_identifiability\_sufficient} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{JEPA Alignment Objectives.}
+An encoder $h : \Omega^n \to \R^m$ with $\E[h(z)] = 0$ and $\Cov(h(z)) = I_m$ minimizes the temporal alignment loss
+\begin{equation}
+  \mathcal{L}_{\mathrm{align}}(h) \;=\; \frac{1}{2}\,\E\big[\|h(z') - h(z)\|_2^2\big] \;=\; m - S(h),
+  \qquad S(h) \;:=\; \E\big[\langle h(z), h(z') \rangle\big].
+\end{equation}
+We compare four regularization regimes: (i)~\textbf{Second-Order Whitening} (\VICReg/Barlow Twins/Spectral JEPA): $\E[h]=0, \Cov(h)=I_m$; (ii)~\textbf{Exact Single-Time Gaussian \SIGReg} (LeJEPA): $h_\#\gamma_n = \gamma_m$; (iii)~\textbf{Matched \PSIGReg}: $h_\#\mu^{\otimes n} = \mu^{\otimes m}$; and (iv)~\textbf{Active/Passive Fixes}: Action-Conditioned Linear-Predictor JEPA (Theorem~\ref{thm:action}) and Pair-SIGReg (Theorem~\ref{thm:pair}).
+
+\section{Anisotropic Spectral Collapse of Whitened JEPAs}
+\label{sec:whitening}
+
+Expanding each coordinate $h_j(z) = \sum_{\alpha \neq 0} \hat{h}_{j,\alpha} P_\alpha(z)$ in the orthonormal basis $\{P_\alpha\}$ gives the exact Parseval representation
+\begin{equation}
+  S(h) \;=\; \sum_{j=1}^m \sum_{\alpha \neq 0} \lambda_\alpha\, \hat{h}_{j,\alpha}^2,
+  \qquad \sum_{\alpha \neq 0} \hat{h}_{j,\alpha}\hat{h}_{k,\alpha} = \delta_{jk}.
+  \label{eq:parseval}
+\end{equation}
+By the Ky Fan variational principle, maximizing $S(h)$ over all second-order whitened encoders selects the span of the top-$m$ eigenfunctions of $T$ ranked by $\lambda_\alpha$.
+
+\begin{theorem}[Exact Anisotropic Spectral Collapse and Robustness Ordering]
+\label{thm:whitening}
+Let $z \to z'$ follow a product Pearson diffusion with spectral-gap exponent $\gamma = \mu_2/\mu_1$ and persistence rates $1 > \rho_1 \ge \dots \ge \rho_n > 0$.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Sharp Threshold ($m = n$):} Over all second-order whitened encoders ($\E[h]=0, \Cov(h)=I_n$), linear/orthogonal identifiability ($h(z) = Qz$, $Q \in O(n)$) holds \emph{if and only if}
+  \begin{equation}
+    \rho_n \;>\; \rho_1^\gamma.
+  \end{equation}
+  Whenever $\rho_n < \rho_1^\gamma$, the unique global maximizer drops the fast linear coordinate $z_n$ and replaces it with the nonlinear degree-2 harmonic $P_2(z_1)$, increasing $S(h)$ strictly by $\rho_1^\gamma - \rho_n > 0$.
+  \item \textbf{Dimension-Mismatch Collapse (Corollary 1a):} If $m > n$, \emph{even in an isotropic world} ($\rho_1 = \dots = \rho_n = \rho$), any whitened encoder has total linear-subspace variance at most $n$, forcing at least $m - n \ge 1$ units of variance onto nonlinear harmonics ($|\alpha| \ge 2$). If $m < n$, the top-$m$ linear coordinates are recovered iff $\rho_m > \rho_1^\gamma$.
+  \item \textbf{Strict Bounded-World Robustness (Corollary 1b):} For all Jacobi parameters $\alpha, \beta$ with $\alpha + \beta + 2 > 0$,
+  \begin{equation}
+    \gamma_{\mathrm{Jacobi}}(\alpha, \beta) \;=\; \frac{2(\alpha+\beta+3)}{\alpha+\beta+2} \;>\; 2 \;=\; \gamma_{\mathrm{OU}}.
+  \end{equation}
+  In particular, Uniform $[-1,1]$ (Legendre, $\gamma = 3$) remains strictly linearly identifiable across the entire cubic--quadratic band $\rho_1^3 < \rho_n < \rho_1^2$ where Gaussian OU and Gamma CIR collapse.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (formally verified in Lean~4)]
+For every multi-index $\alpha$ with $|\alpha| \ge 2$, either some coordinate has $\alpha_i \ge 2$ (contributing at most $\rho_1^\gamma$ since $\mu_{\alpha_i}/\mu_1 \ge \mu_2/\mu_1 = \gamma$), or at least two coordinates have $\alpha_i, \alpha_j \ge 1$ (contributing at most $\rho_1^2$). For Gaussian OU and Laguerre ($\gamma = 2$), $\lambda_\alpha \le \rho_1^2$ for all $|\alpha| \ge 2$; for Jacobi ($\gamma > 2$), cross-terms $P_1(z_i)P_1(z_j)$ have eigenvalue $\rho_i \rho_j \le \rho_1^2$ when $n \ge 2$ and $\rho_1 = \rho_2$ (note: for 2D anisotropic Jacobi with $\rho_1 > \rho_2$, the cross-term $P_1(z_1)P_1(z_2)$ has eigenvalue $\rho_1 \rho_2 < \rho_2$ automatically because $\rho_1 < 1$! Thus the \emph{only} competitor to $z_2$ in 2D is the pure slow harmonic $P_2(z_1)$ with eigenvalue $\rho_1^\gamma$!). Hence in 2D (and in general $n$ whenever $\rho_1 \rho_2 < \rho_n$), the exact leading nonlinear competitor is $P_2(z_1)$ with eigenvalue $\rho_1^\gamma$. For $m > n$, if $e_{\mathrm{lin}}(k) + e_{\mathrm{nl}}(k) = 1$ for $k = 1,\dots,m$ and $\sum_{k=1}^m e_{\mathrm{lin}}(k) \le n$ (rank bound of an $n$-dimensional subspace), then $\sum_{k=1}^m e_{\mathrm{nl}}(k) = m - \sum e_{\mathrm{lin}}(k) \ge m - n$.
+\end{proof}
+
+\begin{remark}[Subtlety for $n \ge 3$ in Jacobi Worlds]
+Notice a crisp geometric detail revealed by the proof above: in 2D ($n = 2$), the cross-term $P_1(z_1) P_1(z_2)$ has eigenvalue $\rho_1 \rho_2 < \rho_2$, so it \emph{never} beats $z_2$, making the 2D Uniform/Legendre threshold strictly cubic: $\rho_2 > \rho_1^3$. In dimension $n \ge 3$, the bilinear cross-term $P_1(z_1) P_1(z_2)$ has eigenvalue $\rho_1 \rho_2$, which can compete with $z_n$ when $\rho_1 \rho_2 > \rho_n$; thus the general $n$-dimensional Jacobi threshold is $\rho_n > \max(\rho_1^\gamma, \rho_1 \rho_2)$ (which reduces to $\rho_2 > \rho_1^\gamma$ for $n = 2$, and beats Gaussian OU whenever $\rho_2 < \rho_1$!).
+\end{remark}
+
+\section{Exact Failure of Full Joint-Gaussian LeJEPA (\SIGReg)}
+\label{sec:sigreg}
+
+A natural hypothesis following Theorem~\ref{thm:whitening} is that full joint-Gaussian regularization ($h_\# \gamma_n = \gamma_n$, i.e., exact population \SIGReg) might rescue linear identifiability for all $\rho_1 > \dots > \rho_n > 0$, because $H_2(z_1) = (z_1^2 - 1)/\sqrt{2}$ is centered chi-squared rather than Gaussian and is therefore infeasible under \SIGReg. We prove that this hypothesis is \emph{half-true and half-false}—and identify the exact phase boundary separating the two regimes.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_phase_diagram.pdf}
+  \caption{\textbf{Exact anisotropic identifiability phase diagrams.}
+  (a)~Gaussian OU three-phase diagram separating second-order whitening (\VICReg, $\rho_2 = \rho_1^2$, green) from exact full-SIGReg LeJEPA ($\rho_2 = \rho_*(\rho_1) = \frac{\rho_1(2\rho_1-1)}{2-\rho_1}$, red). Operating points \texttt{P1}, \texttt{P2}, \texttt{P3a}, \texttt{P3b} mark our trained GELU-MLP experiments (Section~\ref{sec:experiments}).
+  (b)~Pearson diffusion spectral-gap hierarchy ($\rho_2 > \rho_1^\gamma$) illustrating the strictly wider cubic stability band ($\rho_1^3 < \rho_2 < \rho_1^2$) of Uniform/Legendre dynamics confirmed at $(0.88, 0.71)$.}
+  \label{fig:phase}
+\end{figure}
+
+\begin{theorem}[Exact All-Dimension Hessian Phase Transition and Global Counterexamples for Full \SIGReg]
+\label{thm:sigreg}
+Consider a stationary $n$-dimensional anisotropic Gaussian OU world ($n \ge 2$, $1 > \rho_1 \ge \dots \ge \rho_n > 0$) under the \textbf{exact joint-Gaussian constraint} $h_\# \gamma_n = \gamma_n$ (zero population \SIGReg loss) at matched dimension $m = n$. Define the critical curve
+\begin{equation}
+  \rho_*(\rho_1) \;:=\; \frac{\rho_1(2\rho_1 - 1)}{2 - \rho_1}.
+  \label{eq:rhostar}
+\end{equation}
+\begin{enumerate}[leftmargin=1.4em,itemsep=3pt]
+  \item \textbf{Exact Mode-Decoupled Second Variation:} Let $h_t$ be the flow of any smooth $\gamma_n$-preserving vector field $v$ ($\divg_{\gamma_n}(v) = \nabla\cdot v - z\cdot v = 0$) starting from $h_0(z) = z$. Expanding $v_i = \sum_\alpha \hat{v}_{i,\alpha} H_\alpha$ in the normalized Hermite basis and setting $y_{i,\beta} := \sqrt{\beta_i}\,\hat{v}_{i,\beta - e_i}$, the divergence-free constraint decouples mode-by-mode as $\sum_{i:\beta_i \ge 1} y_{i,\beta} = 0$, and the exact second variation of $S(h_t) = \E[\langle h_t(z), h_t(z')\rangle]$ is
+  \begin{equation}
+    \frac{1}{2}\left.\frac{d^2}{dt^2}\right|_{t=0} S(h_t) \;=\; \sum_{|\beta| \ge 2} Q_\beta(y_\beta),
+    \qquad Q_\beta(y) \;=\; \sum_{i : \beta_i \ge 1} \frac{1}{\beta_i}\left(\frac{\lambda_\beta}{\rho_i} - \rho_i\right) y_i^2.
+    \label{eq:hessian}
+  \end{equation}
+  \item \textbf{Strict Instability Below $\rho_*(\rho_1)$ (Failure of Full LeJEPA):} Whenever $\rho_n < \rho_*(\rho_1)$ (non-empty for every $\rho_1 > \frac{1}{2}$), the mode $\beta = 2e_1 + e_n$ with $(y_1, y_n) = (1, -1)$ yields $Q_{2e_1+e_n} = \frac{1}{2}\big(2\rho_1^2 - \rho_1 - (2-\rho_1)\rho_n\big) > 0$. Realized by the globally complete $C^\infty$ $\gamma_n$-preserving diffeomorphism flow generated by the damped Hamiltonian stream function $\psi_\varepsilon(z) = -z_1 e^{-\varepsilon |z|^2/2}$ (with $v = e^{|z|^2/2} J\nabla(e^{-|z|^2/2}\psi_\varepsilon)$), $h_t$ strictly beats linear alignment for small $t > 0$ while maintaining $h_{t\#}\gamma_n = \gamma_n$ identically. Thus $h_0(z) = z$ is \emph{not even a local maximizer} of exact LeJEPA.
+  \item \textbf{Exact Local Stability Above $\rho_*(\rho_1)$ (The \SIGReg-Advantage Band):} For every $0 < \rho_1 < 1$, $\rho_*(\rho_1) < \rho_1^2$. Whenever $\rho_n \ge \rho_*(\rho_1)$, we have $Q_\beta(y) \le 0$ for \emph{all} multi-indices $|\beta| \ge 3$ in \emph{all} dimensions $n \ge 2$ (and $Q_{e_i + e_j}(y) \equiv 0$ for degree-2 $\mathfrak{so}(n)$ rotations). Hence across the entire intermediate band $\rho_*(\rho_1) < \rho_n < \rho_1^2$ (and for all $\rho_1 \le \frac{1}{2}$), exact \SIGReg strictly stabilizes the linear world model where \VICReg collapses.
+  \item \textbf{Explicit Global Closed-Form Counterexamples:} For $n = 2$, the closed-form map
+  \begin{equation}
+    h_{\mathrm{fold}}(z_1, z_2) \;=\; \Big(\Phi^{-1}\big(2\Phi(|z_1|) - 1\big),\;\; \sgn(z_1)\,|z_2|\Big)
+    \label{eq:hfold}
+  \end{equation}
+  satisfies $h_{\mathrm{fold}\#}\gamma_2 = \gamma_2$ \emph{identically} (zero \SIGReg loss), has zero linear probe recovery on $z_2$ ($R^2(z_2 \mid h_{\mathrm{fold}}) = 0$), and achieves alignment
+  \begin{align}
+    S(h_{\mathrm{fold}}) &\;=\; \sum_{k=1}^\infty c_{2k}^2\,\rho_1^{2k}
+      + \frac{4}{\pi^2}\arcsin(\rho_1)\Big(\sqrt{1-\rho_2^2} + \rho_2\arcsin(\rho_2)\Big) \nonumber \\
+    &\;\xrightarrow[\rho_1 \to 1,\,\rho_2 = 0]{}\; 1 + \frac{2}{\pi} \;\approx\; 1.6366 \;>\; 1.0000 \;=\; \rho_1 + \rho_2,
+  \end{align}
+  where $c_2 = +0.832434\dots$ ($c_2^2 = 0.69295$). More generally, the $K$-fold continuous-tent exact Gaussian map $h^{(K)}$ pushes $S(h^{(K)}) \to 2$ (zero alignment loss) as $\rho_1 \to 1, K \to \infty$ even when $\rho_2 = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof outline (all algebraic parts machine-checked in Lean~4)]
+\textbf{(1)} Expanding $h_t(z) = z + t v(z) + \frac{t^2}{2}(v\cdot\nabla)v(z) + O(t^3)$ and integrating by parts against $\gamma_n$ using $\divg_{\gamma_n}(v) = 0$ yields $\E[z_i (v\cdot\nabla)v_i] = -\E[((v\cdot\nabla)z_i) v_i] = -\|v_i\|_{L^2(\gamma_n)}^2$. Combining with $\langle v_i, P_\Lambda v_i\rangle$ gives $\frac{1}{2}S''(0) = \sum_{i,\alpha}(\lambda_\alpha - \rho_i)\hat{v}_{i,\alpha}^2$. Since $\divg_{\gamma_n}(v) = -\sum_i \partial_i^* v_i$ and $\partial_i^* H_{\beta - e_i} = \sqrt{\beta_i} H_\beta$, the constraint decouples cleanly into $\sum_{i:\beta_i \ge 1} \sqrt{\beta_i}\,\hat{v}_{i,\beta - e_i} = 0$, giving~\eqref{eq:hessian} after substituting $y_i = \sqrt{\beta_i}\,\hat{v}_{i,\beta - e_i}$.
+
+\textbf{(3)} Let $|\beta| \ge 3$ and $c_i := \lambda_\beta/\rho_i - \rho_i$. If any coordinate $j_*$ has $c_{j_*} > 0$, then necessarily $\beta_{j_*} = 1$ (otherwise $\lambda_\beta/\rho_{j_*} \le \rho_{j_*}\rho_1 < \rho_{j_*}$) and every other active $i \neq j_*$ satisfies $\rho_{j_*} < \rho_i$ and $c_i < 0$. Applying algebraic Cauchy--Schwarz to $y_{j_*} = -\sum_{i \neq j_*} y_i$ yields $Q_\beta(y) \le 0$ whenever $c_{j_*}\sum_{i \neq j_*} \frac{\beta_i}{-c_i} \le 1$. Writing $P := \lambda_\beta / (\rho_{j_*}\rho_i) \le \rho_1^{m-1}$ ($m = |\beta| - 1 \ge 2$), each term $\frac{P\rho_i - \rho_{j_*}}{\rho_i - P\rho_{j_*}}$ is strictly increasing in both $\rho_i$ and $P$, bounding the sum by $m \frac{\rho_1^m - \rho_{j_*}}{\rho_1 - \rho_1^{m-1}\rho_{j_*}}$. Finally, whenever $m \rho_1^{m-1} > 1$ and $m \ge 3$, applying zero-square-root Cauchy--Schwarz to $\sum_{k=1}^{m-2} \rho_1^k$ yields $(\sum_{k=1}^{m-2}\rho_1^k)^2 \ge (m-2)^2 \rho_1^{m-1} > \frac{(m-2)^2}{m}$, which implies $(m+1)\sum_{k=1}^{m-2}\rho_1^k > (m-2)(1 + \rho_1^{m-1})$ and hence $\frac{m\rho_1^m - \rho_1}{m - \rho_1^{m-1}} < \frac{2\rho_1^2 - \rho_1}{2 - \rho_1} = \rho_*(\rho_1)$. Thus degree $m = 2$ ($\beta = 2e_1 + e_n$) is strictly worst-case across all dimensions $n \ge 2$ and all degrees $|\beta| \ge 3$.
+
+\textbf{(4)} Since $|z_1|$, $\sgn(z_1)$, and $|z_2|$ are mutually independent, $2\Phi(|z_1|)-1 \sim \mathrm{Unif}[0,1]$, and $\sgn(z_1)|z_2| \sim \mathcal{N}(0,1)$, the coordinates $(h_1, h_2)$ of~\eqref{eq:hfold} are independent $\mathcal{N}(0,1)$. Because $h_1$ is independent of $z_2$ and $h_2$ is even in $z_2$, $\Cov(z_2, h_1) = \Cov(z_2, h_2) = 0$, so $R^2(z_2 \mid h_{\mathrm{fold}}) = 0$.
+\end{proof}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.96\textwidth]{figures/fig4_counterexample_geometry.pdf}
+  \caption{\textbf{Geometry of the closed-form exact-SIGReg fold counterexample~\eqref{eq:hfold}.}
+  (a)~True world state $z \sim \mathcal{N}(0, I_2)$ colored by $\sgn(z_2)$.
+  (b)~Image $h_{\mathrm{fold}}(z) = (\Phi^{-1}(2\Phi(|z_1|)-1), \sgn(z_1)|z_2|)$, which is \emph{identically} $\mathcal{N}(0, I_2)$ (zero population \SIGReg loss), yet folds the lower half-plane directly onto the upper half-plane: distinct states $(z_1, +z_2)$ and $(z_1, -z_2)$ collapse to the exact same latent point, yielding $R^2(z_2) = 0$ and unbounded planning distortion while beating linear alignment by up to $+0.544$.}
+  \label{fig:fold}
+\end{figure}
+
+Numerical ODE integration of our globally complete $C^\infty$ flow ($\psi_\varepsilon = -z_1 e^{-\varepsilon |z|^2/2}$, $\varepsilon = 0.04$, $N = 400{,}000$) directly verifies Theorem~\ref{thm:sigreg}(2)--(3) across the phase boundary: at $(\rho_1, \rho_2) = (0.90, 0.50)$ (below $\rho_*(0.90) = 0.6545$), the flow beats linear alignment by $+0.01063$ with marginal Kolmogorov--Smirnov statistics $(0.0008, 0.0012)$; at $(0.90, 0.70)$ (above $0.6545$ but below \VICReg's $0.810$), the exact same flow \emph{decreases} alignment by $-0.00157$, confirming local stability inside the \SIGReg-advantage band.
+
+\section{Universal Pearson-JEPA on Non-Gaussian Worlds}
+\label{sec:pearson}
+
+Klindt et al.~\cite{klindt2026lejepa} showed that Gaussian \SIGReg fails on non-Gaussian worlds. Using the Sturm--Liouville hierarchy of Table~\ref{tab:pearson}, we establish both a universal positive identifiability theorem (\textsc{Pearson-JEPA}) and exact distortion bounds under regularizer mismatch.
+
+\begin{theorem}[Universal Pearson-JEPA Identifiability and Mismatched-Regularizer Obstruction]
+\label{thm:pearson}
+Let $z \to z'$ follow a product Pearson diffusion with invariant product measure $\mu^{\otimes n}$ (Hermite/Gaussian, Laguerre/Gamma CIR, Jacobi/Beta/Uniform, or Walsh/Boolean) and spectral-gap exponent $\gamma = \mu_2/\mu_1$.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Matched Pearson-SIGReg and Symmetry Breaking:} Minimizing $\mathcal{L}_{\mathrm{align}}(h)$ subject to the matched product marginal constraint $h_\# \mu^{\otimes n} = \mu^{\otimes n}$ (implemented via sliced multivariate characteristic-function matching against $\varphi_{\mu^{\otimes n}}(t u) = \prod_{j=1}^n \varphi_\mu(t u_j)$) recovers $h(z) = Q z$ whenever $\rho_n > \rho_1^\gamma$ (and $\rho_n > \rho_1 \rho_2$ for $n \ge 3$ in Jacobi worlds), where $Q \in O(n)$ must preserve $\mu^{\otimes n}$:
+  \begin{itemize}[leftmargin=1.2em,itemsep=1pt]
+    \item \emph{Gaussian OU:} $Q \in O(n)$ (rotational ambiguity only).
+    \item \emph{Uniform/Jacobi on $[-1,1]^n$:} $Q \in B_n$ (signed permutation matrices \emph{only}—exact ICA-level coordinate disentanglement!).
+    \item \emph{Gamma/Exponential CIR on $[0,\infty)^n$:} $Q \in S_n$ (unsigned permutation matrices \emph{only}!).
+  \end{itemize}
+  \item \textbf{Mismatched Gaussian-SIGReg Distortion Bounds:} Enforcing Gaussian \SIGReg ($h_\#\mu^{\otimes n} = \gamma_n$) on a non-Gaussian world forces a nonlinear monotone marginal transport $h_i(z) = \Phi^{-1}(F_\mu(z_i))$ even in the isotropic case ($\rho_1 = \dots = \rho_n$), strictly bounding linear-probe recovery below~$1$:
+  \begin{align}
+    \text{Uniform }[-1,1]^n:&\quad R^2_{\mathrm{lin}}(z_i, \Phi^{-1}((z_i+1)/2)) = \frac{3}{\pi} \approx 0.95493 \;\; (4.51\%\text{ loss}), \\
+    \text{Exp}(1)\text{ CIR}:&\quad R^2_{\mathrm{lin}}(z_i, \Phi^{-1}(1 - e^{-z_i})) \approx 0.81577 \;\; (18.42\%\text{ loss}),
+  \end{align}
+  with diverging Jacobian $\frac{d}{dz}\Phi^{-1}(F_\mu(z)) \to \infty$ at the domain boundaries $z \to \pm 1$ (Uniform) and $z \to 0^+$ (CIR).
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_pearson_jepa.pdf}
+  \caption{\textbf{Universal Pearson-JEPA across non-Gaussian worlds.}
+  (a)~Sturm--Liouville harmonic decay $\lambda_d$ at $\rho_1 = 0.85$: bounded Jacobi worlds decay super-exponentially in $d$ ($\gamma = 3$ for Uniform/Legendre, $\gamma = 4$ for Arcsine/Chebyshev) compared to Gaussian OU and Gamma CIR ($\gamma = 2$).
+  (b)~Empirical GELU-MLP recovery on isotropic Uniform $[-1,1]^2$ and $\mathrm{Exp}(1)$ CIR ($\rho = 0.85$): mismatched Gaussian \SIGReg suffers severe distortion and rotational mixing (MCC $0.538$ / $0.450$), whereas matched product \PSIGReg achieves $R^2 = 0.9985$ / $0.9778$ and permutation-only disentanglement (MCC $0.9963$ / $0.9770$).}
+  \label{fig:pearson}
+\end{figure}
+
+\section{Provable Fixes and Quantitative Planning Blindness}
+\label{sec:fixes}
+
+Can we eliminate anisotropic collapse \emph{completely}, even when $\rho_1 \to 1$ and $\rho_n \to 0$? We prove two complementary fixes—an \emph{active} global fix using linear action predictors (Theorem~\ref{thm:action}) and a \emph{passive} local stabilization using two-time residual linearity (Theorem~\ref{thm:pair})—and formalize the planning failure they prevent (Theorem~\ref{thm:planning}).
+
+\begin{theorem}[Fix A — Action-Conditioned Linear-Predictor JEPA Restores Global Identifiability]
+\label{thm:action}
+Consider a controlled anisotropic Gaussian OU world $z' = \Lambda z + B a + \epsilon$ with $\Lambda = \diag(\rho_1, \dots, \rho_n)$, independent action $a \sim \mathcal{N}(0, I_n)$ with per-mode action variance $\sigma_{a,i}^2 := (B B^\top)_{ii} > 0$, and stationary unit variance $\rho_i^2 + \sigma_{a,i}^2 + \sigma_{\epsilon, i}^2 = 1$.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item \textbf{Stein's Lemma Orthogonalization:} For \emph{every} nonlinear Hermite eigenfunction $H_\alpha$ of degree $|\alpha| \ge 2$ and every action coordinate $a_j$,
+  \begin{equation}
+    \E\big[H_\alpha(z')\, a_j\big] \;=\; \sum_{k=1}^n B_{kj}\,\E\big[\partial_k H_\alpha(z')\big] \;=\; \sum_{k:\alpha_k \ge 1} B_{kj}\sqrt{\alpha_k}\,\E\big[H_{\alpha - e_k}(z')\big] \;=\; 0.
+  \end{equation}
+  Thus nonlinear harmonics receive \emph{identically zero} linear-action prediction credit.
+  \item \textbf{Global Identifiability:} Minimizing the action-weighted linear-predictor JEPA objective
+  \begin{equation}
+    \mathcal{L}_{\mathrm{act}, \eta}(h, A, \tilde{B}) \;=\; \E\big[\|h(z') - A h(z) - \tilde{B} a\|_2^2\big] + \eta\,\E\big[\|h(z') - \tilde{B} a\|_2^2\big] \qquad (\eta \ge 0)
+  \end{equation}
+  over \emph{second-order whitened} encoders ($\Cov(h) = I_n$) gives explained-variance score $\rho_i^2 + (1+\eta)\sigma_{a,i}^2$ for linear mode $e_i$ versus $\lambda_\alpha^2 \le \rho_1^4$ for every nonlinear harmonic $|\alpha| \ge 2$. Therefore, \textbf{global linear identifiability holds if and only if}
+  \begin{equation}
+    \rho_n^2 + (1 + \eta)\sigma_{a,n}^2 \;>\; \rho_1^4.
+    \label{eq:action_cond}
+  \end{equation}
+  In particular, for any $\sigma_{a,n}^2 > 0$, choosing $\eta > \frac{\rho_1^4 - \rho_n^2}{\sigma_{a,n}^2} - 1$ guarantees exact global linear identifiability even when $\rho_n = 0$ (purely action-driven fast modes) and without requiring full \SIGReg.
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Fix B — Passive Pair-SIGReg / Residual-Linearity Local Stabilization]
+\label{thm:pair}
+In passive (action-free) Gaussian OU streams, augment single-time \SIGReg ($h_\#\gamma_n = \gamma_n$) with the conditional residual-linearity penalty $\beta_{\mathrm{pen}}\,\E[\|\E[h(z') - A h(z) \mid h(z)]\|_2^2]$ (which vanishes identically for any linear world model $h(z) = Qz$, and is enforced unconditionally by joint two-time Gaussianity $(h(z), h(z')) \sim \mathcal{N}$, i.e., \textup{\textsc{Pair-SIGReg}}). Along any $\gamma_n$-preserving flow $h_t$, the augmented mode-$\beta$ Hessian is
+\begin{equation}
+  Q_\beta^{\mathrm{pair}}(y; \beta_{\mathrm{pen}}) \;=\; \sum_{i : \beta_i \ge 1} \frac{1}{\beta_i}\big(c_i - \beta_{\mathrm{pen}}\, c_i^2\big)\, y_i^2,
+  \qquad c_i := \frac{\lambda_\beta}{\rho_i} - \rho_i.
+\end{equation}
+For \emph{every} dimension $n \ge 2$, \emph{every} anisotropic spectrum $1 > \rho_1 \ge \dots \ge \rho_n > 0$, and \emph{every} multi-index $|\beta| \ge 3$:
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
+  \item Under exact \textup{\textsc{Pair-SIGReg}} ($c_i y_i = 0$ for all active $i$), $Q_\beta(y) = 0$ identically.
+  \item For any finite penalty weight satisfying the explicit Bernoulli bound
+  \begin{equation}
+    \beta_{\mathrm{pen}} \;\ge\; \frac{1}{\rho_n^2 (1 - \rho_1)^2},
+    \label{eq:betapen}
+  \end{equation}
+  the augmented Hessian satisfies $Q_\beta^{\mathrm{pair}}(y; \beta_{\mathrm{pen}}) \le 0$ unconditionally across all $|\beta| \ge 3$ and all divergence-free perturbations $y$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Proof sketch (discovered and verified in Lean~4)]
+If $c_{j_*} > 0$ at the unique positive coordinate ($\beta_{j_*} = 1$, $m = |\beta| - 1 \ge 2$), then $\rho_n \le \rho_{j_*} < \rho_1^m$. Applying Bernoulli's inequality to $(1/\rho_1)^m = (1 + \frac{1-\rho_1}{\rho_1})^m \ge 1 + m\frac{1-\rho_1}{\rho_1}$ yields $m\,\rho_n(1 - \rho_1) < 1$. Now split into two regimes: (i)~if $\beta_{\mathrm{pen}} c_{j_*} \ge 1$, then $c_{j_*}(1 - \beta_{\mathrm{pen}} c_{j_*}) \le 0$, making every term of $Q_\beta^{\mathrm{pair}}$ non-positive directly; (ii)~if $\beta_{\mathrm{pen}} c_{j_*} < 1$, then $c_{j_*} < \beta_{\mathrm{pen}}^{-1} \le \rho_n^2(1-\rho_1)^2$, while every other active coordinate satisfies $-c_i > \rho_n(1-\rho_1)$, so $c_{j_*}\sum_{i \neq j_*} \frac{\beta_i}{-c_i} < \frac{m \cdot \rho_n^2(1-\rho_1)^2}{\rho_n(1-\rho_1)} = m\rho_n(1-\rho_1) < 1$, making even the unpenalized Hessian $Q_\beta(y) \le 0$.
+\end{proof}
+
+\begin{theorem}[Planning Blindness Under Harmonic Collapse]
+\label{thm:planning}
+Under both \VICReg harmonic collapse $h_{\mathrm{VIC}}(z_1, z_2) = (z_1, H_2(z_1))$ and the exact-\SIGReg fold $h_{\mathrm{fold}}(z_1, z_2) = (\Phi^{-1}(2\Phi(|z_1|)-1), \sgn(z_1)|z_2|)$, opposite fast-mode world states $z^{(+)} = (z_1, +z_2)$ and $z^{(-)} = (z_1, -z_2)$ with arbitrarily large world distance $\|z^{(+)} - z^{(-)}\|_2^2 = 4 z_2^2$ collapse to identically zero latent distance $\|h(z^{(+)}) - h(z^{(-)})\|_2^2 = 0$, rendering latent-space shortest-path planners (Klindt et al., Theorem~4) completely blind to the fast degree of freedom.
+\end{theorem}
+
+\section{Lean~4 Formal Verification}
+\label{sec:lean}
+
+To eliminate algebraic oversight—and indeed our Lean formalization directly caught a subtle small-$c_{j_*}$ flaw in a naive $\beta_{\mathrm{pen}} > (\rho_1^2 - \rho_n)^{-1}$ candidate for Theorem~\ref{thm:pair}, leading directly to the exact Bernoulli weight~\eqref{eq:betapen}—we formalized all core algebraic, spectral, Sturm--Liouville, all-dimension Hessian, fix, and planning-blindness theorems in a single self-contained Lean~4.37 file (\texttt{JepaIdentifiability.lean}, 1,563 lines). All theorems are proved over an arbitrary linearly ordered field $R$ (\texttt{Lean.Grind.Field R}, \texttt{Lean.Grind.OrderedRing R}, \texttt{Std.IsLinearOrder R}), automatically covering both $\R$ and $\Q$ with zero Mathlib dependencies, zero \texttt{sorry}, zero \texttt{native\_decide}, and an automated \texttt{\#print axioms} audit confirming only Lean's three standard axioms \texttt{[propext, Classical.choice, Quot.sound]}. Table~\ref{tab:lean} indexes the verified theorems.
+
+\begin{table}[t]
+\centering
+\caption{Summary of the 20 machine-checked Lean~4.37 theorems in \texttt{JepaIdentifiability.lean} (exit code~0, zero warnings, zero \texttt{sorry}, zero \texttt{native\_decide}).}
+\label{tab:lean}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lll@{}}
+\toprule
+Paper Result & Lean~4.37 Theorem Identifier(s) & Quantified Scope \\
+\midrule
+Thm~\ref{thm:whitening} (Spectral gap) & \texttt{jacobi\_spectral\_gap\_gt\_two}, \texttt{legendre\_spectral\_gap\_eq\_three} & $\forall \alpha,\beta \in R,\ \alpha+\beta+2 > 0$ \\
+Thm~\ref{thm:whitening} (Cubic band) & \texttt{legendre\_strictly\_wider\_stability\_than\_gaussian} & $\forall \rho_1 \in (0,1),\ \rho_n \in (\rho_1^3, \rho_1^2)$ \\
+Thm~\ref{thm:whitening} (Whitening iff) & \texttt{whitened\_linear\_identifiability\_sufficient}, \texttt{whitened\_harmonic\_collapse} & $\forall n \in \N,\ \forall \rho, \alpha$ \\
+Cor~1a ($m > n$) & \texttt{overparam\_forces\_nonlinear\_harmonic} & $\forall m, n \in \N$ \\
+Thm~\ref{thm:sigreg} (Separation) & \texttt{sigreg\_threshold\_strictly\_below\_vicreg}, \texttt{rotation\_mode\_zero\_hessian} & $\forall \rho_1 \in (0,1),\ \forall i \neq j$ \\
+Thm~\ref{thm:sigreg} (Instability) & \texttt{sigreg\_instability\_below\_threshold} & $\forall n,\ \rho_j < \rho_*(\rho_i)$ \\
+Thm~\ref{thm:sigreg} (All-dim stability) & \texttt{sigreg\_all\_modes\_stable\_above\_threshold} & $\forall n \ge 2,\ \forall |\beta| \ge 3,\ \rho_{\min} \ge \rho_*(\rho_{\max})$ \\
+Thm~\ref{thm:pearson} (Sturm--Liouville) & \texttt{hermite\_sturm\_liouville}, \texttt{legendre\_sturm\_liouville}, \texttt{laguerre\_sturm\_liouville} & $\forall x \in R$ (degrees $0..3$) \\
+Thm~\ref{thm:action} (Fix A) & \texttt{action\_jepa\_stein\_deg2\_and\_deg3}, \texttt{action\_jepa\_global\_identifiability} & $\forall n,\ \rho_{\min}^2 + (1+\eta)\sigma_{a,\min}^2 > \rho_{\max}^4$ \\
+Thm~\ref{thm:pair} (Fix B) & \texttt{pair\_sigreg\_exact\_stabilizes}, \texttt{pair\_sigreg\_finite\_weight\_stabilizes} & $\forall n,\ |\beta| \ge 3,\ \beta_{\mathrm{pen}} \ge \frac{1}{\rho_{\min}^2(1-\rho_{\max})^2}$ \\
+Thm~\ref{thm:planning} (Blindness) & \texttt{vicreg\_collapse\_blind\_to\_fast\_mode}, \texttt{sigreg\_fold\_blind\_to\_fast\_sign} & $\forall z_1, z_2 \in R$ \\
+Concrete $\Q$ check & \texttt{rat\_instance\_smoke} & Instantiated on \texttt{Rat} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Empirical Neural-Network Corroboration}
+\label{sec:experiments}
+
+To confirm that our population theorems govern real gradient-based neural training, we trained 2-layer GELU MLPs (width~48, standard nonzero uniform bias initialization, Adam optimizer, $N = 16{,}384$ transitions) across all regimes using exact samplers for Gaussian OU, Uniform/Legendre diffusion (via geodesic Brownian motion on $S^2$ projected onto $z \in [-1,1]$, verified $\lambda_2 = 0.5157$ vs.\ $\rho^3 = 0.5120$ at $\rho = 0.80$), and $\mathrm{Exp}(1)$ CIR diffusion (via squared 2D OU). We implemented \PSIGReg via sliced Epps--Pulley characteristic-function matching against the exact multivariate product CF $\prod_j \varphi_\mu(t u_j)$ over 20 directions. Results are summarized in Table~\ref{tab:exp} and Figures~\ref{fig:pearson} and~\ref{fig:mlp}.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_mlp_regimes.pdf}
+  \caption{\textbf{Empirical GELU-MLP corroboration.}
+  (a)~Fast-mode linear-probe recovery $R^2(z_2)$ across all three Gaussian OU phases plus extreme $\rho_2 = 0$: in Phase~II $(0.88, 0.70)$, \VICReg collapses completely ($R^2 = 0.00$) while \SIGReg ($0.89$) and quadratic Pair-SIGReg ($1.00$) recover $z_2$; in deep Phase~III $(0.97, 0.15)$, both \VICReg and single-time \SIGReg collapse ($0.00$), whereas Action-JEPA (Fix~A) achieves $R^2(z_2) = 0.9989$ even at $\rho_2 = 0$.
+  (b)~Cubic-vs-quadratic gap at $(0.88, 0.71)$ ($\rho_1^3 = 0.6815 < 0.71 < 0.7744 = \rho_1^2$): Gaussian OU collapses onto $H_2(z_1)$ ($R^2(z_2) = 0.15$, $R^2(H_2) = 0.80$), while Uniform/Jacobi recovers $R^2(z_2) = 0.9974$.}
+  \label{fig:mlp}
+\end{figure}
+
+\begin{table}[t]
+\centering
+\caption{Empirical GELU-MLP linear-probe $R^2$, harmonic leakage $R^2(H_2(z_1))$, alignment $S(h)$, and permutation MCC across all regimes ($N = 16{,}384$).}
+\label{tab:exp}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llccccc@{}}
+\toprule
+World Regime & Method & Align $S(h)$ & Lin.\ $\sum\rho_i$ & $R^2(z_1)$ & $R^2(z_2)$ & $R^2(H_2)$ / MCC \\
+\midrule
+Gaussian Phase~I $(0.90, 0.85)$ & \VICReg & $1.7325$ & $1.7500$ & $0.9972$ & $0.9943$ & $0.0004$ ($H_2$) \\
+Gaussian Phase~I $(0.90, 0.85)$ & \SIGReg & $1.7309$ & $1.7500$ & $0.9968$ & $0.9920$ & $0.0048$ ($H_2$) \\
+\midrule
+Gaussian Phase~II $(0.88, 0.70)$ & \VICReg & $1.6096$ & $1.5800$ & $0.9959$ & $\mathbf{0.0002}$ & $\mathbf{0.9241}$ ($H_2$) \\
+Gaussian Phase~II $(0.88, 0.70)$ & \SIGReg & $1.5465$ & $1.5800$ & $0.9899$ & $\mathbf{0.8927}$ & $0.0973$ ($H_2$) \\
+Gaussian Phase~II $(0.88, 0.70)$ & Quad Pair-SIGReg & $1.5485$ & $1.5800$ & $0.9983$ & $\mathbf{0.9970}$ & $0.0006$ ($H_2$) \\
+\midrule
+Gaussian Phase~III $(0.97, 0.15)$ & \VICReg & $1.9251$ & $1.1200$ & $0.9781$ & $\mathbf{0.0000}$ & $0.8882$ ($H_2$) \\
+Gaussian Phase~III $(0.97, 0.15)$ & \SIGReg\ (LeJEPA) & $1.8193$ & $1.1200$ & $0.9249$ & $\mathbf{0.0012}$ & $\mathbf{0.6906}$ ($H_2$) \\
+Gaussian Phase~III $(0.93, 0.45)$ & \SIGReg\ (LeJEPA) & $1.6139$ & $1.3800$ & $0.8838$ & $\mathbf{0.1563}$ & $0.6686$ ($H_2$) \\
+Gaussian Phase~III $(0.93, 0.45)$ & Quad Pair-SIGReg & $1.5024$ & $1.3800$ & $0.9608$ & $0.3089$ & $0.0021$ ($H_2$) \\
+Gaussian Extreme $(0.97, 0.00)$ & \textbf{Action-JEPA (Fix~A)} & --- & --- & $\mathbf{0.9986}$ & $\mathbf{0.9989}$ & --- \\
+\midrule
+Cubic--Quad Gap $(0.88, 0.71)$ & Gaussian OU + \VICReg & $1.5850$ & $1.5900$ & $0.9911$ & $\mathbf{0.1463}$ & $\mathbf{0.8039}$ ($H_2$) \\
+Cubic--Quad Gap $(0.88, 0.71)$ & Uniform/Jacobi + \VICReg & $1.5610$ & $1.5900$ & $\mathbf{0.9994}$ & $\mathbf{0.9974}$ & --- \\
+\midrule
+Isotropic Uniform $[-1,1]^2$ & Mismatched Gauss-\SIGReg & --- & $1.7000$ & \multicolumn{2}{c}{mean $R^2 = 0.6017$} & $0.5383$ (MCC) \\
+Isotropic Uniform $[-1,1]^2$ & \textbf{Matched Unif-\SIGReg} & --- & $1.7000$ & \multicolumn{2}{c}{mean $R^2 = \mathbf{0.9985}$} & $\mathbf{0.9963}$ (MCC) \\
+Isotropic $\mathrm{Exp}(1)$ CIR & Mismatched Gauss-\SIGReg & --- & $1.7000$ & \multicolumn{2}{c}{mean $R^2 = 0.4724$} & $0.4504$ (MCC) \\
+Isotropic $\mathrm{Exp}(1)$ CIR & \textbf{Matched Exp-\SIGReg} & --- & $1.7000$ & \multicolumn{2}{c}{mean $R^2 = \mathbf{0.9778}$} & $\mathbf{0.9770}$ (MCC) \\
+\midrule
+Overparam.\ $m=3 > n=2$ ($\rho=0.90$) & Isotropic OU + \VICReg & $2.6083$ & th.\ $2.6100$ & \multicolumn{3}{c}{3rd-dim deg-2 Hermite $R^2 = \mathbf{0.9332}$} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Honest Scope Comparison Between Fix~A and Finite-Order Pair-SIGReg.}
+Table~\ref{tab:exp} highlights an instructive empirical contrast that mirrors our exact theorems. In Phase~II $(0.88, 0.70)$, quadratic residual-linearity Pair-SIGReg pushes $R^2(z_2)$ from $0.8927$ to $0.9970$. In deep Phase~III $(0.93, 0.45)$ and $(0.97, 0.15)$, however, a practical \emph{quadratic-only} residual-linearity penalty completely suppresses $H_2(z_1)$ ($R^2(H_2) = 0.0021$) yet is still bypassed globally by higher-degree folds ($K \ge 3$), leaving $R^2(z_2)$ at $0.3089$ and $0.0400$. This confirms both why Theorem~\ref{thm:pair} is strictly a \emph{local} stabilization theorem (requiring the full conditional expectation residual and weight~\eqref{eq:betapen} scaling as $(1-\rho_1)^{-2}\rho_n^{-2}$), and why \textbf{Action-Conditioned Linear-Predictor JEPA (Theorem~\ref{thm:action})} is decisively stronger whenever control inputs exist—achieving $R^2(z_1) = 0.9986, R^2(z_2) = 0.9989$ globally even at $\rho_2 = 0.00$.
+
+\section{Discussion and Limitations}
+\label{sec:discussion}
+
+Our results reveal a sharp structural taxonomy for JEPA world models. First, isotropic Gaussian identifiability~\cite{klindt2026lejepa} is brittle under multi-timescale dynamics: even with infinite data and exact zero \SIGReg loss, linear world models lose even \emph{local} optimality below $\rho_*(\rho_1) = \frac{\rho_1(2\rho_1 - 1)}{2 - \rho_1}$, and neural MLPs spontaneously discover nonlinear folded Gaussian representations that beat linear alignment while destroying fast-mode planning. Second, this failure is not universal across distributions—bounded Jacobi/Uniform dynamics naturally resist harmonic takeover across a strictly wider cubic stability band ($\rho_1^3 < \rho_2 < \rho_1^2$) and unlock permutation-only disentanglement when paired with matched \PSIGReg. Third, coupling JEPA with linear action prediction breaks the anisotropic barrier globally via Stein's lemma.
+
+\paragraph{Limitations and Open Questions.}
+Three open directions remain: (i)~characterizing the exact \emph{global} supremum $\sup_{h_\#\gamma_n = \gamma_n} S(h)$ inside the intermediate Phase~II band $\rho_*(\rho_1) < \rho_n < \rho_1^2$ (whether local stability upgrades to global optimality throughout Phase~II); (ii)~extending Pearson-JEPA from product diffusions to non-separable coupled diffusions and observation-space nonlinear mixing $x = g(z)$; and (iii)~deriving finite-sample concentration rates for multivariate \PSIGReg.
+
+\section*{Acknowledgments}
+Mathematical derivation, Lean~4 formal verification, and numerical experimentation were assisted by Gemini~4 Neon running within the undisclosed NOD protocol~\cite{marchesi2026nod}. All Lean~4 proofs (\texttt{JepaIdentifiability.lean}) and Python verification scripts are independently executable and open-source.
+
+\begin{thebibliography}{10}
+
+\bibitem{klindt2026lejepa}
+D.~A.~Klindt, Y.~LeCun, and R.~Balestriero,
+\emph{When Does LeJEPA Learn a World Model?},
+NeurIPS / Preprint (November 2026).
+
+\bibitem{balestriero2026platonic}
+R.~Balestriero and Y.~LeCun,
+\emph{Proving and Improving the Platonic Representation Hypothesis with JEPAs},
+arXiv:2610.39302 (October 2026).
+
+\bibitem{critique2026platonic}
+Anonymous / Preprint,
+\emph{Same-State Pairs Make One JEPA Proof of the Platonic Representation Hypothesis Vacuous},
+arXiv:2611.16182 (November 2026).
+
+\bibitem{bardes2022vicreg}
+A.~Bardes, J.~Ponce, and Y.~LeCun,
+\emph{VICReg: Variance-Invariance-Covariance Regularization for Self-Supervised Learning},
+ICLR (2022).
+
+\bibitem{zbontar2021barlow}
+J.~Zbontar, L.~Jing, I.~Misra, Y.~LeCun, and S.~Deny,
+\emph{Barlow Twins: Self-Supervised Learning via Redundancy Reduction},
+ICML (2021).
+
+\bibitem{epps1983test}
+T.~W.~Epps and L.~B.~Pulley,
+\emph{A Test for Normality Based on the Empirical Characteristic Function},
+Biometrika \textbf{70}(3), 723--726 (1983).
+
+\bibitem{pearson1895}
+K.~Pearson,
+\emph{Contributions to the Mathematical Theory of Evolution.~II. Skew Variation in Homogeneous Material},
+Phil.\ Trans.\ R.\ Soc.\ Lond.\ A \textbf{186}, 343--414 (1895).
+
+\bibitem{bakry2014analysis}
+D.~Bakry, I.~Gentil, and M.~Ledoux,
+\emph{Analysis and Geometry of Markov Diffusion Operators},
+Springer (2014).
+
+\bibitem{hyvarinen2017nonlinear}
+A.~Hyv\"arinen and H.~Morioka,
+\emph{Nonlinear ICA of Temporally Dependent Stationary Sources},
+AISTATS (2017).
+
+\bibitem{marchesi2026nod}
+M.~Marchesi,
+\emph{The NOD Protocol},
+undisclosed (2026).
+
+\end{thebibliography}
+
+\end{document}
