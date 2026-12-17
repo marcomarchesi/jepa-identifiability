@@ -1,10 +1,10 @@
 # When Does LeJEPA Lose Fast Variables?
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311263.svg)](https://doi.org/10.5281/zenodo.25311263)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25311262.svg)](https://doi.org/10.5281/zenodo.25311262)
 
 **Marco Marchesi** · [ORCID](https://orcid.org/0000-0002-1273-5093) · December 2026
 
-[**Interactive Visual Guide (GitHub Pages)**](https://marcomarchesi.github.io/jepa-identifiability/) · [**Zenodo Preprint (DOI)**](https://doi.org/10.5281/zenodo.25311263) · [**Paper (PDF)**](paper/jepa_identifiability.pdf) · [**Lean 4.37 Algebraic Checks (31)**](lean/JepaIdentifiability.lean) · [**Related Work**](RELATED_WORK.md)
+[**Interactive Visual Guide (GitHub Pages)**](https://marcomarchesi.github.io/jepa-identifiability/) · [**Zenodo Preprint (v2 DOI)**](https://doi.org/10.5281/zenodo.25328700) · [**Paper (PDF)**](paper/jepa_identifiability.pdf) · [**Lean 4.37 Algebraic Checks (31)**](lean/JepaIdentifiability.lean) · [**Related Work**](RELATED_WORK.md)
 
 ---
 
