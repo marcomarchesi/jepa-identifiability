@@ -8,6 +8,7 @@ authors:
     orcid: "https://orcid.org/0000-0002-1273-5093"
     affiliation: "Independent Researcher"
 version: "1.1.0"
+doi: "10.5281/zenodo.25311263"
 date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/marcomarchesi/jepa-identifiability"
