@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "If you use this paper, Lean 4 formalization, or code, please cite it using the metadata below."
+message: "If you use this paper, Lean 4 algebraic checks, or code, please cite it using the metadata below."
 type: software
 title: "When Does LeJEPA Lose Fast Variables? Temporal Alignment in Multi-Timescale and Non-Gaussian Worlds"
 authors:
@@ -7,8 +7,8 @@ authors:
     given-names: "Marco"
     orcid: "https://orcid.org/0000-0002-1273-5093"
     affiliation: "Independent Researcher"
-version: "1.0.0"
-date-released: "2026-12-16"
+version: "1.1.0"
+date-released: "2026-12-17"
 license: MIT
 repository-code: "https://github.com/marcomarchesi/jepa-identifiability"
 url: "https://marcomarchesi.github.io/jepa-identifiability/"
@@ -19,15 +19,20 @@ keywords:
   - CK-SIGReg
   - identifiability
   - world models
+  - Koopman operator
+  - slow feature analysis
   - optimal transport
   - Lean 4
 abstract: >-
-  Population and empirical study of multi-timescale fast-variable collapse in
-  temporal JEPA / LeJEPA alignment, featuring exact all-dimension Hessian and
-  tricritical phase boundaries, uniform analytic global recovery bounds,
-  n-dimensional Hilbert space-filling total information collapse under zero
-  SIGReg loss, global passive identifiability via two-step Chapman-Kolmogorov
-  regularization (CK-SIGReg) without invertibility assumptions, and 31 audited
-  Lean 4.37 formal proofs. Powered equally by Gemini 4 Neon and GPT Astra-6.3
-  running within the undisclosed NOD protocol (M. Marchesi, The NOD Protocol,
-  undisclosed, 2026), with Marco Marchesi as human author.
+  Population and synthetic empirical study of multi-timescale fast-variable
+  collapse in temporal JEPA / LeJEPA alignment and its connection to SFA, TICA,
+  VAMP, and Koopman-invariant subspaces, featuring exact all-dimension Hessian
+  and fourth-order tricritical boundaries, uniform analytic global recovery
+  bounds, n-dimensional Hilbert space-filling total information collapse under
+  zero SIGReg loss, global passive identifiability via two-step
+  Chapman-Kolmogorov regularization (CK-SIGReg) without encoder-invertibility
+  assumptions (for identity or learned linear predictors, including coupled
+  worlds under invertible nonlinear observations), and 31 audited Mathlib-free
+  Lean 4.37 ordered-field algebraic checks. Powered equally by Gemini 4 Neon
+  and GPT Astra-6.3 running within the undisclosed NOD protocol (M. Marchesi,
+  The NOD Protocol, undisclosed, 2026), with Marco Marchesi as human author.
