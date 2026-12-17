@@ -50,7 +50,7 @@ for some $c_0 > 0$ and all large $t$. Yet any Gaussian random variable $G \sim \
 Consider the stationary $n$-dimensional anisotropic Gaussian OU world for \emph{any} dimension $n \ge 2$ and \emph{any} ordered persistences $1 > \rho_1 \ge \cdots \ge \rho_n > 0$. Let $h : \R^n \to \R^n$ range over \emph{all} measurable maps satisfying single-time Gaussian matching $h_\#\gamma_n = \gamma_n$ (with no smoothness, continuity, or invertibility assumption).
 \begin{enumerate}[leftmargin=1.4em,itemsep=2pt]
   \item \textbf{Exact zero-defect rigidity:} If $\mathcal{R}_{\mathrm{CK}}(h) = 0$, then $h(z) = O z$ almost surely for some $O \in O(n)$.
-  \item \textbf{Finite-weight global recovery:} There exists a finite threshold $\beta_*(\rho) < \infty$ such that for every $\beta \ge \beta_*(\rho)$, the \emph{global} maximizers of the passive two-step objective
+  \item \textbf{Finite-weight global recovery:} There exists a finite threshold $\beta_*(\rho) < \infty$ (non-constructive globally via compactness; locally any $\beta \ge \beta_0 := \rho_n^{-2}(1-\rho_1)^{-2}$ strictly stabilizes the Hessian across all blocks $|\beta| \ge 3$) such that for every $\beta \ge \beta_*(\rho)$, the \emph{global} maximizers of the passive two-step objective
   \begin{equation}
     J_\beta(h) \;:=\; S_\Delta(h) - \beta\,\mathcal{R}_{\mathrm{CK}}(h)
     \label{eq:jbeta}

@@ -2,6 +2,7 @@ PYTHON ?= python3
 .PHONY: check paper reproduce
 check:
 	$(PYTHON) scripts/check_ck_gradient.py
+	$(PYTHON) scripts/check_pairsigreg_and_hinge.py --part grad
 	$(PYTHON) scripts/check_lean.py
 	$(PYTHON) scripts/check_quartic.py
 	$(PYTHON) scripts/audit_quartic.py
@@ -28,4 +29,5 @@ reproduce: check
 	$(PYTHON) scripts/check_ck_sigreg.py
 	$(PYTHON) scripts/check_nonlinear_4d.py
 	$(PYTHON) scripts/check_nonlinear_4d_stability.py
+	$(PYTHON) scripts/check_pairsigreg_and_hinge.py --part all
 	$(MAKE) paper

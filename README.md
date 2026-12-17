@@ -51,14 +51,14 @@ Both the fold $h_{\mathrm{fold}}$ (above) and the $n$-dimensional Hilbert space-
 
 5 paired seeds with strictly disjoint training trajectories, linear-probe fitting states, and held-out test states (small NumPy MLPs on synthetic 2D and 4D dynamical systems):
 
-| Benchmark | Whitening (`VICReg`) | Single-Time `SIGReg` | **`CK-SIGReg` (ours)** | Data |
-|---|---:|---:|---:|---|
-| 2D Phase II $(0.88, 0.70)$ — median $R^2(z_2)$ | 0.9857 | **0.9961** | 0.9422 | [ck_heldout.json](results/ck_heldout.json) |
-| 2D Phase III $(0.93, 0.45)$ — median $R^2(z_2)$ | `0.3679` | `0.8963` (min `0.22`) | **`0.9668`** (min `0.90`) | [ck_heldout.json](results/ck_heldout.json) |
-| 2D Extreme Phase III $(0.97, 0.15)$ — median $R^2(z_2)$ | `-0.0016` | `0.1719` | **`0.9173`** (max `0.97`) | [ck_heldout.json](results/ck_heldout.json) |
-| 4D Coupled + Nonlinear Obs $x = g(z)$ (fixed 16k, 94 epochs) — median fast $R^2$ | `0.0004` | `0.1604` | **`0.5217`** (max `0.78`) | [ck_nonlinear_4d.json](results/ck_nonlinear_4d.json) |
-| 4D Coupled + Nonlinear Obs $x = g(z)$ (fresh online batches) — median fast $R^2$ | `0.0001` | `0.2084` | **`0.9788`** (four seeds 0.969–0.984, one 0.490) | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
-| 4D True-Inverse Stability (initialized at $g^{-1}$, online) — median fast $R^2$ | `0.9452` | `0.9804` | **`0.9939`** (all 5: `0.993–0.995`) | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
+| Benchmark | Whitening (`VICReg`) | Single-Time `SIGReg` | `PairSIGReg` ($2n$D) | Raw `CK-SIGReg` | **Hinge `CK-SIGReg+` (ours)** | Data |
+|---|---:|---:|---:|---:|---:|---|
+| 2D Phase II $(0.88, 0.70)$ — median $R^2(z_2)$ | `0.9857` | **`0.9961`** | `0.9974` (min `0.23`) | `0.9422` | `0.9825` (min `0.59`) | [ck_pairsigreg_2d.json](results/ck_pairsigreg_2d.json) |
+| 2D Phase III $(0.93, 0.45)$ — median $R^2(z_2)$ | `0.3679` | `0.8963` (min `0.22`) | `0.9852` (min `0.24`) | `0.9668` (min `0.90`) | **`0.9857`** (min `0.94`) | [ck_pairsigreg_2d.json](results/ck_pairsigreg_2d.json) |
+| 2D Extreme Phase III $(0.97, 0.15)$ — median $R^2(z_2)$ | `-0.0016` | `0.1719` | `0.7396` (min `0.05`) | `0.9173` (min `0.77`) | **`0.9859`** (max `0.995`) | [ck_pairsigreg_2d.json](results/ck_pairsigreg_2d.json) |
+| 4D Coupled + Nonlinear Obs $x = g(z)$ (fixed 16k) — median fast $R^2$ | `0.0004` | `0.1604` | `0.3399` | `0.5217` | **`0.9142`** (all 5: `0.81–0.95`) | [ck_pairsigreg_4d.json](results/ck_pairsigreg_4d.json) |
+| 4D Coupled + Nonlinear Obs $x = g(z)$ (fresh online batches) — median fast $R^2$ | `0.0001` | `0.2084` | — | **`0.9788`** (four seeds `0.969–0.984`, one `0.490`) | — | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
+| 4D True-Inverse Stability (initialized at $g^{-1}$, online) — median fast $R^2$ | `0.9452` | `0.9804` | — | **`0.9939`** (all 5: `0.993–0.995`) | — | [ck_nonlinear_4d_online.json](results/ck_nonlinear_4d_online.json) |
 
 ---
 
@@ -66,7 +66,7 @@ Both the fold $h_{\mathrm{fold}}$ (above) and the $n$-dimensional Hilbert space-
 
 - **Theoretical setting:** Population-level reversible Gaussian and Pearson diffusions with matched latent dimension. The single-time SIGReg phase diagram uses a fixed identity predictor; zero-defect `CK-SIGReg` holds equally for identity or learned linear predictors, while learned *nonlinear* predictors and non-reversible dynamics remain open.
 - **Empirical scope.** These are synthetic 2D and 4D experiments. In the weakest online 4D run the two fast modes scored 0.9172 and 0.0620. The near-inverse stability experiment uses supervised initialization. Changing from a fixed dataset to fresh batches also increases data volume.
-- **Estimator.** The centered two-direction training objective includes a ridge charge of $10^{-4}\|A\|_F^2$. The held-out CK diagnostic excludes this charge at a fresh ridge fit. Either can be negative on finite batches. See [gradient checks](scripts/check_ck_gradient.py).
+- **Estimator.** The centered two-direction training objective includes a ridge charge of $10^{-4}\|A\|_F^2$. The held-out CK diagnostic excludes this charge at a fresh ridge fit. Raw $\hat{\mathcal{L}}_{\mathrm{CK}}$ can be negative on finite batches; clamping to the nonnegative hinge $\max(0, \hat{\mathcal{L}}_{\mathrm{CK}})$ (`CK-SIGReg+`) prevents negative-batch distortion and lifts fixed-16k 4D median fast $R^2$ from `0.5217` to `0.9142` (`[0.811, 0.951]` across all 5 seeds). See [gradient checks](scripts/check_ck_gradient.py) and [PairSIGReg/hinge benchmark](scripts/check_pairsigreg_and_hinge.py).
 - **Exact scope of Lean 4.37 (`lean/JepaIdentifiability.lean`):** The standalone, **Mathlib-free** Lean file checks **31 ordered-field algebraic declarations** (eigenvalue inequalities, quartic/tricritical polynomial factorizations, uniform-curve budget ratios, and spectral-defect identities; zero `sorry`, standard axioms only). It does **not** formalize measure theory, Gaussian integrals, mutual information, or infinite-dimensional optimization—those analytic arguments are proved in the PDF and complemented by exact rational interval scripts in `scripts/`.
 
 ---

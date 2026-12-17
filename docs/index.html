@@ -749,8 +749,8 @@ B, d = x.shape
 G = (x.T @ x + z.T @ z) / (2 * B)
 C = y.T @ (x + z) / (2 * B)
 A = np.linalg.solve(G + 1e-4 * np.eye(d), C.T).T
-<span class="hi">ck_loss</span> = (x * z).sum() / B - (A * C).sum()
-<span class="cm"># Minimized ridge objective. Can be negative.</span>
+<span class="hi">ck_loss</span> = max(0.0, (x * z).sum() / B - (A * C).sum())
+<span class="cm"># Nonnegative hinge CK+ (raw ridge objective can dip &lt; 0 on finite batches).</span>
           </div>
           <p style="font-size:0.9rem;color:var(--muted);margin-top:12px;margin-bottom:0;">
             This NumPy example evaluates the minimized batch objective. The <a href="https://github.com/marcomarchesi/jepa-identifiability/blob/main/scripts/check_ck_sigreg.py">training code</a> differentiates the full ridge objective and excludes the ridge charge from the held-out statistic. Nonnegativity holds in the population identity under reversibility.
@@ -773,12 +773,12 @@ A = np.linalg.solve(G + 1e-4 * np.eye(d), C.T).T
       <div class="bench-card">
         <div class="bench-title">
           <strong>Extreme Speed Gap — 2D World ($\rho_1 = 0.97,\ \rho_2 = 0.15$)</strong>
-          <span>Fast variable is 19× faster than slow variable · 5 seeds</span>
+          <span>Fast variable is 19× faster than slow variable · 5 paired seeds (fixed 16k triples)</span>
         </div>
         <div class="bar-row">
           <span>Whitening (VICReg)</span>
           <div class="bar-track"><div class="bar-fill" style="width:1%;background:#9ca3af;"></div></div>
-          <span class="bar-val" style="color:#6b7280;">0%</span>
+          <span class="bar-val" style="color:#6b7280;">0.0%</span>
         </div>
         <div class="bar-row">
           <span>Standard SIGReg</span>
@@ -786,38 +786,53 @@ A = np.linalg.solve(G + 1e-4 * np.eye(d), C.T).T
           <span class="bar-val" style="color:var(--sig);">17.2%</span>
         </div>
         <div class="bar-row">
-          <strong style="color:var(--ck-dark);">CK-SIGReg (Ours)</strong>
-          <div class="bar-track"><div class="bar-fill" style="width:91.7%;background:var(--ck);"></div></div>
-          <span class="bar-val" style="color:var(--ck-dark);">91.7%</span>
+          <span>PairSIGReg ($2n$D)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:74.0%;background:#f59e0b;"></div></div>
+          <span class="bar-val" style="color:#b45309;">74.0%</span>
+        </div>
+        <div class="bar-row">
+          <strong style="color:var(--ck-dark);">CK-SIGReg+ (Hinge)</strong>
+          <div class="bar-track"><div class="bar-fill" style="width:98.6%;background:var(--ck);"></div></div>
+          <span class="bar-val" style="color:var(--ck-dark);">98.6%</span>
         </div>
       </div>
 
       <div class="bench-card">
         <div class="bench-title">
-          <strong>Moderate Speed Gap — 2D World ($\rho_1 = 0.93,\ \rho_2 = 0.45$)</strong>
-          <span>Inside Phase III collapse zone · 5 seeds</span>
+          <strong>4D Coupled World + Nonlinear Distortion $x = g(z)$ (Fixed 16k Triples)</strong>
+          <span>Two fast modes hidden behind coupled nonlinear observations · 5 paired seeds (same width-64 MLP &amp; 32 slices)</span>
         </div>
         <div class="bar-row">
           <span>Whitening (VICReg)</span>
-          <div class="bar-track"><div class="bar-fill" style="width:36.8%;background:#9ca3af;"></div></div>
-          <span class="bar-val" style="color:#6b7280;">36.8%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:1%;background:#9ca3af;"></div></div>
+          <span class="bar-val" style="color:#6b7280;">0.0%</span>
         </div>
         <div class="bar-row">
           <span>Standard SIGReg</span>
-          <div class="bar-track"><div class="bar-fill" style="width:89.6%;background:#f59e0b;"></div></div>
-          <span class="bar-val" style="color:#b45309;">89.6%</span>
+          <div class="bar-track"><div class="bar-fill" style="width:16.0%;background:var(--sig);"></div></div>
+          <span class="bar-val" style="color:var(--sig);">16.0%</span>
         </div>
         <div class="bar-row">
-          <strong style="color:var(--ck-dark);">CK-SIGReg (Ours)</strong>
-          <div class="bar-track"><div class="bar-fill" style="width:96.7%;background:var(--ck);"></div></div>
-          <span class="bar-val" style="color:var(--ck-dark);">96.7%</span>
+          <span>PairSIGReg ($2n$D)</span>
+          <div class="bar-track"><div class="bar-fill" style="width:34.0%;background:#f59e0b;"></div></div>
+          <span class="bar-val" style="color:#b45309;">34.0%</span>
+        </div>
+        <div class="bar-row">
+          <span>Raw CK-SIGReg</span>
+          <div class="bar-track"><div class="bar-fill" style="width:52.2%;background:#64748b;"></div></div>
+          <span class="bar-val" style="color:#475569;">52.2%</span>
+        </div>
+        <div class="bar-row">
+          <strong style="color:var(--ck-dark);">CK-SIGReg+ (Hinge)</strong>
+          <div class="bar-track"><div class="bar-fill" style="width:91.4%;background:var(--ck);"></div></div>
+          <span class="bar-val" style="color:var(--ck-dark);">91.4%</span>
         </div>
       </div>
 
       <div class="bench-card">
         <div class="bench-title">
           <strong>4D Coupled World + Nonlinear Distortion $x = g(z)$ (Online Fresh Batches)</strong>
-          <span>Two fast modes hidden behind coupled nonlinear observations · 5 paired seeds (same width-64 MLP &amp; 32 slices)</span>
+          <span>Fresh triples per step · 5 paired seeds (same width-64 MLP &amp; 32 slices)</span>
         </div>
         <div class="bar-row">
           <span>Whitening (VICReg)</span>
@@ -830,14 +845,14 @@ A = np.linalg.solve(G + 1e-4 * np.eye(d), C.T).T
           <span class="bar-val" style="color:var(--sig);">20.8%</span>
         </div>
         <div class="bar-row">
-          <strong style="color:var(--ck-dark);">CK-SIGReg (Ours)</strong>
+          <strong style="color:var(--ck-dark);">CK-SIGReg (Online)</strong>
           <div class="bar-track"><div class="bar-fill" style="width:97.9%;background:var(--ck);"></div></div>
           <span class="bar-val" style="color:var(--ck-dark);">97.9%</span>
         </div>
       </div>
 
       <div style="margin-top:16px;padding:14px 18px;border:1px solid var(--border);border-radius:10px;background:#f8fafc;font-size:0.88rem;color:var(--muted);">
-        <strong>What varies across runs.</strong> At $(0.88,0.70)$ in 2D the median fast $R^2$ was 94.2% for CK-SIGReg and 99.6% for single-time SIGReg. In 4D, CK-SIGReg reached median fast $R^2$ of 52.2% on 16,384 reused triples and 97.9% with fresh batches. Four online runs scored 96.9%–98.4%. The fifth scored <strong>49.0%</strong>, averaging 91.7% and 6.2% on the two fast modes. A separate stability test with supervised near-inverse initialization reached a median of 99.4%. Fresh sampling also changes data volume. The experiments do not isolate memorization as the cause. Learned nonlinear predictors and real video or robotics data remain open.
+        <strong>What varies across runs.</strong> On the fixed 16,384-triple dataset, clamping negative batch CK values via the nonnegative hinge <strong>CK-SIGReg+</strong> (<span class="mono">max(0, ck_loss)</span>) lifts 2D $(0.88,0.70)$ from 94.2% to <strong>98.3%</strong> (highest worst-seed floor 58.7%), 2D $(0.93,0.45)$ to <strong>98.6%</strong> (min 94.1% vs PairSIGReg min 24.5%), 2D $(0.97,0.15)$ to <strong>98.6%</strong> (vs PairSIGReg 74.0%, with one hinge seed at 49.3% vs raw CK min 76.8%), and 4D fixed-16k from 52.2% to <strong>91.4%</strong> across all five seeds (<span class="mono">81.1%–95.1%</span>, vs PairSIGReg 34.0%). In 4D online sampling, raw CK-SIGReg reached median 97.9% (four runs 96.9%–98.4%, fifth run 49.0% missing one fast mode; near-inverse stability 99.4%). Learned nonlinear predictors and real video or robotics data remain open.
       </div>
     </div>
   </section>

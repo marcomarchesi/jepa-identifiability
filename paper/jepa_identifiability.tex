@@ -73,7 +73,7 @@ In joint-embedding predictive architectures (JEPAs), temporal alignment rewards 
 Balestriero and LeCun~\cite{balestriero2026platonic} study agreement of population solutions across injective renderings with shared positive pairs. Their Proposition~1 uses a spectral gap under second-moment constraints. They explicitly leave uniqueness under full Gaussian matching as an assumption. Li~\cite{critique2026platonic} points out that identical-state pairs induce an identity operator, removing the gap at a nontrivial cutoff. Here the positives are different times. Their transition operator can have a strict gap while selecting the wrong physical subspace. Section~\ref{sec:whitening} gives an example where all optimal encoders agree and every one loses the fast state.
 
 \paragraph{Closest results and scope.}
-Klindt et al.~\cite{klindt2026lejepa} establish linear recovery in the isotropic Gaussian setting. Wang and Gao~\cite{wang2026ap} already analyze slow harmonics, the Gaussian whitening boundary (Proposition~2), and the weighted Hermite second variation (Appendix~B.5). Their anisotropic predictor also addresses basis selection. We specialize to equal weights and derive a closed form for the worst mode across all degrees and dimensions. Higher modes can bind for their unequal weights. Their PairSIGReg theorem uses joint Gaussian matching and information preservation. We analyze a finite penalty on the conditional mean residual. These guarantees have different hypotheses.
+Klindt et al.~\cite{klindt2026lejepa} establish linear recovery in the isotropic Gaussian setting and note Hermite replacement under anisotropy. Wang and Gao~\cite{wang2026ap} analyze slow harmonics, the Gaussian whitening boundary (Proposition~2), and the weighted Hermite second variation (Appendix~B.5). Their anisotropic predictor also addresses basis selection, while their PairSIGReg theorem uses joint two-time Gaussian matching and information preservation (encoder invertibility). We specialize to equal weights, derive the closed-form worst mode across all degrees and dimensions, and introduce CK-\SIGReg (Section~\ref{sec:ck_global}), which avoids both joint $2n$-dimensional density matching and encoder-invertibility assumptions. Closely related in spirit, Chen~\cite{chen2026impossibility} proves a complementary discrete-task impossibility result showing that two-view LeJEPA with per-view \SIGReg can fail at every global optimum on finite-state processes; our Hilbert space-filling construction (Theorem~\ref{thm:hilbert}) gives a continuous-state multi-timescale counterpart with $I(h; Z_{2:n}) = 0$, and CK-\SIGReg resolves the continuous reversible Gaussian case globally.
 
 \paragraph{Connections to Slow Feature Analysis, TICA, VAMP, and Koopman subspaces.}
 Maximizing one-step temporal alignment under second-order whitening is the population objective of Slow Feature Analysis (SFA)~\cite{wiskott2002sfa} and Time-lagged Independent Component Analysis (TICA)~\cite{molgedey1994tica,perez2013tica}, and is closely tied to variational Markov-process methods (VAMP and VAMPnets)~\cite{mardt2018vampnets,wu2020vamp} that extract leading eigenfunctions of reversible transfer operators. Likewise, our two-step Chapman--Kolmogorov defect $\mathcal{R}_{\mathrm{CK}}(h) = \E\|Th - A_h h\|_2^2$ directly penalizes failure of $\mathrm{span}(h_1,\dots,h_m)$ to form a Koopman-invariant subspace~\cite{koopman1931,mezic2005spectral,takeishi2017koopman,lusch2018deep}. Crucially, classical SFA/TICA/VAMP and Koopman subspace closure \emph{intentionally} recover the slowest eigenfunctions of $T$, which in multi-timescale worlds include nonlinear slow harmonics such as $H_2(z_1)$ whenever $\rho_n < \rho_1^2$; thus $\mathcal{R}_{\mathrm{CK}}(h)=0$ alone does not protect fast linear variables. Our contribution characterizes the exact interaction between this transfer-operator structure and single-time Gaussian regularization (\SIGReg): neither Koopman subspace closure nor single-time Gaussianity suffices alone, whereas together they yield global linear identifiability (Section~\ref{sec:ck_global}).
@@ -446,28 +446,27 @@ We differentiate this minimum holding the optimal $A$ fixed. The held-out CK
 column in all three benchmarks evaluates the first three terms at a fresh
 ridge fit, excluding the ridge charge. Even the minimized training objective
 can be negative. In one dimension with $H_0=H_1=(-1,1)^\top$ and $H_2=-H_0$,
-$C=0$ and the value is $-1$. A negative batch value alone cannot establish
-memorization. The population theorem assumes exact Gaussian matching and
-does not prescribe the experimental weight.
+$C=0$ and the value is $-1$. A negative batch value alone cannot establish memorization. The population theorem assumes exact Gaussian matching and does not prescribe the experimental weight. To test whether suppressing negative-going empirical batch values improves finite-sample behavior---and to benchmark directly against joint two-time Gaussian regularization---we also evaluate a nonnegative hinge variant $\max(0, \hat{\mathcal{L}}_{\mathrm{CK}})$ (denoted CK-\SIGReg$^+$, zero CK gradient whenever a batch value is nonpositive) and a scale-invariant sliced Epps--Pulley implementation of \textsc{PairSIGReg} on $U = [h(z_0), h(z_\Delta)] \in \R^{2n}$ (following Wang and Gao~\cite{wang2026ap}; analytical gradient verified by finite differences in \texttt{scripts/check\_pairsigreg\_and\_hinge.py}).
 \begin{table}[t]
 \centering
-\caption{Five-seed held-out test $R^2(z_2)$ and held-out Chapman--Kolmogorov defect $\widehat{\mathcal{R}}_{\mathrm{CK}}$ across Phase~II and Phase~III regimes (disjoint training, probe-fit, and test draws; \texttt{results/ck\_heldout.json}).}
+\caption{Five-seed held-out test $R^2(z_2)$ and held-out diagnostic $\widehat{\mathcal{R}}_{\mathrm{CK}}$ across Phase~II and Phase~III regimes (disjoint training, probe-fit, and test draws; \texttt{results/ck\_heldout.json}, \texttt{results/ck\_pairsigreg\_2d.json}).}
 \label{tab:ck_heldout}
 \footnotesize
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{@{}llrrrr@{}}
 \toprule
 Regime $(\rho_1,\rho_2)$ & Method & Median $R^2(z_2)$ & Min & Max & Median $\widehat{\mathcal{R}}_{\mathrm{CK}}$ \\
 \midrule
 \input{ck_heldout.tex}
-\end{tabular}
+\end{tabular}}
 \end{table}
-At $(0.88,0.70)$ CK-\SIGReg scores a lower median ($0.9422$) than single-time \SIGReg ($0.9961$). At $(0.93,0.45)$ median fast $R^2$ rises from $0.8963$ under single-time \SIGReg to $0.9668$ under CK-\SIGReg. At $(0.97,0.15)$ the corresponding medians are $0.1719$ and $0.9173$ (Figure~\ref{fig:breakthroughs}(b)).
+At $(0.88,0.70)$ raw CK-\SIGReg scores a lower median ($0.9422$) than single-time \SIGReg ($0.9961$) or PairSIGReg ($0.9974$, min $0.2294$), whereas nonnegative hinge CK-\SIGReg$^+$ removes most of that gap (median $0.9825$, highest worst-seed floor $0.5874$). At $(0.93,0.45)$, CK-\SIGReg$^+$ reaches median $0.9857$ (min $0.9414$, max $0.9954$), whereas PairSIGReg collapses to $0.2447$ on its worst seed. At $(0.97,0.15)$, single-time \SIGReg drops to $0.1719$ and joint $2n$D PairSIGReg reaches median $0.7396$ (min $0.0467$, $\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.1479$), while raw CK-\SIGReg reaches $0.9173$ (min $0.7683$, Figure~\ref{fig:breakthroughs}(b)) and hinge CK-\SIGReg$^+$ reaches median $0.9859$ (max $0.9953$, $\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.0062$, with one seed at $0.4928$).
 
 \paragraph{Four-dimensional coupled dynamics under nonlinear observations.}
 To test Corollary~\ref{cor:ck_coupled_nonlinear} beyond two-dimensional raw states, we train width-64 MLPs on five paired seeds in a four-dimensional coupled reversible Gaussian world with eigen-persistences $(0.93, 0.88, 0.45, 0.40)$ (both fast modes deep inside Phase~III below $\rho_*(0.93)=0.7475$), rotated into a coupled physical basis $z = Q e$ and observed through a smooth globally invertible nonlinear diffeomorphism $x = g(z)$ combining triangular $\tanh$ coupling, orthogonal mixing, and coordinate warps (\texttt{scripts/check\_nonlinear\_4d.py}, fresh random $S^3$ slicing per step). Table~\ref{tab:ck_nonlinear_4d} reports disjoint held-out linear-probe $R^2$ on the two slow eigenmodes, the two fast eigenmodes, and all four coupled physical coordinates $z$.
 \begin{table}[t]
 \centering
-\caption{Five-seed held-out test $R^2$ in a 4D coupled reversible Gaussian world $(0.93, 0.88, 0.45, 0.40)$ observed through a nonlinear diffeomorphism $x = g(z)$ (\texttt{results/ck\_nonlinear\_4d.json}).}
+\caption{Five-seed held-out test $R^2$ on the fixed 16,384-triple 4D coupled reversible Gaussian world $(0.93, 0.88, 0.45, 0.40)$ observed through a nonlinear diffeomorphism $x = g(z)$ (\texttt{results/ck\_nonlinear\_4d.json}, \texttt{results/ck\_pairsigreg\_4d.json}).}
 \label{tab:ck_nonlinear_4d}
 \footnotesize
 \resizebox{\textwidth}{!}{%
@@ -478,7 +477,7 @@ Method & Median Slow $R^2$ & Median Fast $R^2$ & Min Fast & Max Fast & All-4 Phy
 \input{ck_nonlinear_4d.tex}
 \end{tabular}}
 \end{table}
-Whitening has low linear recovery of the fast modes (median fast $R^2 = 0.0004$), and single-time \SIGReg reaches only $0.1604$ with large defect $\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.1419$. CK-\SIGReg raises median fast-mode recovery more than threefold to $0.5217$ (range $0.3528$--$0.7837$, overall 4D physical $R^2 = 0.6410$) while cutting $\widehat{\mathcal{R}}_{\mathrm{CK}}$ nearly threefold to $0.0536$.
+Whitening has low linear recovery of the fast modes (median fast $R^2 = 0.0004$), single-time \SIGReg reaches $0.1604$ ($\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.1419$), and joint $2n$D PairSIGReg (slicing on $S^7$) reaches $0.3399$ ($\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.1626$). Raw CK-\SIGReg reaches $0.5217$ (range $0.3528$--$0.7837$, overall 4D physical $R^2 = 0.6410$). Clamping negative batch values via the nonnegative hinge penalty $\max(0, \hat{\mathcal{L}}_{\mathrm{CK}})$ (CK-\SIGReg$^+$)---on the exact same fixed 16,384 triples, width-64 MLP, and 32 $S^3$ slices---lifts median fast-mode recovery to $\mathbf{0.9142}$ across all five seeds (min $0.8113$, max $0.9513$, slow $R^2 = 0.9852$, all-4 physical $R^2 = \mathbf{0.9495}$, $\widehat{\mathcal{R}}_{\mathrm{CK}} = 0.0123$).
 
 \paragraph{Diagnosing the fixed-sample 4D gap: empirical indefiniteness vs.\ population identifiability.}
 We compare training on a fixed set of 16,384 triples with fresh online sampling, retaining width 64, 32 slices and the same penalty weights. Random initialization uses 1,500 steps in both cases. The separate online stability test starts near $g^{-1}$ after supervised pretraining and uses 1,200 unsupervised steps at a lower initial learning rate ($0.003$ versus $0.005$). It tests retention after initialization with privileged information.
@@ -602,6 +601,8 @@ Nature Communications \textbf{9}, 4950 (2018).
 
 \bibitem{wang2026ap}
 C.~Wang and X.~Gao, \emph{Resolving Rotational Ambiguity in JEPA World Models with Anisotropic Predictors}, arXiv:2612.24874 (2026).
+\bibitem{chen2026impossibility}
+T.~Chen, \emph{Why JEPA and LeJEPA Can Fail at Every Global Optimum: A Mathematical Impossibility Result for Predictive Representation Learning}, arXiv:2612.26987 (2026).
 \bibitem{sun2026sadl}
 J.~Sun et al., \emph{SADL: On the Demand-Supply Geometry of Representation Collapse}, arXiv:2611.21596 (2026).
 \bibitem{sun2026intact}
