@@ -30,4 +30,5 @@ reproduce: check
 	$(PYTHON) scripts/check_nonlinear_4d.py
 	$(PYTHON) scripts/check_nonlinear_4d_stability.py
 	$(PYTHON) scripts/check_pairsigreg_and_hinge.py --part all
+	$(PYTHON) scripts/check_out_of_sample_hinge.py
 	$(MAKE) paper

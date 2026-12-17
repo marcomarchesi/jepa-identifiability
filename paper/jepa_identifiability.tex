@@ -496,6 +496,23 @@ Protocol & Method & Med.\ Slow $R^2$ & Med.\ Fast $R^2$ & Min Fast & Max Fast & 
 \end{table}
 With fresh batches, CK-\SIGReg reaches median fast $R^2=0.9788$ versus $0.5217$ on the fixed dataset. Four online seeds reach $0.969$--$0.984$. Seed 4 scores $0.9172$ and $0.0620$ on the two fast modes (mean $0.4896$), so a high median still permits losing a mode in an individual run. The near-inverse stability test reaches median $0.9939$. Online training also increases the number of distinct triples and changes the random draws. This comparison does not isolate a causal mechanism for the gap.
 
+\paragraph{Out-of-sample validation on unseen regimes and fresh seeds.}
+Because the nonnegative hinge variant CK-\SIGReg$^+$ was introduced after inspecting the original five-seed ($0$--$4$) benchmarks above, we run a single zero-tuning out-of-sample check (\nolinkurl{scripts/check_out_of_sample_hinge.py}) on fresh seeds $100$--$104$ across two unseen fixed-16,384-triple regimes: 2D $(0.95, 0.25)$ and a harder 4D coupled nonlinear world $(0.95, 0.85, 0.35, 0.25)$ with new orthogonal mixing matrices and a distinct $\tanh$/$\mathrm{arcsinh}$ diffeomorphism (Table~\ref{tab:ck_oos}).
+\begin{table}[t]
+\centering
+\caption{Zero-tuning out-of-sample validation on unseen regimes and unseen seeds $100$--$104$ (fixed 16,384 triples, identical architecture and hyperparameters; \texttt{results/ck\_oos\_validation.json}).}
+\label{tab:ck_oos}
+\footnotesize
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+Unseen Regime (seeds 100--104) & Method & Median Fast $R^2$ & Min & Max & Median $\widehat{\mathcal{R}}_{\mathrm{CK}}$ \\
+\midrule
+\input{ck_oos_validation.tex}
+\end{tabular}}
+\end{table}
+The pattern replicates cleanly out of sample. On the unseen 4D nonlinear world, whitening ($0.0003$), single-time \SIGReg ($0.1087$), joint $2n$D PairSIGReg ($0.3056$), and raw CK-\SIGReg ($0.2895$) all degrade sharply on 16,384 fixed triples, whereas hinge CK-\SIGReg$^+$ reaches median fast $R^2 = \mathbf{0.8371}$ (all-4 physical $R^2 = 0.9122$, range $0.4493$--$0.9426$, $\widehat{\mathcal{R}}_{\mathrm{CK}} = -0.0080$). On unseen 2D $(0.95, 0.25)$, CK-\SIGReg$^+$ lifts the median to $\mathbf{0.9901}$ (versus $0.8909$ raw CK and $0.8208$ PairSIGReg), while again exhibiting occasional single-seed tail failure (min $0.2276$ versus $0.2743$ raw CK and $0.0138$ PairSIGReg).
+
 \section{Discussion and Limitations}
 \label{sec:discussion}
 
